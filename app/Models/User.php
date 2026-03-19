@@ -47,4 +47,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    //Un usuario tiene muchas conversaciones
+    public function conversaciones() {
+        return $this->hasMany(Conversacion::class);
+    }
 }
