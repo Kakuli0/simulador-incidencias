@@ -21,7 +21,14 @@ class DatabaseSeeder extends Seeder
             'name' => 'Jefe Técnico',
             'email' => 'jefeTecnico@example.com',
             'password' => 'jefetecnico123',
-            'rol' => 'jefe_tecnico'
+            'rol_id' => 1
+        ]);
+
+        User::factory()->create([
+            'name' => 'Técnico',
+            'email' => 'tecnico@example.com',
+            'password' => 'tecnico123',
+            'rol_id' => 2
         ]);
     }
 }
