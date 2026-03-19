@@ -20,6 +20,7 @@ return new class extends Migration
             $table->enum('rol',['tecnico','jefe_tecnico'])->default('tecnico'); //Rol del usuario, por defecto es tecnico
             $table->rememberToken();
             $table->timestamps();
+            $table->text('google2fa_secret')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -46,5 +47,9 @@ return new class extends Migration
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('google2fa_secret');
+        });
     }
 };
