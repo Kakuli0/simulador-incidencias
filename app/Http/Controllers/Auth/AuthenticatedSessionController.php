@@ -28,6 +28,18 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $user = Auth::user(); //Recojo el usuario
+
+        //Si el rol del usuario es 1 (jefe tecnico segun la tabla rol) me lleva al inicio correspondiente
+        if($user->rol === 1) {
+            return redirect()->route('jefe_tecnico.inicio');
+        }
+
+        //Si el rol del usuario es 2 (tecnico segun la tabla rol) me lleva al inicio correspondiente
+        if($user->rol === 2) {
+            return redirect()->route('tecnico.inicio');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
