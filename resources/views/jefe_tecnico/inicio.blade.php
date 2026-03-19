@@ -6,35 +6,49 @@
         <title>Panel Jefe Técnico</title>
         <script src="https://cdn.tailwindcss.com"></script>
     </head>
-    <body class="bg-gray-50 min-h-screen font-sans antialiased text-gray-800">
+    <body class="bg-white min-h-screen font-sans antialiased text-gray-800">
 
-        <!-- Menu Superior -->
-        <nav class="bg-slate-200 shadow-sm rounded-b-2xl">
+        <!-- Menu -->
+        <nav class="bg-[#181818] border-b border-gray-100 shadow-sm sticky top-0 z-50">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-center flex-wrap h-24 items-center gap-6 sm:gap-10">
-                    <!-- Opción 1: Modificar modos -->
-                    <a href="#" class="px-8 py-3 bg-sky-300 hover:bg-sky-400 text-sky-900 font-semibold rounded-lg shadow-sm transition-all duration-300 transform hover:-translate-y-1">
-                        Modificar modos
-                    </a>
-                    
-                    <!-- Opción 2: Ver simulacros -->
-                    <a href="#" class="px-8 py-3 bg-emerald-300 hover:bg-emerald-400 text-emerald-900 font-semibold rounded-lg shadow-sm transition-all duration-300 transform hover:-translate-y-1">
-                        Ver simulacros
-                    </a>
+                <div class="flex justify-between h-20 items-center">
+
+                    <!-- Logo -->
+                    <img src="{{ asset('ptv.png') }}" alt="Logo" class="h-12">
+
+                    <!-- Opciones -->
+                    <div class="flex flex-wrap h-24 items-center gap-4 sm:gap-6">
+                        
+                        <!-- Modificar modos -->
+                        <a href="#" class="px-6 py-2.5 bg-[#08B1A9] text-white font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5">
+                            Modificar modos
+                        </a>
+                        
+                        <!-- Ver simulacros -->
+                        <a href="#" class="px-6 py-2.5 bg-[#08B1A9] text-white font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5">
+                            Ver simulacros
+                        </a>
+                    </div>
                 </div>
             </div>
         </nav>
 
-        <!-- Lista de Modos -->
-        <main class="flex flex-col items-center justify-center mt-20 px-4 pb-12">
-            <div class="w-full max-w-sm flex flex-col gap-6">
-                
+        <!-- Contenido -->
+        <main class="flex flex-col items-center justify-center mt-16 px-4 pb-12">
+            
+            <!-- Modos -->
+            <div class="w-full max-w-md flex flex-col gap-4">
+               
                 <!-- Por cada modo creado en la base de datos, se mostrará un botón con el nombre del modo. -->
-                @foreach ($modos as $modo)
-                    <a href="#" class="w-full bg-slate-200/90 hover:bg-slate-300 text-slate-800 font-bold text-lg text-center py-5 rounded-xl shadow border border-slate-300/50 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-300/50">
-                        {{ $modo->nombre }}
-                    </a>
-                @endforeach
+                @if ($modos)
+                    @foreach ($modos as $modo)
+                        <a href="#" class="group relative w-full bg-[#08B1A9] text-white font-semibold text-lg py-6 px-8 rounded transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex items-center justify-between">
+                            <span class="flex justify-center z-10">{{ $modo->nombre }}</span>
+                        </a>
+                    @endforeach
+                @else
+                    <p class="text-center text-gray-500 italic">No hay modos creados</p>
+                @endif
             </div>
         </main>
     </body>
