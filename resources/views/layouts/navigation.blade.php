@@ -36,7 +36,7 @@
                     @if(Auth::user()->rol === 'tecnico')
                         <a href="{{ route('tecnico.inicio') }}" 
                            class="px-6 py-2.5 {{ request()->routeIs('tecnico.inicio') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
-                            {{ __('Mis Simulacros') }}
+                            {{ __('Ver mis simulacros') }}
                         </a>
                     @endif
                 </div>
@@ -111,10 +111,7 @@
 
             @if(Auth::user()->rol === 'tecnico')
                 <x-responsive-nav-link :href="route('tecnico.inicio')" :active="request()->routeIs('tecnico.inicio')">
-                    {{ __('Mis Simulacros') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('tecnico.inicio')" :active="request()->routeIs('tecnico.inicio')">
-                    {{ __('Realizar simulacro') }}
+                    {{ __('Ver mis simulacros') }}
                 </x-responsive-nav-link>
             @endif
         </div>
