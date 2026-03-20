@@ -18,16 +18,16 @@
                             {{ __('Ver simulacros') }}
                         </a>
                         <a href="{{ route('gestion.inicio') }}" 
-                           class="px-6 py-2.5 {{ request()->routeIs('gestion.inicio_config') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
+                           class="px-6 py-2.5 {{ request()->routeIs('gestion.inicio') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
                             {{ __('Configurar simulacros') }}
                         </a>
                         <a href="{{ route('gestion.inicio') }}" 
-                           class="px-6 py-2.5 {{ request()->routeIs('gestion.inicio_realizar') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
+                           class="px-6 py-2.5 {{ request()->routeIs('gestion.inicio') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
                             {{ __('Realizar simulacro') }}
                         </a>
                         @if(Auth::user()->rol === 'admin')
                             <a href="{{ route('gestion.inicio') }}" 
-                               class="px-6 py-2.5 {{ request()->routeIs('gestion.usuarios') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
+                               class="px-6 py-2.5 {{ request()->routeIs('gestion.inicio') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
                                 {{ __('Crear usuarios') }}
                             </a>
                         @endif
@@ -93,24 +93,24 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">          
             @if(Auth::user()->rol === 'jefe_tecnico')
-                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.ver_simulacros')">
                     {{ __('Ver simulacros') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.configurar_simulacros')">
                     {{ __('Configurar simulacros') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.realizar_simulacro')">
                     {{ __('Realizar simulacro') }}
                 </x-responsive-nav-link>
                 @if(Auth::user()->rol === 'admin')
-                    <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                    <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.crear_usuarios')">
                         {{ __('Crear usuarios') }}
                     </x-responsive-nav-link>
                 @endif
             @endif
 
             @if(Auth::user()->rol === 'tecnico')
-                <x-responsive-nav-link :href="route('tecnico.inicio')" :active="request()->routeIs('tecnico.inicio')">
+                <x-responsive-nav-link :href="route('tecnico.inicio')" :active="request()->routeIs('tecnico.ver_simulacros')">
                     {{ __('Ver mis simulacros') }}
                 </x-responsive-nav-link>
             @endif
