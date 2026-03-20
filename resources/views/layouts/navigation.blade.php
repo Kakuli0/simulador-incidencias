@@ -6,39 +6,38 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200" />
+                        <img src="{{ asset('ptv.png') }}" alt="Logo" class="h-12">
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Inicio') }}
-                    </x-nav-link>
-
-                    <!-- Si el rol del usuario es jefe_tecnico, se muestra el enlace 'Ver simulacros' y el de 'Modificar modo' -->
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex items-center">
                     @if(Auth::user()->rol === 'jefe_tecnico')
-                        <x-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                        <a href="{{ route('gestion.inicio') }}" 
+                           class="px-6 py-2.5 {{ request()->routeIs('gestion.inicio') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
                             {{ __('Ver simulacros') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                        </a>
+                        <a href="{{ route('gestion.inicio') }}" 
+                           class="px-6 py-2.5 {{ request()->routeIs('gestion.inicio_config') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
                             {{ __('Configurar simulacros') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                        </a>
+                        <a href="{{ route('gestion.inicio') }}" 
+                           class="px-6 py-2.5 {{ request()->routeIs('gestion.inicio_realizar') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
                             {{ __('Realizar simulacro') }}
-                        </x-nav-link>
+                        </a>
                         @if(Auth::user()->rol === 'admin')
-                            <x-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                            <a href="{{ route('gestion.inicio') }}" 
+                               class="px-6 py-2.5 {{ request()->routeIs('gestion.usuarios') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
                                 {{ __('Crear usuarios') }}
-                            </x-nav-link>
+                            </a>
                         @endif
                     @endif
 
-                    <!-- Si el rol del usuario es tecnico, se muestra el enlace 'Mis Simulacros' -->
                     @if(Auth::user()->rol === 'tecnico')
-                        <x-nav-link :href="route('tecnico.inicio')" :active="request()->routeIs('tecnico.inicio')">
+                        <a href="{{ route('tecnico.inicio') }}" 
+                           class="px-6 py-2.5 {{ request()->routeIs('tecnico.inicio') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-sm uppercase tracking-wider">
                             {{ __('Mis Simulacros') }}
-                        </x-nav-link>
+                        </a>
                     @endif
                 </div>
 
@@ -48,7 +47,7 @@
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
+                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white dark:text-gray-400 bg-[#181818] dark:bg-gray-800 hover:text-gray-200 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
                             <div>{{ Auth::user()->name }}</div>
 
                             <div class="ms-1">
@@ -92,11 +91,7 @@
 
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Inicio') }}
-            </x-responsive-nav-link>
-            
+        <div class="pt-2 pb-3 space-y-1">          
             @if(Auth::user()->rol === 'jefe_tecnico')
                 <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
                     {{ __('Ver simulacros') }}
