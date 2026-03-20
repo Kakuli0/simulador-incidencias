@@ -18,7 +18,7 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-[#9febe7]">
             <div>
                 <a href="/">
-                    <img src="{{ asset('logo-simulacro.ico') }}" alt="Logo" class="w-20 h-20">
+                    <img src="{{ asset('ptv.png') }}" alt="Logo" class="w-40 h-20">
                 </a>
             </div>
 
