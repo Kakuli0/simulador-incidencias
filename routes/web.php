@@ -20,10 +20,21 @@ Route::get('/dashboard', function () {
 // Grupo para Jefe Técnico y Admin (Gestión)
 Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix('gestion')->group(function () {
     Route::get('/inicio', [GestionController::class, 'inicio'])->name('gestion.inicio');
+    Route::get('/ver_simulacros', [GestionController::class, 'ver_simulacros'])->name('gestion.ver_simulacros');
+    Route::get('/configurar_simulacros', [GestionController::class, 'configurar_simulacros'])->name('gestion.configurar_simulacros');
+    Route::get('/realizar_simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');
 });
 
+//Grupo para Admin (Gestión)
+Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->group(function () {
+    Route::get('/crear_usuarios', [GestionController::class, 'crear_usuarios'])->name('gestion.crear_usuarios');
+});
+
+//Grupo para Técnico (Gestión)
 Route::middleware(['auth', 'verified', '2fa', 'rol:tecnico'])->prefix('tecnico')->group(function () {
     Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio');
+    Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros');
+    Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');
 });
 
 Route::middleware(['auth', '2fa'])->group(function () {
