@@ -5,6 +5,7 @@ use App\Http\Controllers\GestionController;
 use App\Http\Controllers\TecnicoController;
 use Illuminate\Support\Facades\Route;
 
+
 Route::get('/', function () {
     return view('welcome');
 });
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix
 //Grupo para Admin (Gestión)
 Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->group(function () {
     Route::get('/crear_usuarios', [GestionController::class, 'crear_usuarios'])->name('gestion.crear_usuarios');
+    Route::post('/store_usuarios', [GestionController::class, 'store_usuarios'])->name('gestion.store_usuarios');
 });
 
 //Grupo para Técnico (Gestión)

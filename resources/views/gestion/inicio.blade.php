@@ -1,5 +1,4 @@
 <x-app-layout>
-
     <!-- Contenido -->
     <main class="flex flex-col items-center justify-center mt-16 px-4 pb-12">
         <!-- Modos -->
