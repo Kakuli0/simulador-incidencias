@@ -10,4 +10,12 @@ class TecnicoController extends Controller {
         $modos = Modo::all();
         return view('tecnico.inicio', compact('modos'));
     }
+
+    public function ver_simulacros() {
+        return view('tecnico.ver_simulacros');
+    }
+
+    public function realizar_simulacro() {
+        return view('tecnico.realizar_simulacro');
+    }
 }
