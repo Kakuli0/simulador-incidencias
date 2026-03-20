@@ -28,7 +28,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        //Redirige al usuario a la ruta de inicio según su rol
+        return redirect()->intended(route($request->user()->getHomeRoute(), absolute: false));
     }
 
     /**

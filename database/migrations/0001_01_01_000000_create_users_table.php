@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('email')->unique(); //Email del usuario
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password'); //Contraseña del usuario
-            $table->enum('rol',['tecnico','jefe_tecnico'])->default('tecnico'); //Rol del usuario, por defecto es tecnico
+            $table->enum('rol',['tecnico','jefe_tecnico','admin'])->default('tecnico'); //Rol del usuario, por defecto es tecnico
             $table->rememberToken();
             $table->timestamps();
             $table->text('google2fa_secret')->nullable();

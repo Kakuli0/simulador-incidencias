@@ -13,14 +13,33 @@
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Panel de control') }}
+                        {{ __('Inicio') }}
                     </x-nav-link>
-                </div>
 
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('ver-simulacros')">
-                        {{ __('Ver simulacros') }}
-                    </x-nav-link>
+                    <!-- Si el rol del usuario es jefe_tecnico, se muestra el enlace 'Ver simulacros' y el de 'Modificar modo' -->
+                    @if(Auth::user()->rol === 'jefe_tecnico')
+                        <x-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                            {{ __('Ver simulacros') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                            {{ __('Configurar simulacros') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                            {{ __('Realizar simulacro') }}
+                        </x-nav-link>
+                        @if(Auth::user()->rol === 'admin')
+                            <x-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                                {{ __('Crear usuarios') }}
+                            </x-nav-link>
+                        @endif
+                    @endif
+
+                    <!-- Si el rol del usuario es tecnico, se muestra el enlace 'Mis Simulacros' -->
+                    @if(Auth::user()->rol === 'tecnico')
+                        <x-nav-link :href="route('tecnico.inicio')" :active="request()->routeIs('tecnico.inicio')">
+                            {{ __('Mis Simulacros') }}
+                        </x-nav-link>
+                    @endif
                 </div>
 
             </div>
@@ -75,12 +94,34 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
+                {{ __('Inicio') }}
             </x-responsive-nav-link>
+            
+            @if(Auth::user()->rol === 'jefe_tecnico')
+                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                    {{ __('Ver simulacros') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                    {{ __('Configurar simulacros') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                    {{ __('Realizar simulacro') }}
+                </x-responsive-nav-link>
+                @if(Auth::user()->rol === 'admin')
+                    <x-responsive-nav-link :href="route('gestion.inicio')" :active="request()->routeIs('gestion.inicio')">
+                        {{ __('Crear usuarios') }}
+                    </x-responsive-nav-link>
+                @endif
+            @endif
 
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('ver-simulacros')">
-                {{ __('Ver simulacros') }}
-            </x-responsive-nav-link>
+            @if(Auth::user()->rol === 'tecnico')
+                <x-responsive-nav-link :href="route('tecnico.inicio')" :active="request()->routeIs('tecnico.inicio')">
+                    {{ __('Mis Simulacros') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('tecnico.inicio')" :active="request()->routeIs('tecnico.inicio')">
+                    {{ __('Realizar simulacro') }}
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
@@ -92,7 +133,7 @@
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
+                    {{ __('Perfil') }}
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->
@@ -102,7 +143,7 @@
                     <x-responsive-nav-link :href="route('logout')"
                             onclick="event.preventDefault();
                                         this.closest('form').submit();">
-                        {{ __('Log Out') }}
+                        {{ __('Cerrar sesión') }}
                     </x-responsive-nav-link>
                 </form>
             </div>

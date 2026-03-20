@@ -8,12 +8,25 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $home = auth()->user()->getHomeRoute();
+    if ($home === 'dashboard') {
+        return view('dashboard'); // Evita bucle infinito si getHomeRoute devuelve 'dashboard'
+    }
+    return redirect()->route($home);
 })->middleware(['auth', 'verified', '2fa'])->name('dashboard');
 
-Route::get('/jefe-tecnico/ver-simulacros', function () {
-    return view('jefe_tecnico.inicio');
-})->middleware(['auth', 'verified', '2fa'])->name('jefe-tecnico.ver-simulacros');
+// Grupo para Jefe Técnico y Admin (Gestión)
+Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix('gestion')->group(function () {
+    Route::get('/inicio', function () {
+        return view('gestion.inicio');
+    })->name('gestion.inicio');
+});
+
+Route::middleware(['auth', 'verified', '2fa', 'rol:tecnico'])->prefix('tecnico')->group(function () {
+    Route::get('/inicio', function () {
+        return view('tecnico.inicio');
+    })->name('tecnico.inicio');
+});
 
 Route::middleware(['auth', '2fa'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

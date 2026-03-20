@@ -27,7 +27,7 @@
                     </div>
 
                     <!-- Dropdown usuario (Breeze) -->
-                    {{-- <x-dropdown align="right" width="48">
+                    <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
                             <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
                                 <div>{{ Auth::user()->name }}</div>
@@ -56,7 +56,7 @@
                                 </x-dropdown-link>
                             </form>
                         </x-slot>
-                    </x-dropdown> --}}
+                    </x-dropdown>
                 </div>
             </div>
         </nav>
@@ -68,15 +68,15 @@
             <div class="w-full max-w-md flex flex-col gap-4">
                
                 <!-- Por cada modo creado en la base de datos, se mostrará un botón con el nombre del modo. -->
-                @if ($modos)
+                {{-- @if ($modos)
                     @foreach ($modos as $modo)
                         <a href="#" class="group relative w-full bg-[#08B1A9] text-white font-semibold text-lg py-6 px-8 rounded transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex items-center justify-between">
                             <span class="flex justify-center z-10">{{ $modo->nombre }}</span>
                         </a>
                     @endforeach
-                @else
+                @else --}}
                     <p class="text-center text-gray-500 italic">No hay modos creados</p>
-                @endif
+                {{-- @endif --}}
             </div>
         </main>
     </body>

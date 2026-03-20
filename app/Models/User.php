@@ -53,4 +53,21 @@ class User extends Authenticatable
     public function conversaciones() {
         return $this->hasMany(Conversacion::class);
     }
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return string
+     * Devuelve la ruta de inicio segun el rol del usuario
+     */
+    public function getHomeRoute(): string {
+        /*
+        Devuelve la ruta de inicio segun el rol del usuario, en caso de añadir mas 
+        roles solo hay que añadir un nuevo caso en el match. Por defecto devuelve la ruta dashboard
+        */
+        return match ($this->rol) {
+            'jefe_tecnico' => 'gestion.inicio',
+            'tecnico' => 'tecnico.inicio',
+            'admin' => 'gestion.inicio',
+            default => 'dashboard',
+        };
+    }
 }
