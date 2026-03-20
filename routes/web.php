@@ -11,6 +11,10 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified', '2fa'])->name('dashboard');
 
+Route::get('/jefe-tecnico/ver-simulacros', function () {
+    return view('jefe_tecnico.inicio');
+})->middleware(['auth', 'verified', '2fa'])->name('jefe-tecnico.ver-simulacros');
+
 Route::middleware(['auth', '2fa'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
