@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -33,6 +34,41 @@ class DatabaseSeeder extends Seeder
             'email' => 'tecnico@example.com',
             'password' => 'tecnico123',
             'rol' => 'tecnico'
+        ]);
+
+        DB::table('modos')->insert([
+            'nombre' => 'Examen tipo test',
+            'descripcion' => 'Examen tipo test',
+            'dificultad' => 'facil',
+            'prompt' => 'Examen tipo test'
+        ]);
+
+        DB::table('modos')->insert([
+            'nombre' => 'Examen tipo desarrollo',
+            'descripcion' => 'Examen tipo desarrollo',
+            'dificultad' => 'facil',
+            'prompt' => 'Examen tipo desarrollo'
+        ]);
+
+        DB::table('modos')->insert([
+            'nombre' => 'Examen tipo mixto',
+            'descripcion' => 'Examen tipo mixto',
+            'dificultad' => 'facil',
+            'prompt' => 'Examen tipo mixto'
+        ]);
+
+        DB::table('modos')->insert([
+            'nombre' => 'Simulacro llamada IA (Voz)',
+            'descripcion' => 'Simulacro llamada IA (Voz)',
+            'dificultad' => 'facil',
+            'prompt' => 'Simulacro llamada IA (Voz)'
+        ]);
+
+        DB::table('modos')->insert([
+            'nombre' => 'Simulacro llamada IA (Texto)',
+            'descripcion' => 'Simulacro llamada IA (Texto)',
+            'dificultad' => 'facil',
+            'prompt' => 'Simulacro llamada IA (Texto)'
         ]);
     }
 }

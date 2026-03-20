@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\GestionController;
+use App\Http\Controllers\TecnicoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,15 +19,11 @@ Route::get('/dashboard', function () {
 
 // Grupo para Jefe Técnico y Admin (Gestión)
 Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix('gestion')->group(function () {
-    Route::get('/inicio', function () {
-        return view('gestion.inicio');
-    })->name('gestion.inicio');
+    Route::get('/inicio', [GestionController::class, 'inicio'])->name('gestion.inicio');
 });
 
 Route::middleware(['auth', 'verified', '2fa', 'rol:tecnico'])->prefix('tecnico')->group(function () {
-    Route::get('/inicio', function () {
-        return view('tecnico.inicio');
-    })->name('tecnico.inicio');
+    Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio');
 });
 
 Route::middleware(['auth', '2fa'])->group(function () {
