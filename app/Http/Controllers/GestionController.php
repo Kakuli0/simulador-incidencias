@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Services\PromptService;
 use App\Models\Modo;
 
 class GestionController extends Controller {
@@ -72,6 +73,25 @@ class GestionController extends Controller {
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'No se ha podido eliminar el modo.');
         }
+    }
+
+    public function generar_prompt(Request $request, Modo $modo) {
+        $datosPrompt = [
+            "nombre" => $modo->nombre,
+            "descripcion" => $modo->descripcion,
+            "dificultad" => $modo->dificultad,
+        ];
+
+        $prompt = PromptService::generarPrompt($datosPrompt);
+
+        if (!$prompt) {
+            return redirect()->back()->with('error', 'No se ha podido generar el prompt con la IA en este momento (posible límite de cuota). Inténtalo de nuevo más tarde.');
+        }
+
+        $prompt = json_decode($prompt, true);
+        $modos = Modo::all();
+
+        return view('gestion.configurar_simulacros', compact('prompt', 'modos'));
     }
 
     public function realizar_simulacro() {
