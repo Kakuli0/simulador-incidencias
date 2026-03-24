@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\PromptService;
 use App\Models\Modo;
+use Exception;
 
 class GestionController extends Controller {
     public function inicio() {
@@ -70,11 +71,18 @@ class GestionController extends Controller {
         try {
             $modo->delete();
             return redirect()->back()->with('success', 'Modo eliminado con éxito.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->back()->with('error', 'No se ha podido eliminar el modo.');
         }
     }
 
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @param Modo $modo
+     * @return View
+     * Genera un prompt para un modo de simulacro
+     */
     public function generar_prompt(Request $request, Modo $modo) {
         $datosPrompt = [
             "nombre" => $modo->nombre,
