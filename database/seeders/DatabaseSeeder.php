@@ -40,35 +40,45 @@ class DatabaseSeeder extends Seeder
             'nombre' => 'Examen tipo test',
             'descripcion' => 'Examen tipo test',
             'dificultad' => 'facil',
-            'prompt' => 'Examen tipo test'
+            'prompt' => 'Examen tipo test',
+            'created_at' => now(),
+            'updated_at' => now()
         ]);
 
         DB::table('modos')->insert([
             'nombre' => 'Examen tipo desarrollo',
             'descripcion' => 'Examen tipo desarrollo',
             'dificultad' => 'facil',
-            'prompt' => 'Examen tipo desarrollo'
+            'prompt' => 'Examen tipo desarrollo',
+            'created_at' => now(),
+            'updated_at' => now()
         ]);
 
         DB::table('modos')->insert([
             'nombre' => 'Examen tipo mixto',
             'descripcion' => 'Examen tipo mixto',
             'dificultad' => 'facil',
-            'prompt' => 'Examen tipo mixto'
+            'prompt' => 'Examen tipo mixto',
+            'created_at' => now(),
+            'updated_at' => now()
         ]);
 
         DB::table('modos')->insert([
             'nombre' => 'Simulacro llamada IA (Voz)',
             'descripcion' => 'Simulacro llamada IA (Voz)',
             'dificultad' => 'facil',
-            'prompt' => 'Simulacro llamada IA (Voz)'
+            'prompt' => 'Simulacro llamada IA (Voz)',
+            'created_at' => now(),
+            'updated_at' => now()
         ]);
 
         DB::table('modos')->insert([
             'nombre' => 'Simulacro llamada IA (Texto)',
             'descripcion' => 'Simulacro llamada IA (Texto)',
             'dificultad' => 'facil',
-            'prompt' => 'Simulacro llamada IA (Texto)'
+            'prompt' => 'Simulacro llamada IA (Texto)',
+            'created_at' => now(),
+            'updated_at' => now()
         ]);
 
 
