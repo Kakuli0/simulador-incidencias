@@ -22,8 +22,14 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix('gestion')->group(function () {
     Route::get('/inicio', [GestionController::class, 'inicio'])->name('gestion.inicio');
     Route::get('/ver_simulacros', [GestionController::class, 'ver_simulacros'])->name('gestion.ver_simulacros');
+    
+    //Configurar simulacros
     Route::get('/configurar_simulacros', [GestionController::class, 'configurar_simulacros'])->name('gestion.configurar_simulacros');
+    Route::post('/configurar_simulacros', [GestionController::class, 'store_modo'])->name('gestion.modos.store');
+    Route::delete('/configurar_simulacros/{modo}', [GestionController::class, 'destroy_modo'])->name('gestion.modos.destroy');
     Route::get('/realizar_simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');
+
+    Route::get('/generar_prompt', [GestionController::class, 'generar_prompt'])->name('gestion.generar_prompt');
 });
 
 //Grupo para Admin (Gestión)
