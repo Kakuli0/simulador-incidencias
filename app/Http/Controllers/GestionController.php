@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
 use App\Models\Modo;
+
 use Exception;
 
 class GestionController extends Controller {
@@ -22,7 +23,7 @@ class GestionController extends Controller {
     /**
      * @author Alonso Coronado Alcalde
      * @param Request $request
-     * @return View
+     * @return \Illuminate\View\View
      * Muestra los modos de simulacro activos y permite filtrar por dificultad
      */
     public function configurar_simulacros(Request $request) {
@@ -41,7 +42,7 @@ class GestionController extends Controller {
     /**
      * @author Alonso Coronado Alcalde
      * @param Request $request
-     * @return View
+     * @return \Illuminate\Http\RedirectResponse
      * Almacena un nuevo modo de simulacro
      */
     public function store_modo(Request $request) {
@@ -65,7 +66,7 @@ class GestionController extends Controller {
     /**
      * @author Alonso Coronado Alcalde
      * @param Modo $modo
-     * @return View
+     * @return \Illuminate\Http\RedirectResponse
      * Elimina un modo de simulacro
      */
     public function destroy_modo(Modo $modo) {
@@ -82,7 +83,7 @@ class GestionController extends Controller {
      * @author Alonso Coronado Alcalde
      * @param Request $request
      * @param Modo $modo
-     * @return View
+     * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
      * Genera un prompt para un modo de simulacro
      */
     public function generar_prompt(Request $request, Modo $modo) {

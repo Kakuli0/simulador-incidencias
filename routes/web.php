@@ -10,10 +10,19 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+use Illuminate\Support\Facades\Auth;
+
 Route::get('/dashboard', function () {
-    $home = auth()->user()->getHomeRoute();
+    /** @var \App\Models\User $user */
+    $user = Auth::user();
+    
+    if (!$user) {
+        return redirect()->route('login');
+    }
+
+    $home = $user->getHomeRoute();
     if ($home === 'dashboard') {
-        return view('dashboard'); // Evita bucle infinito si getHomeRoute devuelve 'dashboard'
+        return view('dashboard');
     }
     return redirect()->route($home);
 })->middleware(['auth', 'verified', '2fa'])->name('dashboard');
@@ -44,6 +53,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:tecnico'])->prefix('tecnico')
     Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio');
     Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros');
     Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');
+    Route::get('/simulacros/{id}', [TecnicoController::class, 'ver_transcripcion'])->name('transcripcion.mostrar');
 });
 
 Route::middleware(['auth', '2fa'])->group(function () {

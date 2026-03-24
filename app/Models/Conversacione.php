@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Conversacion extends Model {
+class Conversacione extends Model {
     //Campos que se pueden insertar en la tabla conversacion
     protected $fillable = ['user_id', 'modo_id', 'estado', 'resultado', 'puntuacion'];
 
