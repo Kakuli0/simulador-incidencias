@@ -26,7 +26,8 @@ class GestionController extends Controller {
     }
 
     public function crear_usuarios() {
-        return view('gestion.crear_usuarios');
+        $usuarios=User::all();
+        return view('gestion.crear_usuarios', compact('usuarios'));
     }
 
     public function store_usuarios(Request $request) {
@@ -37,7 +38,7 @@ class GestionController extends Controller {
             'rol' => 'required|string|in:admin,jefe_tecnico,tecnico',
         ]);
 
-        $user = User::factory()->create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
@@ -46,5 +47,11 @@ class GestionController extends Controller {
         ]);
 
         return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario creado exitosamente');
+    }
+
+    public function buscar_usuarios(Request $request) {
+        $buscar = $request->query('buscar');
+        $usuarios = User::where('name', 'LIKE', "%{$buscar}%")->get();
+        return response()->json($usuarios);
     }
 }

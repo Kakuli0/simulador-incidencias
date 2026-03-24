@@ -30,6 +30,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix
 Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->group(function () {
     Route::get('/crear_usuarios', [GestionController::class, 'crear_usuarios'])->name('gestion.crear_usuarios');
     Route::post('/store_usuarios', [GestionController::class, 'store_usuarios'])->name('gestion.store_usuarios');
+    Route::get('/buscar_usuarios', [GestionController::class, 'buscar_usuarios'])->name('gestion.buscar_usuarios');
 });
 
 //Grupo para Técnico (Gestión)
