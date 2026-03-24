@@ -70,5 +70,30 @@ class DatabaseSeeder extends Seeder
             'dificultad' => 'facil',
             'prompt' => 'Simulacro llamada IA (Texto)'
         ]);
+
+        $modosIds = [1, 2, 3, 4, 5];
+        $usersIds = [1, 2, 3];
+        $observaciones = [
+            'Muy bien realizado el simulacro',
+            'Falta mejorar la empatía con el cliente',
+            'Resolución rápida y eficiente',
+            'El técnico se mostró dubitativo en algunos puntos',
+            'Excelente manejo de herramientas internas',
+            'Buen trato, aunque un poco lento en la respuesta',
+            'No se siguió el protocolo de despedida',
+            'Resolvió la incidencia técnica correctamente'
+        ];
+
+        for ($i = 0; $i < 20; $i++) {
+            DB::table('conversaciones')->insert([
+                'usuario_id' => $usersIds[array_rand($usersIds)],
+                'modo_id' => $modosIds[array_rand($modosIds)],
+                'transcripcion' => 'Transcripción de prueba del simulacro #' . ($i + 1),
+                'nota' => rand(5, 10),
+                'observacion' => $observaciones[array_rand($observaciones)],
+                'created_at' => now()->subDays(rand(1, 30)),
+                'updated_at' => now()
+            ]);
+        }
     }
 }

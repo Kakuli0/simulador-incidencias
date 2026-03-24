@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Conversacione;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
@@ -16,7 +17,8 @@ class GestionController extends Controller {
     }
 
     public function ver_simulacros() {
-        return view('gestion.ver_simulacros');
+        $conversaciones = Conversacione::all();
+        return view('gestion.ver_simulacros', compact('conversaciones'));
     }
 
     /**
