@@ -100,7 +100,6 @@ class GestionController extends Controller {
             return redirect()->back()->with('error', 'No se ha podido generar el prompt con la IA en este momento (posible límite de cuota). Inténtalo de nuevo más tarde.');
         }
 
-        $prompt = json_decode($prompt, true);
         $modos = Modo::all();
 
         return view('gestion.configurar_simulacros', compact('prompt', 'modos'));
