@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\GestionController;
 use App\Http\Controllers\TecnicoController;
+use App\Http\Controllers\SpeechController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -31,6 +32,9 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix
 
     Route::get('/generar_prompt', [GestionController::class, 'generar_prompt'])->name('gestion.generar_prompt');
 });
+
+Route::post('/speech', [SpeechController::class, 'transcribe']);
+Route::get('/test-speech', [SpeechController::class, 'test']);
 
 //Grupo para Admin (Gestión)
 Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->group(function () {
