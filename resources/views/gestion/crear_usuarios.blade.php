@@ -89,9 +89,9 @@
                         <table class="w-full text-sm sm:text-base">
                             <thead>
                                 <tr>
-                                    <th class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-left">Nombre</th>
-                                    <th class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-left">Email</th>
-                                    <th class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-left">Rol</th>
+                                    <th class="px-4 py-2 bg-[#222121] text-white text-left">Nombre</th>
+                                    <th class="px-4 py-2 bg-[#222121] text-white text-left">Email</th>
+                                    <th class="px-4 py-2 bg-[#222121] text-white text-left">Rol</th>
                                 </tr>
                             </thead>
                             <tbody id="tabla-usuarios">

@@ -10,10 +10,16 @@ use Illuminate\Http\Request;
 use App\Models\Modo;
 use App\Models\Conversacione;
 
+use App\Models\Asignacion;
+
 class TecnicoController extends Controller {
     public function inicio() {
-        $modos = Modo::all();
-        return view('tecnico.inicio', compact('modos'));
+        $user = Auth::user();
+        $asignaciones = Asignacion::where('user_id', $user->id)
+            ->where('estado', 'pendiente')
+            ->with('modo')
+            ->get();
+        return view('tecnico.inicio', compact('asignaciones'));
     }
 
     public function ver_simulacros() {
@@ -45,7 +51,8 @@ class TecnicoController extends Controller {
         return view('tecnico.ver_transcripcion', compact('conversacion'));
     }
 
-    public function realizar_simulacro() {
-        return view('tecnico.realizar_simulacro');
+    public function realizar_simulacro(Request $request) {
+        $modo = Modo::findOrFail($request->modo_id);
+        return view('tecnico.realizar_simulacro', compact('modo'));
     }
 }

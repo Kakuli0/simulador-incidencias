@@ -13,14 +13,18 @@
             
             <div class="w-full max-w-md flex flex-col gap-4">
 
-                @if ($modos)
-                    @foreach ($modos as $modo)
-                        <a href="#" class="group relative w-full bg-[#08B1A9] text-white font-semibold text-lg py-6 px-8 rounded transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex items-center justify-between">
-                            <span class="flex justify-center z-10">{{ $modo->nombre }}</span>
+                @if ($asignaciones->isNotEmpty())
+                    @foreach ($asignaciones as $asignacion)
+                        <a href="{{ route('tecnico.realizar_simulacro', ['modo_id' => $asignacion->modo->id]) }}" 
+                           class="group relative w-full bg-[#08B1A9] text-white font-semibold text-lg py-6 px-8 rounded transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex items-center justify-between">
+                            <span class="flex justify-center z-10">{{ $asignacion->modo->nombre }}</span>
+                            <span class="text-xs opacity-50">{{ $asignacion->modo->dificultad }}</span>
                         </a>
                     @endforeach
                 @else
-                    <p class="text-center text-gray-500 italic">No hay modos creados</p>
+                    <div class="text-center p-12 bg-gray-50 dark:bg-gray-800 rounded-xl border-2 border-dashed border-gray-100 dark:border-gray-700">
+                        <p class="text-gray-400 italic">No tienes simulacros asignados pendientes.</p>
+                    </div>
                 @endif
             </div>
         </div>

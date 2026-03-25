@@ -36,9 +36,15 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix
     Route::get('/configurar_simulacros', [GestionController::class, 'configurar_simulacros'])->name('gestion.configurar_simulacros');
     Route::post('/configurar_simulacros', [GestionController::class, 'store_modo'])->name('gestion.modos.store');
     Route::delete('/configurar_simulacros/{modo}', [GestionController::class, 'destroy_modo'])->name('gestion.modos.destroy');
-    Route::get('/realizar_simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');
+
+    Route::get('/realizar_simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');//no se esta usando no?
 
     Route::get('/generar_prompt', [GestionController::class, 'generar_prompt'])->name('gestion.generar_prompt');
+    //Ruta para asignar simulacro a Empleado
+    Route::get('/asignarSimulacro', [GestionController::class, 'asignarSimulacro'])->name('gestion.asignarSimulacro');
+    Route::post('/asignarSimulacro', [GestionController::class, 'store_asignacion'])->name('gestion.store_asignacion');
+
+    
 });
 
 //Grupo para Admin (Gestión)

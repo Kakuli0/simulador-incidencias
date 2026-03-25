@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="py-12 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="py-12 bg-[#d5f0ef] dark:bg-gray-900 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="mt-6 flex justify-center items-center flex-col">
                 <h1 class="text-6xl font-extrabold mb-2">Filtros</h1>

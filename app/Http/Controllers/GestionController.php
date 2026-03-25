@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
 use App\Models\Modo;
+use App\Models\Asignacion;
 
 use Exception;
 
@@ -138,5 +139,32 @@ class GestionController extends Controller {
         $buscar = $request->query('buscar');
         $usuarios = User::where('name', 'LIKE', "%{$buscar}%")->get();
         return response()->json($usuarios);
+    }
+
+    public function asignarSimulacro()
+    {
+        $modos = Modo::all();
+        $tecnicos = User::where('rol', 'tecnico')->get();
+        return view('gestion.asignarSimulacro', compact('modos', 'tecnicos'));
+    }
+
+    public function store_asignacion(Request $request)
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'modo_id' => 'required|exists:modos,id',
+        ]);
+
+        try {
+            Asignacion::create([
+                'user_id' => $request->user_id,
+                'modo_id' => $request->modo_id,
+                'estado' => 'pendiente',
+            ]);
+
+            return redirect()->back()->with('success', 'Simulacro asignado correctamente.');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Error al asignar el simulacro: ' . $e->getMessage());
+        }
     }
 }

@@ -21,6 +21,10 @@
                            class="px-4 py-2 {{ request()->routeIs('gestion.configurar_simulacros') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
                             {{ __('Configurar simulacros') }}
                         </a>
+                        <a href="{{ route('gestion.asignarSimulacro') }}" 
+                           class="px-4 py-2 {{ request()->routeIs('gestion.asignarSimulacro') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
+                            {{ __('Asignar simulacro') }}
+                        </a>
                         @if(Auth::user()->rol === 'admin')
                             <a href="{{ route('gestion.crear_usuarios') }}" 
                                class="px-4 py-2 {{ request()->routeIs('gestion.crear_usuarios') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
@@ -94,6 +98,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('gestion.configurar_simulacros')" :active="request()->routeIs('gestion.configurar_simulacros')">
                     {{ __('Configurar simulacros') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('gestion.asignarSimulacro')" :active="request()->routeIs('gestion.asignarSimulacro')">
+                    {{ __('Asignar simulacro') }}
                 </x-responsive-nav-link>
                 @if(Auth::user()->rol === 'admin')
                     <x-responsive-nav-link :href="route('gestion.crear_usuarios')" :active="request()->routeIs('gestion.crear_usuarios')">

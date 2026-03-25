@@ -10,6 +10,6 @@ class Modo extends Model {
 
     //Un modo tiene muchas conversaciones
     public function conversaciones() {
-        return $this->hasMany(Conversacion::class);
+        return $this->hasMany(Conversacione::class);
     }
 }
