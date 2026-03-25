@@ -157,7 +157,7 @@
                         {{-- Columna Derecha: El Prompt (El cerebro del simulacro) --}}
                         <div class="space-y-6 flex flex-col h-full">
                             <div class="flex-1 flex flex-col">
-                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center justify-between">
+                                <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center justify-between">
                                     Prompt (Instrucciones)
                                 </label>
                                 <textarea name="prompt" required placeholder="Actúa como un cliente muy enfadado que no tiene conexión a internet desde hace 2 horas..."

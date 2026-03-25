@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Conversacione;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
@@ -17,7 +18,8 @@ class GestionController extends Controller {
     }
 
     public function ver_simulacros() {
-        return view('gestion.ver_simulacros');
+        $conversaciones = Conversacione::all();
+        return view('gestion.ver_simulacros', compact('conversaciones'));
     }
 
     /**
@@ -99,7 +101,6 @@ class GestionController extends Controller {
             return redirect()->back()->with('error', 'No se ha podido generar el prompt con la IA en este momento (posible límite de cuota). Inténtalo de nuevo más tarde.');
         }
 
-        $prompt = json_decode($prompt, true);
         $modos = Modo::all();
 
         return view('gestion.configurar_simulacros', compact('prompt', 'modos'));

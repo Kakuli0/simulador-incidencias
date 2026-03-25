@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Conversacione extends Model {
     //Campos que se pueden insertar en la tabla conversacion
-    protected $fillable = ['user_id', 'modo_id', 'estado', 'resultado', 'puntuacion'];
+    protected $fillable = ['usuario_id', 'modo_id', 'transcripcion', 'nota', 'observacion'];
 
     //Una conversación pertenece a un usuario
     public function user() {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'usuario_id');
     }
 
     //Una conversación pertenece a un modo
