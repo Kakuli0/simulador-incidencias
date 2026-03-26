@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
             'nombre' => 'Examen tipo test',
             'descripcion' => 'Examen tipo test',
             'dificultad' => 'facil',
+            'tipo' => 'texto',
             'prompt' => 'Examen tipo test',
             'created_at' => now(),
             'updated_at' => now()
@@ -49,6 +50,7 @@ class DatabaseSeeder extends Seeder
             'nombre' => 'Examen tipo desarrollo',
             'descripcion' => 'Examen tipo desarrollo',
             'dificultad' => 'facil',
+            'tipo' => 'texto',
             'prompt' => 'Examen tipo desarrollo',
             'created_at' => now(),
             'updated_at' => now()
@@ -58,6 +60,7 @@ class DatabaseSeeder extends Seeder
             'nombre' => 'Examen tipo mixto',
             'descripcion' => 'Examen tipo mixto',
             'dificultad' => 'facil',
+            'tipo' => 'texto',
             'prompt' => 'Examen tipo mixto',
             'created_at' => now(),
             'updated_at' => now()
@@ -67,6 +70,7 @@ class DatabaseSeeder extends Seeder
             'nombre' => 'Simulacro llamada IA (Voz)',
             'descripcion' => 'Simulacro llamada IA (Voz)',
             'dificultad' => 'facil',
+            'tipo' => 'voz',
             'prompt' => 'Simulacro llamada IA (Voz)',
             'created_at' => now(),
             'updated_at' => now()
@@ -76,6 +80,7 @@ class DatabaseSeeder extends Seeder
             'nombre' => 'Simulacro llamada IA (Texto)',
             'descripcion' => 'Simulacro llamada IA (Texto)',
             'dificultad' => 'facil',
+            'tipo' => 'texto',
             'prompt' => 'Simulacro llamada IA (Texto)'
         ]);
 

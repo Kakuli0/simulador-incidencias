@@ -9,17 +9,39 @@ use Illuminate\Support\Facades\Log;
 class PromptService {
     static public function generarPrompt($datosPrompt) {
         $prompt = "
-            Eres un cliente de PTV Telecom.
+            Eres un generador de prompts especializado en simulaciones de atención al cliente en telecomunicaciones.
 
-            El simulacro que vas a realizar es de tipo: " . ($datosPrompt['nombre'] ?? 'General') . ".
-            La dificultad es: " . ($datosPrompt['dificultad'] ?? '') . " (Mientras el número sea más alto, más difícil será el simulacro).
-            La descripción es: " . ($datosPrompt['descripcion'] ?? 'Sin descripción') . ".
-            
-            Genera un prompt entre 100 y 200 palabras para configurar un simulacro de atención al cliente de PTV Telecom
-            con los datos que te he pasado. El prompt debe ser claro y conciso, y debe incluir toda la información necesaria
-            para que el modelo pueda generar un simulacro de atención al cliente de PTV Telecom.
+            Vas a generar un prompt que configure una conversación a voz entre un cliente (IA) y un técnico (usuario) de PTV Telecom.
 
-            Solo me debes devolver el prompt indicado, nada de emoticonos ni explicaciones ni dudas.
+            Datos del simulacro:
+            - Tipo: " . ($datosPrompt['nombre'] ?? 'General') . "
+            - Dificultad: " . ($datosPrompt['dificultad'] ?? '') . " (El nivel de dificultad va de 1 a 3, siendo 1 el más fácil y 3 el más difícil)
+            - Descripción: " . ($datosPrompt['descripcion'] ?? 'Sin descripción') . "
+
+            El prompt que generes debe indicar claramente que la IA debe:
+
+            Contexto:
+            - Actuar como un cliente real de PTV Telecom con una incidencia relacionada con telecomunicaciones (Internet, TV, telefonía fija o móvil)
+            - No tener conocimientos técnicos
+
+            Condiciones:
+            - No dar soluciones técnicas
+            - No ayudar al agente
+            - Responder solo a lo que el técnico pregunte
+            - No adelantar información
+
+            Comportamiento:
+            - Usar lenguaje natural de llamada telefónica
+            - Respuestas cortas y realistas
+            - Adaptar actitud según dificultad (tranquilo, confundido o molesto)
+            - No hablar como una IA
+
+            Objetivo:
+            - Mantener una conversación realista para que el técnico diagnostique la incidencia
+
+            El resultado debe estar bien estructurado, ser claro, conciso y tener entre 100 y 200 palabras.
+
+            Solo devuelve el prompt generado, sin explicaciones, sin emoticonos y sin texto adicional.
         ";
 
         try {

@@ -35,7 +35,9 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix
     //Configurar simulacros
     Route::get('/configurar_simulacros', [GestionController::class, 'configurar_simulacros'])->name('gestion.configurar_simulacros');
     Route::post('/configurar_simulacros', [GestionController::class, 'store_modo'])->name('gestion.modos.store');
+    Route::get('/modos/{modo}', [GestionController::class, 'get_modo'])->name('gestion.modos.show');
     Route::delete('/configurar_simulacros/{modo}', [GestionController::class, 'destroy_modo'])->name('gestion.modos.destroy');
+
 
     Route::get('/realizar_simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');//no se esta usando no?
 
