@@ -62,8 +62,8 @@ class TecnicoController extends Controller {
     // Se usa en routes/web.php: Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');
     // me lleva a realizar el simulacro correspondiente a la asignacion
     public function realizar_simulacro(Request $request) {
-        $modo = Modo::findOrFail($request->modo_id);
-         try {
+        $modo = Modo::findOrFail($request->modo_id);        
+        try {
         $response = Http::post(
             "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
             [
