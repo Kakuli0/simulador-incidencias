@@ -25,14 +25,30 @@ class PromptTextService {
             - Nivel de dificultad: " . ($datosPrompt['dificultad'] ?? 'medio') . "
             - Las preguntas deben basarse en incidencias reales y estar relacionadas directamente con el contenido proporcionado
 
-            Formato de respuesta:
-            1. Pregunta
-            A)
-            B)
-            C)
-            Respuesta correcta: X
+            Devuelve la respuesta EXCLUSIVAMENTE en formato JSON válido, sin texto adicional, sin explicaciones y sin saltos fuera del JSON.
 
-            No añadas explicaciones.
+            Estructura obligatoria:
+            {
+            \"preguntas\": [
+                {
+                \"pregunta\": \"Texto de la pregunta\",
+                \"opciones\": {
+                    \"A\": \"Texto opción A\",
+                    \"B\": \"Texto opción B\",
+                    \"C\": \"Texto opción C\"
+                },
+                \"respuesta_correcta\": \"A\"
+                }
+            ]
+            }
+
+            Reglas:
+            - \"respuesta_correcta\" solo puede ser: A, B o C
+            - No incluyas numeración en las preguntas
+            - No añadas campos extra
+            - Genera exactamente 10 preguntas dentro del array
+
+            No añadas nada fuera del JSON.
         ";
 
         try {
