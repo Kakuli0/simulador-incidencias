@@ -261,7 +261,7 @@
                                     descripcion: descripcion,
                                     dificultad: dificultad,
                                     tipo: document.querySelector('input[name="tipo"]:checked').value,
-                                    prompt: textarea.value // pass current prompt context if needed
+                                    prompt: textarea.value 
                                 }), {
 
                                     headers: {

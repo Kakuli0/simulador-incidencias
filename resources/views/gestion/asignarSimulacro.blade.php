@@ -8,13 +8,14 @@
 
                 <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-8">Asignar Simulacro</h1>
 
-                @if(session('error'))
-                    <div class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg">
+               @if(session('error'))
+                    <div id="alert-error" class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg">
                         {{ session('error') }}
                     </div>
                 @endif
+
                 @if(session('success'))
-                    <div class="mb-4 p-4 bg-green-100 text-green-800 rounded-lg">
+                    <div id="alert-success" class="mb-4 p-4 bg-green-100 text-green-800 rounded-lg">
                         {{ session('success') }}
                     </div>
                 @endif
@@ -100,32 +101,45 @@
     <script>
         function seleccionarModo(id, el) {
             document.getElementById('modo_id_hidden').value = id;
+
             document.querySelectorAll('.modo-card').forEach(card => {
-                card.classList.remove('border-[#08B1A9]', 'bg-[#d5f0ef]/30');
-                card.classList.add('border-gray-100');
+                card.classList.remove('border-[#08B1A9]', 'bg-transparent');
+                card.classList.add('border-gray-100', 'bg-white');
             });
-            el.classList.add('border-[#08B1A9]', 'bg-[#d5f0ef]/30');
-            el.classList.remove('border-gray-100');
+
+            el.classList.add('border-[#08B1A9]', 'bg-transparent');
+            el.classList.remove('border-gray-100', 'bg-white');
         }
 
         function seleccionarTecnico(id, el) {
             document.getElementById('user_id_hidden').value = id;
+
             document.querySelectorAll('.tecnico-card').forEach(card => {
-                card.classList.remove('border-[#08B1A9]', 'bg-[#d5f0ef]/30');
-                card.classList.add('border-gray-100');
+                card.classList.remove('border-[#08B1A9]', 'bg-transparent');
+                card.classList.add('border-gray-100', 'bg-white');
             });
-            el.classList.add('border-[#08B1A9]', 'bg-[#d5f0ef]/30');
-            el.classList.remove('border-gray-100');
+
+            el.classList.add('border-[#08B1A9]', 'bg-transparent');
+            el.classList.remove('border-gray-100', 'bg-white');
+        }
+        //eliminar mensaje de session a los 3 segundos
+            setTimeout(() => {
+        const error = document.getElementById('alert-error');
+        const success = document.getElementById('alert-success');
+
+        if (error) {
+            error.style.transition = "opacity 0.5s";
+            error.style.opacity = "0";
+            setTimeout(() => error.remove(), 500);
         }
 
-        document.getElementById('form-asignar').onsubmit = function(e) {
-            const modo = document.getElementById('modo_id_hidden').value;
-            const tecnico = document.getElementById('user_id_hidden').value;
-            if (!modo || !tecnico) {
-                e.preventDefault();
-                alert('Por favor selecciona tanto un modo como un técnico.');
-            }
-        };
+        if (success) {
+            success.style.transition = "opacity 0.5s";
+            success.style.opacity = "0";
+            setTimeout(() => success.remove(), 500);
+        }
+
+        }, 3000);
     </script>
     </div>
 </x-app-layout>

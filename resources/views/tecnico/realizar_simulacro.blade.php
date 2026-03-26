@@ -10,13 +10,12 @@
 
             <!-- RESULTADO IA -->
             <div class="mt-6 bg-white p-6 rounded shadow">
-                <h2 class="text-xl font-bold mb-4">Simulacro generado</h2>
+                <h2 class="text-xl font-bold mb-4">Simulacro</h2>
 
                 <div style="white-space: pre-line;">
                     {{ $contenidoIA }}
                 </div>
             </div>
-fo
         </div>
     </div>
 </x-app-layout>
