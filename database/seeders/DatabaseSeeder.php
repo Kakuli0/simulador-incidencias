@@ -12,8 +12,11 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Datos Iniciales de la Aplicación
      */
+
+
+    //Roles
     public function run(): void {
         User::factory()->create([
             'name' => 'Admin',
@@ -36,6 +39,7 @@ class DatabaseSeeder extends Seeder
             'rol' => 'tecnico'
         ]);
 
+        //Modos de simulacro
         DB::table('modos')->insert([
             'nombre' => 'Examen tipo test',
             'descripcion' => 'Examen tipo test',
