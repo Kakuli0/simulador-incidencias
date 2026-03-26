@@ -7,23 +7,21 @@ use Illuminate\Http\Request;
 
 class SpeechController extends Controller
 {
-    public function transcribe(Request $request, SpeechService $speechService)
-    {
+    public function transcribe(Request $request, SpeechService $speechService) {
         $request->validate([
             'audio' => 'required|file'
-        ]);
+        ]); //Valida que el archivo sea correcto
 
-        $result = $speechService->transcribe($request->file('audio'));
+        $result = $speechService->transcribe($request->file('audio')); //Transcribe el audio
 
-        return response()->json($result);
+        return response()->json($result); //Devuelve el texto transcrito
     }
 
-    public function test(SpeechService $speechService)
-    {
-        $path = storage_path('app/test.wav');
+    public function test(SpeechService $speechService) {
+        $path = storage_path('app/test.wav'); //Obtiene la ruta del archivo de audio
 
-        $result = $speechService->transcribe($path);
+        $result = $speechService->transcribe($path); //Transcribe el audio
 
-        dd($result);
+        dd($result); //Muestra el resultado
     }
 }
