@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('usuario_id')->constrained('users')->onDelete('cascade'); //Id del usuario que realiza la conversacion
             $table->foreignId('modo_id')->constrained('modos')->onDelete('cascade'); //Id del modo que se ha elegido
             $table->text('transcripcion'); //Conversacion entre la IA y el tecnico
-            $table->integer('nota'); //Nota de la conversacion
+            $table->double('nota'); //Nota de la conversacion
             $table->text('observacion'); //Observacion
             $table->timestamps();
         });

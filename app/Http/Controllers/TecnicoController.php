@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Conversacion;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
  
 use Illuminate\Http\Request;
 use App\Models\Modo;
 use App\Models\Conversacione;
-
 use App\Models\Asignacion;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -63,44 +61,79 @@ class TecnicoController extends Controller {
     // me lleva a realizar el simulacro correspondiente a la asignacion
     public function realizar_simulacro(Request $request) {
         $modo = Modo::findOrFail($request->modo_id);        
-        try {
-        $response = Http::post(
-            "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
-            [
-                "contents" => [
-                    [
-                        "parts" => [
-                            ["text" => $modo->prompt]
-                        ]
-                    ]
-                ]
-            ]
-        );
-
-        if ($response->failed()) {
-            Log::error("Error Gemini: " . $response->body());
-            $contenidoIA = "Error al generar el simulacro.";
-        } else {
-            $data = $response->json();
-
-            if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
-                Log::error("Respuesta inesperada Gemini", $data);
-                $contenidoIA = "Error en la respuesta de la IA.";
-            } else {
-                $contenidoIA = $data['candidates'][0]['content']['parts'][0]['text'];
-            }
-        }
-
-        } catch (\Exception $e) {
-            Log::error("Excepción Gemini: " . $e->getMessage());
-            $contenidoIA = "Error al conectar con la IA.";
-        }
-
+        $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
+        $examen = json_decode($json, true);
+        
         return view('tecnico.realizar_simulacro', [
             'modo' => $modo,
-            'contenidoIA' => $contenidoIA
+            'examen' => $examen
         ]);
 
          
+    }
+    public function corregir(Request $request)
+    {
+        // Limpiar el JSON de posibles backticks de Gemini
+        $json = preg_replace('/^```json|```$/m', '', $request->examen);
+        $examen = json_decode($json, true);
+        
+        if (!$examen || !isset($examen['preguntas'])) {
+            return redirect()->back()->with('error', 'Error al procesar el examen.');
+        }
+
+        $respuestas = $request->respuestas;
+        $correctas = 0;
+        $total = count($examen['preguntas']);
+
+        foreach ($examen['preguntas'] as $i => $pregunta) {
+            // Comprobamos si la respuesta enviada coincide con la correcta
+            if (isset($respuestas[$i]) && $respuestas[$i] == $pregunta['respuesta_correcta']) {
+                $correctas++;
+            }
+        }
+
+        $nota = ($total > 0) ? ($correctas / $total) * 10 : 0;
+
+        //observaciones 
+        $observaciones = "";
+        if ($nota < 5) {
+            $observaciones = "Insuficiente";
+        } else if ($nota < 7) {
+            $observaciones = "Suficiente";
+        } else if ($nota < 8) {
+            $observaciones = "Notable";
+        } else {
+            $observaciones = "Sobresaliente";
+        }
+
+        $modo = Modo::find($request->modo_id);
+
+        // Guardar en la tabla conversaciones
+        Conversacione::create([
+            'usuario_id' => Auth::id(),
+            'modo_id' => $request->modo_id,
+            'transcripcion' => json_encode([
+                'preguntas' => $examen['preguntas'],
+                'respuestas_usuario' => $respuestas
+            ]),
+            'nota' => $nota, 
+            'observacion' => $observaciones
+        ]);
+        //modificar la asignacion de este examen a este usuario y cambiar el estado a realizado
+        $asignacion = Asignacion::where('user_id', Auth::id())
+            ->where('modo_id', $request->modo_id)
+            ->first();
+        $asignacion->estado = 'realizado';
+        $asignacion->save();
+
+        return view('tecnico.realizar_simulacro', [
+            'modo' => $modo,
+            'examen' => $examen,
+            'nota' => $nota,
+            'correctas' => $correctas,
+            'total' => $total,
+            'observaciones' => $observaciones,
+            'respuestas' => $respuestas 
+        ]);
     }
 }

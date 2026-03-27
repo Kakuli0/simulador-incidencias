@@ -62,6 +62,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:tecnico'])->prefix('tecnico')
     Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros');
     Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');
     Route::get('/simulacros/{id}', [TecnicoController::class, 'ver_transcripcion'])->name('transcripcion.mostrar');
+    Route::post('/corregir_simulacro', [TecnicoController::class, 'corregir'])->name('tecnico.corregir_simulacro');
 });
 
 Route::middleware(['auth', '2fa'])->group(function () {
