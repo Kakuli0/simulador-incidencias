@@ -7,6 +7,63 @@ use Illuminate\Support\Facades\Log;
 
 
 class PromptService {
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param string $prompt
+     * @param int $timeout
+     * @return string|null
+     * Método centralizado para llamar a Gemini con soporte para multiples API Keys y reintentos.
+     * En el .env se pueden poner varias separadas por comas: GEMINI_API_KEY=key1,key2,key3
+     */
+    static private function realizarPeticionGemini($prompt, $timeout = 60) {
+        $keysString = env('GEMINI_API_KEY');
+        if (empty($keysString)) {
+            Log::error("No hay GEMINI_API_KEY configurada en el .env");
+            return null;
+        }
+
+        $apiKeys = array_map('trim', explode(',', $keysString));
+        
+        //Intentamos con cada una de las llaves proporcionadas
+        foreach ($apiKeys as $index => $key) {
+            try {
+                $response = Http::timeout($timeout)->post(
+                    "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . $key,
+                    [
+                        "contents" => [
+                            [
+                                "parts" => [
+                                    ["text" => $prompt]
+                                ]
+                            ]
+                        ]
+                    ]
+                );
+
+                if ($response->successful()) {
+                    $data = $response->json();
+                    if (isset($data['candidates'][0]['content']['parts'][0]['text'])) {
+                        return $data['candidates'][0]['content']['parts'][0]['text'];
+                    }
+                }
+
+                //Si falla por limite de peticiones (429), probamos la siguiente llave
+                if ($response->status() == 429) {
+                    Log::warning("Límite de peticiones alcanzado para la API KEY " . ($index + 1) . ". Probando la siguiente...");
+                    continue;
+                }
+
+                //Si es otro tipo de error, lo logueamos y paramos o intentamos la siguiente segun el caso
+                Log::error("Error Gemini API (Key " . ($index + 1) . "): " . $response->body());
+
+            } catch (\Exception $e) {
+                Log::error("Excepción en llamada a Gemini (Key " . ($index + 1) . "): " . $e->getMessage());
+            }
+        }
+
+        return null;
+    }
+
     static public function generarPromptVoz($datosPrompt) {
         //Aumentamos el tiempo limite de ejecucion
         set_time_limit(0);
@@ -36,7 +93,7 @@ class PromptService {
             Comportamiento:
             - Usar lenguaje natural de llamada telefonica
             - Respuestas cortas y realistas
-            - Adaptar actitud según dificultad (tranquilo, confundido o molesto)
+            - Adaptar actitud segun dificultad (tranquilo, confundido o molesto)
             - No hablar como una IA
 
             Objetivo:
@@ -47,40 +104,7 @@ class PromptService {
             Solo devuelve el prompt generado, sin explicaciones, sin emoticonos y sin texto adicional.
         ";
 
-        try {
-            $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" .env('GEMINI_API_KEY'),
-                [
-                    "contents" => [
-                        [
-                            "parts" => [
-                                ["text" => $prompt]
-                            ]
-                        ]
-                    ]
-                ]
-            );
-
-            if ($response->failed()) {
-                Log::error("Error al llamar a Gemini: ". $response->body());
-                return null;
-            }
-
-            $data = $response->json();
-
-            if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
-                Log::error("Respuesta inesperada Gemini", $data);
-                return null;
-            }
-
-            Log::info($response->json());
-
-            $resultado = $data['candidates'][0]['content']['parts'][0]['text'];
-            return $resultado;
-        } catch (\Exception $e) {
-            Log::error("Excepcion al llamar a Gemini: ". $e->getMessage());
-            return null;
-        }
+        return self::realizarPeticionGemini($prompt, 60);
     }
 
     static public function generarPromptTest($datosPrompt) {
@@ -92,19 +116,9 @@ class PromptService {
         $textoProcesar = substr($datosPrompt['prompt'], 0, 150000);
 
         $prompt = "
-            Actúa como un formador experto en soporte técnico de una empresa de telecomunicaciones (telefonia fija, Internet, television y movil).
+            Actua como un formador experto en soporte técnico de una empresa de telecomunicaciones (telefonia fija, Internet, television y movil).
 
-            Tu tarea es generar un examen tipo test para un agente de call center.
-
-            Configuración del examen (PRIORIDAD MÁXIMA):
-            " . ($datosPrompt['datos-extras'] ?? 'Configuración por defecto: 20 preguntas, 3 opciones por pregunta') . "
-
-            IMPORTANTE:
-            - Debes obedecer EXACTAMENTE la configuración indicada arriba
-            - Si se especifica número de preguntas u opciones, debes respetarlo sin excepción
-            - Si hay conflicto con otras instrucciones, la configuración tiene prioridad absoluta
-
-            Contenido base para generar las preguntas:
+            Genera un examen tipo test para evaluar a un agente de call center utilizando exclusivamente la informacion proporcionada en el siguiente contenido:
             " . $textoProcesar . "
 
             Condiciones:
@@ -129,50 +143,17 @@ class PromptService {
             }
 
             Reglas:
-            - \"respuesta_correcta\" debe coincidir con una de las claves de \"opciones\"
-            - Genera exactamente el número de preguntas indicado en la configuración
-            - Genera exactamente el número de opciones indicado en la configuración
-            - Las opciones deben etiquetarse secuencialmente: A, B, C, D... (según cantidad)
-            - No añadas explicaciones
-            - No añadas texto fuera del JSON
+            - \"respuesta_correcta\" solo puede ser: A, B o C
+            - No incluyas numeracion en las preguntas
+            - No añadas campos extra
+            - Genera exactamente 10 preguntas dentro del array
 
-            No incumplas la configuración bajo ningún concepto.
+            No añadas nada fuera del JSON.
+
+            Datos adicionales (en caso que haya algun dato extra, esto deben tener preferencia sobre el contenido proporcionado):
+            " . ($datosPrompt['datos-extras'] ?? '') . "
         ";
 
-        try {
-            //Aumentamos el timeout a 120 segundos ya que procesar PDFs largos puede tardar
-            $response = Http::timeout(120)->post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" .env('GEMINI_API_KEY'),
-                [
-                    "contents" => [
-                        [
-                            "parts" => [
-                                ["text" => $prompt]
-                            ]
-                        ]
-                    ]
-                ]
-            );
-
-            if ($response->failed()) {
-                Log::error("Error al llamar a Gemini: ". $response->body());
-                return null;
-            }
-
-            $data = $response->json();
-
-            if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
-                Log::error("Respuesta inesperada Gemini", $data);
-                return null;
-            }
-
-            Log::info($response->json());
-
-            $resultado = $data['candidates'][0]['content']['parts'][0]['text'];
-            return $resultado;
-        } catch (\Exception $e) {
-            Log::error("Excepcion al llamar a Gemini: ". $e->getMessage());
-            return null;
-        }
+        return self::realizarPeticionGemini($prompt, 120);
     }
 }
