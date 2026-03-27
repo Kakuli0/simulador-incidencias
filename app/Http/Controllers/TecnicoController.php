@@ -50,11 +50,22 @@ class TecnicoController extends Controller {
             ->select(
                 'conversaciones.*',
                 'modos.nombre as modo_nombre',
-                'modos.dificultad as modo_dificultad'
+                'modos.dificultad as modo_dificultad',
+                'modos.tipo as modo_tipo'
             )
             ->first();        
 
-        return view('tecnico.ver_transcripcion', compact('conversacion'));
+        if (!$conversacion) {
+            return redirect()->back()->with('error', 'Examen no encontrado.');
+        }
+
+        // Si es de tipo texto (examen), decodificamos el JSON
+        $datos_examen = null;
+        if ($conversacion->modo_tipo === 'texto') {
+            $datos_examen = json_decode($conversacion->transcripcion, true);
+        }
+
+        return view('tecnico.ver_transcripcion', compact('conversacion', 'datos_examen'));
     }
 
     // Se usa en routes/web.php: Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');

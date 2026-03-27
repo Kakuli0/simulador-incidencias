@@ -103,19 +103,20 @@ async function generatePrompt() {
     }
 }
 
+
 //Abre el modal con los detalles de un modo de simulacro cargados via AJAX
 async function openModoModal(modoId) {
     const modal = document.getElementById('modoModal');
     const titulo = document.getElementById('modal-titulo');
     const descripcion = document.getElementById('modal-descripcion');
-    const prompt = document.getElementById('modal-prompt');
+    const promptDisplay = document.getElementById('modal-prompt');
     const diffBadge = document.getElementById('modal-dificultad-badge');
     const tipoBadge = document.getElementById('modal-tipo-badge');
 
     //Reinicia la interfaz del modal
     titulo.innerText = 'Cargando...';
     descripcion.innerText = '';
-    prompt.innerText = '';
+    promptDisplay.innerHTML = '';
     diffBadge.innerText = '...';
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
@@ -128,9 +129,52 @@ async function openModoModal(modoId) {
         //Carga los datos en el modal
         titulo.innerText = modo.nombre;
         descripcion.innerText = modo.descripcion;
-        prompt.innerText = modo.prompt;
         tipoBadge.innerText = modo.tipo;
         diffBadge.innerText = modo.dificultad;
+
+        // Formatear el prompt si es modo texto (examen)
+        if (modo.tipo === 'texto') {
+            try {
+                // Limpiar posibles backticks
+                const cleanJson = modo.prompt.replace(/^```json|```$/gm, '').trim();
+                const data = JSON.parse(cleanJson);
+                
+                if (data.preguntas && Array.isArray(data.preguntas)) {
+                    let html = '<div class="space-y-6">';
+                    data.preguntas.forEach((p, i) => {
+                        html += `
+                            <div class="border-b border-white/5 pb-2 last:border-0">
+                                <p class="font-bold text-white mb-3 text-sm">${i + 1}. ${p.pregunta}</p>
+                                <div class="grid grid-cols-1 gap-2 ml-4">
+                        `;
+                        
+                        for (const [key, val] of Object.entries(p.opciones)) {
+                            const isCorrect = key === p.respuesta_correcta;
+                            html += `
+                                <div class="text-xs flex items-center gap-2 ${isCorrect ? 'text-emerald-400 font-bold' : 'text-gray-400'}">
+                                    <span class="w-6 py-0.5 rounded text-center ${isCorrect ? 'bg-emerald-500/20' : 'bg-white/5'}">${key}</span>
+                                    <span>${val}</span>
+                                    ${isCorrect ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                                </div>
+                            `;
+                        }
+                        
+                        html += `
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    promptDisplay.innerHTML = html;
+                } else {
+                    promptDisplay.innerText = modo.prompt;
+                }
+            } catch (jsonErr) {
+                promptDisplay.innerText = modo.prompt;
+            }
+        } else {
+            promptDisplay.innerText = modo.prompt;
+        }
 
         //Aplica estilos de dificultad
         diffBadge.className = 'px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all ';

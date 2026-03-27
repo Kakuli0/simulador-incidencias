@@ -95,7 +95,17 @@
 
                             <div class="pt-4 border-t border-gray-50 dark:border-gray-700 mt-auto">
                                 <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Prompt configurado:</h4>
-                                <p class="text-xs text-gray-500 line-clamp-2">{{ $modo->prompt }}</p>
+                                <p class="text-xs text-gray-500 line-clamp-2">
+                                    @if($modo->tipo === 'texto')
+                                        @php
+                                            $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
+                                            $data = json_decode($json, true);
+                                        @endphp
+                                        {{ $data['preguntas'][0]['pregunta'] ?? 'Sin preguntas configuradas' }}
+                                    @else
+                                        {{ $modo->prompt }}
+                                    @endif
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -286,7 +296,7 @@
                                 </div>
                                 <div class="bg-[#181818] rounded-3xl p-8 shadow-inner group">
                                     <div class="max-h-[450px] overflow-y-auto pr-4 custom-scrollbar">
-                                        <pre class="text-xs text-emerald-400/80 font-mono whitespace-pre-wrap leading-loose" id="modal-prompt"></pre>
+                                        <div class="text-xs text-emerald-400/80 font-mono whitespace-pre-wrap leading-loose" id="modal-prompt"></div>
                                     </div>
                                 </div>
                             </div>
