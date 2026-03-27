@@ -2,7 +2,7 @@
     <div class="py-12 bg-[#d5f0ef] dark:bg-gray-900 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
-            <!-- Botón Volver -->
+            <!-- Boton Volver -->
             <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#08B1A9] dark:text-gray-400 dark:hover:text-[#08B1A9] transition-colors mb-6 group">
                 <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
@@ -10,7 +10,7 @@
                 Volver al panel principal
             </a>
 
-            <!-- Notificaciones Flash de Éxito o Error -->
+            <!-- Notificaciones Flash de Exito o Error -->
             @if(session('success'))
                 <div id="flash-message" class="mb-6 p-4 bg-emerald-100 border border-emerald-400 text-emerald-800 rounded-lg text-center shadow-sm">
                     {{ session('success') }}
@@ -21,12 +21,6 @@
                     {{ session('error') }}
                 </div>
             @endif
-            <script>
-                setTimeout(() => {
-                    const msg = document.getElementById('flash-message');
-                    if(msg) msg.style.display = 'none';
-                }, 4000);
-            </script>
 
             <!-- Filtro de Modos/Simulacros -->
             <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4 mb-8">
@@ -58,6 +52,7 @@
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <!-- Por cada modo de simulacro, se muestra una tarjeta -->
                 @forelse($modos as $modo)
                     <div onclick="openModoModal({{ $modo->id }})" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col transition-all hover:shadow-xl hover:-translate-y-1 group cursor-pointer">
 
@@ -76,6 +71,8 @@
                                     <h3 class="text-2xl font-bold mt-2 text-white group-hover:text-[#08B1A9] transition-colors">{{ $modo->nombre }}</h3>
                                 </div>
                                 <div class="flex gap-2">
+
+                                    <!-- Boton Eliminar -->
                                     <form action="{{ route('gestion.modos.destroy', $modo->id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este modo de simulacro?')">
                                         @csrf
                                         @method('DELETE')
@@ -90,7 +87,7 @@
                         <!-- Cuerpo de la Tarjeta -->
                         <div class="p-6 flex-1 flex flex-col justify-between">
                             <div class="mb-4">
-                                <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Descripción</h4>
+                                <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Descripcion</h4>
                                 <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed italic">
                                     "{{ $modo->descripcion }}"
                                 </p>
@@ -119,9 +116,10 @@
                         Configurar Nuevo Modo de Simulacro
                     </h2>
                     
+                    <!-- Formulario para crear un nuevo modo de simulacro -->
                     <form action="{{ route('gestion.modos.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         @csrf
-                        {{-- Columna Izquierda: Datos del Modo --}}
+                        <!-- Columna Izquierda: Datos del Modo -->
                         <div class="space-y-6">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nombre del Modo</label>
@@ -173,32 +171,53 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Descripción General</label>
-                                <textarea name="descripcion" id="descripcion_input" required rows="6" placeholder="Breve resumen de lo que el técnico se encontrará en este simulacro..."
+                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Descripcion General</label>
+                                <textarea name="descripcion" id="descripcion_input" required rows="6" placeholder="Breve resumen de lo que el tecnico se encontrará en este simulacro..."
                                         class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm"></textarea>
                             </div>
                         </div>
 
-                        {{-- Columna Derecha: El Prompt (El cerebro del simulacro) o PDF --}}
+                        <!-- Columna Derecha: El Prompt (El cerebro del simulacro) o PDF -->
                         <div class="space-y-6 flex flex-col h-full">
                             <div id="prompt_section" class="flex-1 flex flex-col">
                                 <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center justify-between">
-                                    Prompt (Instrucciones)
+                                    Prompt (Instrucciones o JSON)
                                 </label>
-                                <textarea name="prompt" id="prompt_textarea" placeholder="Actúa como un cliente muy enfadado que no tiene conexión a internet desde hace 2 horas..."
-                                        class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed min-h-[250px]">{{ $prompt ?? '' }}</textarea>
+                                <textarea name="prompt" id="prompt_textarea" placeholder="Actúa como un cliente muy enfadado..."
+                                    class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed min-h-[250px]">{{ $prompt ?? '' }}</textarea>
                             </div>
 
-                            <div id="pdf_section" class="hidden flex-1 flex flex-col">
-                                <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Subir PDF del Simulacro</label>
-                                <div class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-8 bg-gray-50 dark:bg-gray-900/50">
-                                    <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                                    <p class="text-sm text-gray-500 mb-4 text-center">Selecciona un archivo PDF con la información del simulacro. Extraeremos el texto para usarlo como prompt.</p>
-                                    <input type="file" name="pdf_file" id="pdf_file_input" accept=".pdf" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-[#08B1A9]/10 file:text-[#08B1A9] hover:file:bg-[#08B1A9]/20 transition-all">
+                            <!-- PDF y Texto Manual en un mismo contenedor flex para que vayan juntos -->
+                            <div id="texto_options_container" class="hidden lg:flex-row gap-6 flex-1">
+                                <div id="pdf_section" class="flex-1 flex flex-col">
+                                    <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Subir PDF del Simulacro (Opcional)</label>
+                                    <div class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-8 bg-gray-50 dark:bg-gray-900/50">
+                                        <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                        <p class="text-xs text-gray-500 mb-2 text-center">Selecciona un archivo PDF (opcional).</p>
+                                        <input type="file" name="pdf_file" id="pdf_file_input" accept=".pdf" class="block w-full text-[10px] text-gray-500 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-[#08B1A9]/10 file:text-[#08B1A9] hover:file:bg-[#08B1A9]/20 transition-all">
+                                    </div>
                                 </div>
+
+                                <div id="text_section" class="flex-1 flex flex-col">
+                                    <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contenido Manual para el Examen</label>
+                                    <textarea name="extra_text" id="text_input" rows="8" placeholder="Introduce de que quieres el examen..."
+                                            class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Datos extras -->
+                            <div class="" id="datos_extras">
+                                <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Datos Extras</label>
+                                <textarea name="datos_extras" id="datos_extras_input" rows="2" placeholder="Introduce datos extras..."
+                                        class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed"></textarea>
+                            </div>
+
+                            <div class="flex flex-col md:flex-row gap-4" id="info_text">
+                                <p class="italic text-gray-500 dark:text-gray-400 text-center text-sm">En caso de introducir un PDF y el contenido del examen, se tomará como preferencia el PDF</p>
                             </div>
                             
                             <div class="pt-4">
+                                <!-- Botón para generar el prompt -->
                                 <button type="button" id="generate_prompt_btn" onclick="generatePrompt()"
                                         class="w-full bg-[#181818] text-white font-bold py-5 rounded-2xl hover:bg-[#08B1A9] disabled:bg-gray-400 disabled:cursor-not-allowed transform hover:scale-[1.02] transition-all shadow-xl flex items-center justify-center gap-3 mb-4">
                                     <svg id="sparkle_icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
@@ -206,6 +225,8 @@
                                     </svg>
                                     <span id="btn_text">Generar Prompt</span>
                                 </button>
+
+                                <!-- Botón para guardar el modo de simulacro -->
                                 <button type="submit"
                                         class="w-full bg-[#181818] text-white font-bold py-5 rounded-2xl hover:bg-[#08B1A9] transform hover:scale-[1.02] transition-all shadow-xl flex items-center justify-center gap-3">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -215,83 +236,8 @@
                         </div>
                     </form>
 
-                    <script>
-                        function toggleFormType(tipo) {
-                            const promptSection = document.getElementById('prompt_section');
-                            const pdfSection = document.getElementById('pdf_section');
-                            const generateBtn = document.getElementById('generate_prompt_btn');
-                            const promptTextarea = document.getElementById('prompt_textarea');
-                            const pdfInput = document.getElementById('pdf_file_input');
-
-                            if (tipo === 'voz') {
-                                promptSection.classList.remove('hidden');
-                                generateBtn.classList.remove('hidden');
-                                pdfSection.classList.add('hidden');
-                                promptTextarea.required = true;
-                                pdfInput.required = false;
-                            } else {
-                                promptSection.classList.add('hidden');
-                                generateBtn.classList.add('hidden');
-                                pdfSection.classList.remove('hidden');
-                                promptTextarea.required = false;
-                                pdfInput.required = true;
-                            }
-                        }
-
-                        async function generatePrompt() {
-                            const btn = document.getElementById('generate_prompt_btn');
-                            const btnText = document.getElementById('btn_text');
-                            const textarea = document.getElementById('prompt_textarea');
-                            
-                            const nombre = document.getElementById('nombre_input').value;
-                            const descripcion = document.getElementById('descripcion_input').value;
-                            const dificultad = document.querySelector('input[name="dificultad"]:checked').value;
-
-                            if (!nombre || !descripcion) {
-                                alert('Por favor, rellena el nombre y la descripción para generar un prompt.');
-                                return;
-                            }
-
-                            btn.disabled = true;
-                            btnText.innerText = 'Generando...';
-                            
-                            try {
-                                const response = await fetch("{{ route('gestion.generar_prompt') }}?" + new URLSearchParams({
-                                    nombre: nombre,
-                                    descripcion: descripcion,
-                                    dificultad: dificultad,
-                                    tipo: document.querySelector('input[name="tipo"]:checked').value,
-                                    prompt: textarea.value 
-                                }), {
-
-                                    headers: {
-                                        'X-Requested-With': 'XMLHttpRequest'
-                                    }
-                                });
-
-                                const data = await response.json();
-
-                                if (data.prompt) {
-                                    textarea.value = data.prompt;
-                                } else {
-                                    alert(data.error || 'Error al generar el prompt.');
-                                }
-                            } catch (error) {
-                                console.error('Error:', error);
-                                alert('Error al contactar con el servidor.');
-                            } finally {
-                                btn.disabled = false;
-                                btnText.innerText = 'Generar Prompt';
-                            }
-                        }
-
-                        // Inicializar el estado correcto
-                        document.addEventListener('DOMContentLoaded', () => {
-                            const tipoSeleccionado = document.querySelector('input[name="tipo"]:checked').value;
-                            toggleFormType(tipoSeleccionado);
-                        });
-                    </script>
-
+                    <!-- Script js -->
+                    <script src="{{ asset('js/configurar_simulacros.js') }}"></script>
                 </div>
             @endif
         </div>
@@ -300,13 +246,13 @@
     <!-- Modal de Detalles del Modo -->
     <div id="modoModal" class="hidden fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <!-- Overlay -->
+            <!-- Boton cerrar -->
             <div class="fixed inset-0 bg-gray-500/75 dark:bg-gray-900/80 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="closeModoModal()"></div>
 
             <!-- Contenido del Modal -->
             <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-[2.5rem] text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-5xl sm:w-full border border-white/20">
                 <div class="relative">
-                    <!-- Botón cerrar -->
+                    <!-- Boton cerrar -->
                     <button onclick="closeModoModal()" class="absolute top-8 right-8 text-gray-400 hover:text-[#08B1A9] transition-all hover:rotate-90 duration-300 z-10">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -351,59 +297,11 @@
         </div>
     </div>
 
+    <!-- Estilos para el scrollbar del modal -->
     <style>
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #08B1A9; }
     </style>
-
-    <script>
-        async function openModoModal(modoId) {
-            const modal = document.getElementById('modoModal');
-            const titulo = document.getElementById('modal-titulo');
-            const descripcion = document.getElementById('modal-descripcion');
-            const prompt = document.getElementById('modal-prompt');
-            const diffBadge = document.getElementById('modal-dificultad-badge');
-            const tipoBadge = document.getElementById('modal-tipo-badge');
-
-            // Reset UI
-            titulo.innerText = 'Cargando...';
-            descripcion.innerText = '';
-            prompt.innerText = '';
-            diffBadge.innerText = '...';
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-
-            try {
-                const response = await fetch(`/gestion/modos/${modoId}`);
-                const modo = await response.json();
-
-                titulo.innerText = modo.nombre;
-                descripcion.innerText = modo.descripcion;
-                prompt.innerText = modo.prompt;
-                tipoBadge.innerText = modo.tipo;
-                diffBadge.innerText = modo.dificultad;
-
-                // Estilos según dificultad
-                diffBadge.className = 'px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all ';
-                if(modo.dificultad === 'facil') {
-                    diffBadge.classList.add('bg-emerald-500/10', 'text-emerald-500', 'border', 'border-emerald-500/20');
-                } else if(modo.dificultad === 'medio') {
-                    diffBadge.classList.add('bg-amber-500/10', 'text-amber-500', 'border', 'border-amber-500/20');
-                } else {
-                    diffBadge.classList.add('bg-rose-500/10', 'text-rose-500', 'border', 'border-rose-500/20');
-                }
-
-            } catch (e) {
-                titulo.innerText = 'Error al cargar los detalles';
-                console.error(e);
-            }
-        }
-
-        function closeModoModal() {
-            document.getElementById('modoModal').classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        }
-    </script>
 </x-app-layout>

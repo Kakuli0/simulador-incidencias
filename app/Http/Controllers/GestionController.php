@@ -7,7 +7,6 @@ use App\Models\Conversacione;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
-use App\Services\PromptTextService;
 
 use App\Models\Modo;
 use App\Models\Asignacion;
@@ -37,12 +36,12 @@ class GestionController extends Controller {
     public function configurar_simulacros(Request $request) {
         $query = Modo::query();
 
-        // Filtra por dificultad si se proporciona el parámetro
+        //Filtra por dificultad
         if ($request->filled('dificultad')) {
             $query->where('dificultad', $request->dificultad);
         }
 
-        // Obtiene todos los modos de simulacro
+        //Obtiene todos los modos de simulacro
         $modos = $query->get();
         return view('gestion.configurar_simulacros', compact('modos'));
     }
@@ -60,29 +59,44 @@ class GestionController extends Controller {
             'dificultad' => 'required|in:facil,medio,dificil',
             'tipo' => 'required|in:voz,texto',
             'prompt' => 'required_if:tipo,voz|string|nullable',
-            'pdf_file' => 'required_if:tipo,texto|file|mimes:pdf|max:20480|nullable',
+            'pdf_file' => 'file|mimes:pdf|max:20480|nullable',
+            'extra_text' => 'string|nullable',
+            'datos_extras' => 'string|nullable',
         ]);
 
 
         try {
             $data = $request->only(['nombre', 'descripcion', 'dificultad', 'tipo', 'prompt']);
             
-            if ($request->tipo === 'texto' && $request->hasFile('pdf_file')) {
-                $parser = new Parser();
-                $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
-                $extractedText = $pdf->getText();
-                
-                //Generamos el examen basado en el contenido del PDF
-                $promptExamen = PromptTextService::generarPrompt([
-                    'prompt' => $extractedText,
-                    'dificultad' => $request->dificultad
-                ]);
+            //Si es tipo texto, procesamos el PDF o el texto manual
+            if ($request->tipo === 'texto') {
+                $sourceText = '';
 
-                if (!$promptExamen) {
-                    return redirect()->back()->with('error', 'No se ha podido procesar el PDF con la IA.');
+                //Si hay PDF, extraemos el texto
+                if ($request->hasFile('pdf_file')) {
+                    $parser = new Parser();
+                    $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
+                    $sourceText = $pdf->getText();
+                } 
+                //Si no hay PDF pero hay texto manual, lo usamos
+                elseif ($request->filled('extra_text')) {
+                    $sourceText = $request->extra_text;
                 }
 
-                $data['prompt'] = $promptExamen;
+                //Si tenemos texto de origen y NO tenenos ya un prompt (JSON) generado
+                if (!empty($sourceText) && empty($data['prompt'])) {
+                    $promptExamen = PromptService::generarPromptTest([
+                        'prompt' => $sourceText,
+                        'dificultad' => $request->dificultad,
+                        'datos-extras' => $request->datos_extras
+                    ]);
+
+                    if (!$promptExamen) {
+                        return redirect()->back()->with('error', 'No se ha podido procesar el contenido con la IA.');
+                    }
+
+                    $data['prompt'] = $promptExamen;
+                }
             }
 
 
@@ -101,7 +115,7 @@ class GestionController extends Controller {
      * Elimina un modo de simulacro
      */
     public function destroy_modo(Modo $modo) {
-        // Intenta eliminar el modo de simulacro
+        //Intenta eliminar el modo de simulacro
         try {
             $modo->delete();
             return redirect()->back()->with('success', 'Modo eliminado con éxito.');
@@ -110,10 +124,15 @@ class GestionController extends Controller {
         }
     }
 
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Modo $modo
+     * @return \Illuminate\Http\JsonResponse
+     * Obtiene un modo de simulacro por su ID
+     */
     public function get_modo(Modo $modo) {
         return response()->json($modo);
     }
-
 
     /**
      * @author Alonso Coronado Alcalde
@@ -129,16 +148,18 @@ class GestionController extends Controller {
             "nombre" => $request->nombre,
             "descripcion" => $request->descripcion,
             "dificultad" => $request->dificultad,
-            "prompt" => $request->prompt, // En caso que necesite contexto para texto
+            "prompt" => $request->prompt,
+            "datos-extras" => $request->datos_extras,
         ];
 
-        // Decidimos qué servicio usar
+        //Decidimos que servicio usar
         if ($tipo === 'texto') {
-             $prompt = PromptTextService::generarPrompt($datosPrompt);
+            $prompt = PromptService::generarPromptTest($datosPrompt);
         } else {
-             $prompt = PromptService::generarPrompt($datosPrompt);
+            $prompt = PromptService::generarPromptVoz($datosPrompt);
         }
 
+        //Si la peticion es AJAX, devolvemos el prompt en JSON
         if ($request->ajax() || $request->wantsJson()) {
             if (!$prompt) {
                 return response()->json(['error' => 'No se ha podido generar el prompt.'], 500);
@@ -146,10 +167,12 @@ class GestionController extends Controller {
             return response()->json(['prompt' => $prompt]);
         }
 
+        //Si no es AJAX, devolvemos la vista con el prompt
         if (!$prompt) {
             return redirect()->back()->with('error', 'No se ha podido generar el prompt.');
         }
 
+        //Obtiene todos los modos de simulacro y lo cargamos en la vista
         $modos = Modo::all();
         return view('gestion.configurar_simulacros', compact('prompt', 'modos'));
     }
@@ -164,6 +187,12 @@ class GestionController extends Controller {
         return view('gestion.crear_usuarios', compact('usuarios'));
     }
 
+    /**
+     * @author Rafael Angel
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     * Almacena un nuevo usuario
+     */
     public function store_usuarios(Request $request) {
         $request->validate([
             'name' => 'required|string|max:255',
@@ -183,12 +212,23 @@ class GestionController extends Controller {
         return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario creado exitosamente');
     }
 
+    /**
+     * @author Rafael Angel
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     * Busca usuarios por nombre
+     */
     public function buscar_usuarios(Request $request) {
         $buscar = $request->query('buscar');
         $usuarios = User::where('name', 'LIKE', "%{$buscar}%")->get();
         return response()->json($usuarios);
     }
 
+    /**
+     * @author Rafael Angel
+     * @return \Illuminate\View\View
+     * Asigna un simulacro a un usuario
+     */
     public function asignarSimulacro()
     {
         $modos = Modo::all();
@@ -196,6 +236,12 @@ class GestionController extends Controller {
         return view('gestion.asignarSimulacro', compact('modos', 'tecnicos'));
     }
 
+    /**
+     * @author Rafael Angel
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     * Almacena una asignación de simulacro
+     */
     public function store_asignacion(Request $request)
     {
         $request->validate([
