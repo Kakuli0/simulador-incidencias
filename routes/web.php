@@ -31,6 +31,7 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix('gestion')->group(function () {
     Route::get('/inicio', [GestionController::class, 'inicio'])->name('gestion.inicio');
     Route::get('/ver_simulacros', [GestionController::class, 'ver_simulacros'])->name('gestion.ver_simulacros');
+    Route::get('/simulacros_transcripcion/{id}', [GestionController::class, 'ver_transcripcion'])->name('gestion.transcripcion_mostrar');
     
     //Configurar simulacros
     Route::get('/configurar_simulacros', [GestionController::class, 'configurar_simulacros'])->name('gestion.configurar_simulacros');

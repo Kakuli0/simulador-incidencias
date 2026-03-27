@@ -11,6 +11,8 @@ use App\Services\PromptService;
 use App\Models\Modo;
 use App\Models\Asignacion;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Exception;
 use Smalot\PdfParser\Parser;
 
@@ -25,6 +27,34 @@ class GestionController extends Controller {
     public function ver_simulacros() {
         $conversaciones = Conversacione::all();
         return view('gestion.ver_simulacros', compact('conversaciones'));
+    }
+
+    public function ver_transcripcion($id)
+    {
+        $conversacion = DB::table('conversaciones')
+            ->join('modos', 'conversaciones.modo_id', '=', 'modos.id')
+            ->join('users', 'conversaciones.usuario_id', '=', 'users.id')
+            ->where('conversaciones.id', $id)
+            ->select(
+                'conversaciones.*',
+                'modos.nombre as modo_nombre',
+                'modos.dificultad as modo_dificultad',
+                'modos.tipo as modo_tipo',
+                'users.name as usuario_nombre'
+            )
+            ->first();        
+
+        if (!$conversacion) {
+            return redirect()->back()->with('error', 'Examen no encontrado.');
+        }
+
+        // Si es de tipo texto (examen), decodificamos el JSON
+        $datos_examen = null;
+        if ($conversacion->modo_tipo === 'texto') {
+            $datos_examen = json_decode($conversacion->transcripcion, true);
+        }
+
+        return view('gestion.ver_transcripcion', compact('conversacion', 'datos_examen'));
     }
 
     /**
