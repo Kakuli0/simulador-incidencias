@@ -11,6 +11,7 @@ function toggleFormType(tipo) {
     const generateBtn = document.getElementById('generate_prompt_btn');
     const promptTextarea = document.getElementById('prompt_textarea');
     const infoText = document.getElementById('info_text');
+    const datosExtras = document.getElementById('datos_extras');
 
     if (tipo === 'voz') {
         //En modo voz, mostramos el textarea del prompt y ocultamos las secciones de texto/pdf
@@ -19,6 +20,7 @@ function toggleFormType(tipo) {
         textoOptions.classList.add('hidden');
         textoOptions.classList.remove('flex', 'flex-col');
         infoText.classList.add('hidden');
+        datosExtras.classList.add('hidden');
         
         promptTextarea.required = true;
     } else {
@@ -28,6 +30,7 @@ function toggleFormType(tipo) {
         textoOptions.classList.remove('hidden');
         textoOptions.classList.add('flex', 'flex-col');
         infoText.classList.remove('hidden');
+        datosExtras.classList.remove('hidden');
         
         promptTextarea.required = false;
     }
@@ -40,6 +43,7 @@ async function generatePrompt() {
     const textarea = document.getElementById('prompt_textarea');
     const textInput = document.getElementById('text_input');
     const promptSection = document.getElementById('prompt_section');
+    const datosExtrasInput = document.getElementById('datos_extras_input');
     
     const nombre = document.getElementById('nombre_input').value;
     const descripcion = document.getElementById('descripcion_input').value;
@@ -68,7 +72,8 @@ async function generatePrompt() {
             descripcion: descripcion,
             dificultad: dificultad,
             tipo: tipo,
-            prompt: promptContent
+            prompt: promptContent,
+            datos_extras: datosExtrasInput.value
         }), {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest'

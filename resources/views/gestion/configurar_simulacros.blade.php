@@ -205,8 +205,15 @@
                                 </div>
                             </div>
 
+                            <!-- Datos extras -->
+                            <div class="" id="datos_extras">
+                                <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Datos Extras</label>
+                                <textarea name="datos_extras" id="datos_extras_input" rows="2" placeholder="Introduce datos extras..."
+                                        class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed"></textarea>
+                            </div>
+
                             <div class="flex flex-col md:flex-row gap-4" id="info_text">
-                                <p class="italic text-gray-500 dark:text-gray-400 text-center">En caso de introducir un PDF y el contenido del examen, se tomará como preferencia el PDF</p>
+                                <p class="italic text-gray-500 dark:text-gray-400 text-center text-sm">En caso de introducir un PDF y el contenido del examen, se tomará como preferencia el PDF</p>
                             </div>
                             
                             <div class="pt-4">

@@ -61,6 +61,7 @@ class GestionController extends Controller {
             'prompt' => 'required_if:tipo,voz|string|nullable',
             'pdf_file' => 'file|mimes:pdf|max:20480|nullable',
             'extra_text' => 'string|nullable',
+            'datos_extras' => 'string|nullable',
         ]);
 
 
@@ -86,7 +87,8 @@ class GestionController extends Controller {
                 if (!empty($sourceText) && empty($data['prompt'])) {
                     $promptExamen = PromptService::generarPromptTest([
                         'prompt' => $sourceText,
-                        'dificultad' => $request->dificultad
+                        'dificultad' => $request->dificultad,
+                        'datos-extras' => $request->datos_extras
                     ]);
 
                     if (!$promptExamen) {
@@ -147,6 +149,7 @@ class GestionController extends Controller {
             "descripcion" => $request->descripcion,
             "dificultad" => $request->dificultad,
             "prompt" => $request->prompt,
+            "datos-extras" => $request->datos_extras,
         ];
 
         //Decidimos que servicio usar
