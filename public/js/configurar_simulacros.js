@@ -277,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTimeout(chunkTimer); //Limpia el temporizador
         chunkTimer = setTimeout(() => {
             if (isRecording && mediaRecorder.state === 'recording') mediaRecorder.stop(); //Detiene la grabación si se sigue grabando
-        }, 3000); //Detiene la grabación después de 3 segundos
+        }, 5000); //Detiene la grabación después de 5 segundos
     }
 
     //Procesa el audio y lo envía al servidor local

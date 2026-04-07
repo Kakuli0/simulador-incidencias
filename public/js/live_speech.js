@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isRecording = false;
     let chunkTimer;
 
-    // Verificar soporte de MediaRecorder
+    //Verificar soporte de MediaRecorder
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         liveTranscript.innerText = "Tu navegador no permite acceder al micrófono o no soporta MediaRecorder.";
         recordBtn.disabled = true;
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             
-            // Especificamos un tipo de audio común
+            //Especificamos un tipo de audio común
             const options = { mimeType: 'audio/webm' };
             if (!MediaRecorder.isTypeSupported(options.mimeType)) {
                 options.mimeType = 'audio/ogg';
@@ -57,18 +57,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
                     audioChunks = [];
                     
-                    // Enviamos al servidor local
+                    //Enviamos al servidor local
                     await sendAudioToLocalService(audioBlob);
                 }
 
-                // Si seguimos grabando, reiniciamos el MediaRecorder para el siguiente trozo
+                //Si seguimos grabando, reiniciamos el MediaRecorder para el siguiente trozo
                 if (isRecording) {
                     mediaRecorder.start();
                     resetChunkTimer();
                 }
             };
 
-            // Iniciamos la grabación del primer trozo
+            //Iniciamos la grabación del primer trozo
             mediaRecorder.start();
             resetChunkTimer();
 
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTimeout(chunkTimer);
         if (mediaRecorder && mediaRecorder.state !== 'inactive') {
             mediaRecorder.stop();
-            // Detener todos los tracks del stream para liberar el micro
+            //Detener todos los tracks del stream para liberar el micro
             mediaRecorder.stream.getTracks().forEach(track => track.stop());
         }
         updateUI(false);
@@ -91,12 +91,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resetChunkTimer() {
         clearTimeout(chunkTimer);
-        // Enviamos trozos cada 2.5 segundos para un feedback rápido
+        //Enviamos trozos cada 5 segundos para un feedback rápido
         chunkTimer = setTimeout(() => {
             if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') {
                 mediaRecorder.stop(); 
             }
-        }, 2500);
+        }, 5000);
     }
 
     async function sendAudioToLocalService(blob) {
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> PROCESANDO...';
             
-            // Obtenemos el token CSRF de la meta etiqueta de Laravel
+            //Obtenemos el token CSRF de la meta etiqueta de Laravel
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
             const response = await fetch('/speech', {
@@ -122,17 +122,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = await response.json();
             
-            // Si hay texto transcrito, lo añadimos al chat
-            // Nota: El servicio local devuelve un JSON con el campo "text"
-            // Pero SpeechService en Laravel devuelve el body directamente si es string
+            //Si hay texto transcrito, lo añadimos al chat
+            //Nota: El servicio local devuelve un JSON con el campo "text"
+            //Pero SpeechService en Laravel devuelve el body directamente si es string
             let transcribedText = "";
             if (typeof data === 'string') {
                 transcribedText = data;
             } else if (data && data.text) {
-                // Si el backend devuelve un JSON parseado
+                //Si el backend devuelve un JSON parseado
                 transcribedText = data.text;
             } else if (typeof data === 'object') {
-                // Intentar buscar el texto en el objeto (Vosk devuelve JSON)
+                //Intentar buscar el texto en el objeto (Vosk devuelve JSON)
                 const parsed = typeof data === 'string' ? JSON.parse(data) : data;
                 transcribedText = parsed.text || "";
             }
