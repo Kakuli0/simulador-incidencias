@@ -72,15 +72,17 @@ class TecnicoController extends Controller {
     // me lleva a realizar el simulacro correspondiente a la asignacion
     public function realizar_simulacro(Request $request) {
         $modo = Modo::findOrFail($request->modo_id);        
-        $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
-        $examen = json_decode($json, true);
+        
+        $examen = null;
+        if ($modo->tipo === 'texto') {
+            $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
+            $examen = json_decode($json, true);
+        }
         
         return view('tecnico.realizar_simulacro', [
             'modo' => $modo,
             'examen' => $examen
         ]);
-
-         
     }
     public function corregir(Request $request)
     {

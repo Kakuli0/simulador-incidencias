@@ -14,7 +14,7 @@ class SpeechController extends Controller
 
         $result = $speechService->transcribe($request->file('audio')); //Transcribe el audio
 
-        return response()->json($result); //Devuelve el texto transcrito
+        return response()->json(json_decode($result, true)); //Devuelve el objeto transcrito
     }
 
     public function test(SpeechService $speechService) {
