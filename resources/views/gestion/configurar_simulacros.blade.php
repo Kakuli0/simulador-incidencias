@@ -1,8 +1,8 @@
 <x-app-layout>
-    <div class="py-12 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="py-12 bg-[#d5f0ef] dark:bg-gray-900 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
-            <!-- Botón Volver -->
+            <!-- Boton Volver -->
             <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#08B1A9] dark:text-gray-400 dark:hover:text-[#08B1A9] transition-colors mb-6 group">
                 <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
@@ -10,7 +10,7 @@
                 Volver al panel principal
             </a>
 
-            <!-- Notificaciones Flash de Éxito o Error -->
+            <!-- Notificaciones Flash de Exito o Error -->
             @if(session('success'))
                 <div id="flash-message" class="mb-6 p-4 bg-emerald-100 border border-emerald-400 text-emerald-800 rounded-lg text-center shadow-sm">
                     {{ session('success') }}
@@ -21,12 +21,6 @@
                     {{ session('error') }}
                 </div>
             @endif
-            <script>
-                setTimeout(() => {
-                    const msg = document.getElementById('flash-message');
-                    if(msg) msg.style.display = 'none';
-                }, 4000);
-            </script>
 
             <!-- Filtro de Modos/Simulacros -->
             <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4 mb-8">
@@ -58,18 +52,27 @@
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <!-- Por cada modo de simulacro, se muestra una tarjeta -->
                 @forelse($modos as $modo)
-                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col transition-all hover:shadow-xl hover:-translate-y-1 group">
+                    <div onclick="openModoModal({{ $modo->id }})" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col transition-all hover:shadow-xl hover:-translate-y-1 group cursor-pointer">
+
                         <!-- Cabecera de la Tarjeta (Modo) -->
                         <div class="p-6 bg-[#181818] text-white relative">
                             <div class="flex justify-between items-start">
                                 <div>
-                                    <span class="text-xs font-bold uppercase tracking-widest px-2 py-1 rounded bg-white/10 text-[#08B1A9]">
-                                        {{ $modo->dificultad }}
-                                    </span>
+                                    <div class="flex gap-2">
+                                        <span class="text-xs font-bold uppercase tracking-widest px-2 py-1 rounded bg-white/10 text-[#08B1A9]">
+                                            {{ $modo->dificultad }}
+                                        </span>
+                                        <span class="text-xs font-bold uppercase tracking-widest px-2 py-1 rounded bg-white/20 text-white/80">
+                                            {{ $modo->tipo }}
+                                        </span>
+                                    </div>
                                     <h3 class="text-2xl font-bold mt-2 text-white group-hover:text-[#08B1A9] transition-colors">{{ $modo->nombre }}</h3>
                                 </div>
                                 <div class="flex gap-2">
+
+                                    <!-- Boton Eliminar -->
                                     <form action="{{ route('gestion.modos.destroy', $modo->id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este modo de simulacro?')">
                                         @csrf
                                         @method('DELETE')
@@ -84,7 +87,7 @@
                         <!-- Cuerpo de la Tarjeta -->
                         <div class="p-6 flex-1 flex flex-col justify-between">
                             <div class="mb-4">
-                                <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Descripción</h4>
+                                <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Descripcion</h4>
                                 <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed italic">
                                     "{{ $modo->descripcion }}"
                                 </p>
@@ -92,7 +95,17 @@
 
                             <div class="pt-4 border-t border-gray-50 dark:border-gray-700 mt-auto">
                                 <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Prompt configurado:</h4>
-                                <p class="text-xs text-gray-500 line-clamp-2">{{ $modo->prompt }}</p>
+                                <p class="text-xs text-gray-500 line-clamp-2">
+                                    @if($modo->tipo === 'texto')
+                                        @php
+                                            $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
+                                            $data = json_decode($json, true);
+                                        @endphp
+                                        {{ $data['preguntas'][0]['pregunta'] ?? 'Sin preguntas configuradas' }}
+                                    @else
+                                        {{ $modo->prompt }}
+                                    @endif
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -113,65 +126,117 @@
                         Configurar Nuevo Modo de Simulacro
                     </h2>
                     
-                    <form action="{{ route('gestion.modos.store') }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Formulario para crear un nuevo modo de simulacro -->
+                    <form action="{{ route('gestion.modos.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         @csrf
-                        {{-- Columna Izquierda: Datos del Modo --}}
+                        <!-- Columna Izquierda: Datos del Modo -->
                         <div class="space-y-6">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nombre del Modo</label>
-                                <input type="text" name="nombre" required placeholder="Ej: Avería Fibra Masiva"
+                                <input type="text" name="nombre" id="nombre_input" required placeholder="Ej: Avería Fibra Masiva"
                                     class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm">
                             </div>
 
-                            <div>
-                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nivel de Dificultad</label>
-                                <div class="grid grid-cols-3 gap-3">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="dificultad" value="facil" class="peer hidden" checked>
-                                        <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-sm font-bold text-gray-500">
-                                            Fácil
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="dificultad" value="medio" class="peer hidden">
-                                        <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-yellow-400 peer-checked:bg-yellow-50 peer-checked:text-yellow-600 transition-all text-sm font-bold text-gray-500">
-                                            Medio
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="dificultad" value="dificil" class="peer hidden">
-                                        <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-red-500 peer-checked:bg-red-50 peer-checked:text-red-600 transition-all text-sm font-bold text-gray-500">
-                                            Difícil
-                                        </div>
-                                    </label>
+                            <div class="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nivel de Dificultad</label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="dificultad" value="facil" class="peer hidden" checked>
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-xs font-bold text-gray-500">
+                                                Fácil
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="dificultad" value="medio" class="peer hidden">
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-yellow-400 peer-checked:bg-yellow-50 peer-checked:text-yellow-600 transition-all text-xs font-bold text-gray-500">
+                                                Medio
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="dificultad" value="dificil" class="peer hidden">
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-red-500 peer-checked:bg-red-50 peer-checked:text-red-600 transition-all text-xs font-bold text-gray-500">
+                                                Difícil
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Tipo de Simulacro</label>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="tipo" value="voz" class="peer hidden" checked onchange="toggleFormType('voz')">
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-xs font-bold text-gray-500">
+                                                Voz
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="tipo" value="texto" class="peer hidden" onchange="toggleFormType('texto')">
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-xs font-bold text-gray-500">
+                                                Texto
+                                            </div>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Descripción General</label>
-                                <textarea name="descripcion" required rows="9" placeholder="Breve resumen de lo que el técnico se encontrará en este simulacro..."
+                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Descripcion General</label>
+                                <textarea name="descripcion" id="descripcion_input" required rows="6" placeholder="Breve resumen de lo que el tecnico se encontrará en este simulacro..."
                                         class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm"></textarea>
                             </div>
                         </div>
 
-                        {{-- Columna Derecha: El Prompt (El cerebro del simulacro) --}}
+                        <!-- Columna Derecha: El Prompt (El cerebro del simulacro) o PDF -->
                         <div class="space-y-6 flex flex-col h-full">
-                            <div class="flex-1 flex flex-col">
+                            <div id="prompt_section" class="flex-1 flex flex-col">
                                 <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center justify-between">
-                                    Prompt (Instrucciones)
+                                    Prompt (Instrucciones o JSON)
                                 </label>
-                                <textarea name="prompt" required placeholder="Actúa como un cliente muy enfadado que no tiene conexión a internet desde hace 2 horas..."
-                                        class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed min-h-[250px]">{{ $prompt ?? '' }}</textarea>
+                                <textarea name="prompt" id="prompt_textarea" placeholder="Actúa como un cliente muy enfadado..."
+                                    class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed min-h-[250px]">{{ $prompt ?? '' }}</textarea>
+                            </div>
+
+                            <!-- PDF y Texto Manual en un mismo contenedor flex para que vayan juntos -->
+                            <div id="texto_options_container" class="hidden lg:flex-row gap-6 flex-1">
+                                <div id="pdf_section" class="flex-1 flex flex-col">
+                                    <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Subir PDF del Simulacro (Opcional)</label>
+                                    <div class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-8 bg-gray-50 dark:bg-gray-900/50">
+                                        <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                        <p class="text-xs text-gray-500 mb-2 text-center">Selecciona un archivo PDF (opcional).</p>
+                                        <input type="file" name="pdf_file" id="pdf_file_input" accept=".pdf" class="block w-full text-[10px] text-gray-500 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-[#08B1A9]/10 file:text-[#08B1A9] hover:file:bg-[#08B1A9]/20 transition-all">
+                                    </div>
+                                </div>
+
+                                <div id="text_section" class="flex-1 flex flex-col">
+                                    <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contenido Manual para el Examen</label>
+                                    <textarea name="extra_text" id="text_input" rows="8" placeholder="Introduce de que quieres el examen..."
+                                            class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Datos extras -->
+                            <div class="" id="datos_extras">
+                                <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Datos Extras</label>
+                                <textarea name="datos_extras" id="datos_extras_input" rows="2" placeholder="Introduce datos extras..."
+                                        class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed"></textarea>
+                            </div>
+
+                            <div class="flex flex-col md:flex-row gap-4" id="info_text">
+                                <p class="italic text-gray-500 dark:text-gray-400 text-center text-sm">En caso de introducir un PDF y el contenido del examen, se tomará como preferencia el PDF</p>
                             </div>
                             
                             <div class="pt-4">
-                                <a href="{{ route('gestion.generar_prompt') }}"
-                                        class="w-full bg-[#181818] text-white font-bold py-5 rounded-2xl hover:bg-[#08B1A9] transform hover:scale-[1.02] transition-all shadow-xl flex items-center justify-center gap-3 mb-4">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                <!-- Botón para generar el prompt -->
+                                <button type="button" id="generate_prompt_btn" onclick="generatePrompt()"
+                                        class="w-full bg-[#181818] text-white font-bold py-5 rounded-2xl hover:bg-[#08B1A9] disabled:bg-gray-400 disabled:cursor-not-allowed transform hover:scale-[1.02] transition-all shadow-xl flex items-center justify-center gap-3 mb-4">
+                                    <svg id="sparkle_icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
                                     </svg>
-                                    Generar Prompt
-                                </a>
+                                    <span id="btn_text">Generar Prompt</span>
+                                </button>
+
+                                <!-- Botón para guardar el modo de simulacro -->
                                 <button type="submit"
                                         class="w-full bg-[#181818] text-white font-bold py-5 rounded-2xl hover:bg-[#08B1A9] transform hover:scale-[1.02] transition-all shadow-xl flex items-center justify-center gap-3">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -180,8 +245,73 @@
                             </div>
                         </div>
                     </form>
+
+                    <!-- Script js -->
+                    <script src="{{ asset('js/configurar_simulacros.js') }}"></script>
                 </div>
             @endif
         </div>
     </div>
+
+    <!-- Modal de Detalles del Modo -->
+    <div id="modoModal" class="hidden fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Boton cerrar -->
+            <div class="fixed inset-0 bg-gray-500/75 dark:bg-gray-900/80 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="closeModoModal()"></div>
+
+            <!-- Contenido del Modal -->
+            <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-[2.5rem] text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-5xl sm:w-full border border-white/20">
+                <div class="relative">
+                    <!-- Boton cerrar -->
+                    <button onclick="closeModoModal()" class="absolute top-8 right-8 text-gray-400 hover:text-[#08B1A9] transition-all hover:rotate-90 duration-300 z-10">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+
+                    <div class="p-10">
+                        <div class="flex flex-wrap items-center gap-4 mb-8">
+                            <div id="modal-dificultad-badge" class="px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em]">
+                                <!-- Dificultad -->
+                            </div>
+                            <div id="modal-tipo-badge" class="px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+                                <!-- Tipo -->
+                            </div>
+                        </div>
+
+                        <h3 class="text-4xl font-black text-gray-900 dark:text-white mb-10 tracking-tight" id="modal-titulo"></h3>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-5 gap-10">
+                            <div class="lg:col-span-2">
+                                <div class="flex items-center gap-2 mb-4">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-[#08B1A9]"></div>
+                                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Contexto del Simulacro</h4>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-gray-900/50 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 min-h-[200px]">
+                                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed italic text-lg" id="modal-descripcion"></p>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-3">
+                                <div class="flex items-center gap-2 mb-4">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-[#08B1A9]"></div>
+                                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Prompt / Contenido Configurado</h4>
+                                </div>
+                                <div class="bg-[#181818] rounded-3xl p-8 shadow-inner group">
+                                    <div class="max-h-[450px] overflow-y-auto pr-4 custom-scrollbar">
+                                        <div class="text-xs text-emerald-400/80 font-mono whitespace-pre-wrap leading-loose" id="modal-prompt"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estilos para el scrollbar del modal -->
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #08B1A9; }
+    </style>
 </x-app-layout>

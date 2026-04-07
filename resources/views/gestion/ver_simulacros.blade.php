@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="py-12 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="py-12 bg-[#d5f0ef] dark:bg-gray-900 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="mt-6 flex justify-center items-center flex-col">
                 <h1 class="text-6xl font-extrabold mb-2">Filtros</h1>
@@ -49,9 +49,6 @@
                                 Modo
                             </th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                Transcripción
-                            </th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                 Nota
                             </th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -82,10 +79,10 @@
                                         {{ $conversacion->user->name }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                                        {{ $conversacion->modo->nombre }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                                        {{ $conversacion->transcripcion }}
+                                        <a href="{{ route('gestion.transcripcion_mostrar', $conversacion->id) }}"
+                                            class="hover:underline">
+                                            {{ $conversacion->modo->nombre }}
+                                        </a>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                                         {{ $conversacion->nota }}

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nombre'); //Nombre del modo
             $table->string('descripcion'); //Descripcion del modo
             $table->enum('dificultad', ['facil', 'medio', 'dificil']); //Dificultad del modo (Se puede llegar a borrar)
+            $table->enum('tipo', ['voz', 'texto']); //Tipo de modo
             $table->text('prompt'); //Prompt del modo, en caso que no se escriba nada se cogerá un prompt por defecto
             $table->timestamps();
         });
