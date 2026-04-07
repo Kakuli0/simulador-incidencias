@@ -307,6 +307,24 @@
         </div>
     </div>
 
+    <!-- Modal de Carga -->
+    <div id="loadingModal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-gray-900/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-10 flex flex-col items-center gap-6 shadow-2xl border border-white/20">
+            <div class="relative">
+                <div class="w-16 h-16 border-4 border-[#08B1A9]/20 border-t-[#08B1A9] rounded-full animate-spin"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-[#08B1A9] animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="text-center">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Generando Prompt</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Se está diseñando tu simulacro, por favor espera...</p>
+            </div>
+        </div>
+    </div>
+
     <!-- Estilos para el scrollbar del modal -->
     <style>
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }

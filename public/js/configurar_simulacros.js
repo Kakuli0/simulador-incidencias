@@ -44,6 +44,7 @@ async function generatePrompt() {
     const textInput = document.getElementById('text_input');
     const promptSection = document.getElementById('prompt_section');
     const datosExtrasInput = document.getElementById('datos_extras_input');
+    const loadingModal = document.getElementById('loadingModal');
     
     const nombre = document.getElementById('nombre_input').value;
     const descripcion = document.getElementById('descripcion_input').value;
@@ -64,6 +65,12 @@ async function generatePrompt() {
     //Desactiva el boton y cambia el texto a "Generando..." (Cosa más visual)
     btn.disabled = true;
     btnText.innerText = 'Generando...';
+    
+    // Mostrar modal de carga
+    if (loadingModal) {
+        loadingModal.classList.remove('hidden');
+        loadingModal.classList.add('flex');
+    }
     
     try {
         //Envía los datos a la IA para generar el prompt
@@ -100,6 +107,12 @@ async function generatePrompt() {
     } finally {
         btn.disabled = false;
         btnText.innerText = 'Generar Prompt';
+        
+        // Ocultar modal de carga
+        if (loadingModal) {
+            loadingModal.classList.add('hidden');
+            loadingModal.classList.remove('flex');
+        }
     }
 }
 
