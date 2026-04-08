@@ -6,6 +6,7 @@ use App\Services\SpeechService;
 use App\Services\PromptService;
 use App\Models\Modo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class SpeechController extends Controller
 {
@@ -19,8 +20,13 @@ class SpeechController extends Controller
             'history' => 'nullable|string'
         ]);
 
+        Log::info("SpeechController: Recibido audio para modo " . $request->modo_id);
+
         // 1. Transcribir el audio del técnico usando el servicio local de Vosk
         $transcriptionResult = $speechService->transcribe($request->file('audio'));
+        
+        Log::info("SpeechController: Respuesta de Vosk: " . $transcriptionResult);
+
         $transcriptionData = json_decode($transcriptionResult, true);
         
         // Manejamos casos donde Vosk devuelva JSON o string plano
@@ -29,6 +35,8 @@ class SpeechController extends Controller
         } else {
             $userText = $transcriptionData['text'] ?? '';
         }
+
+        Log::info("SpeechController: Texto transcrito: " . $userText);
 
         // Si no se detectó voz real, devolvemos respuesta vacía para no gastar tokens
         if (empty(trim($userText))) {

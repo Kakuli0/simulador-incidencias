@@ -213,7 +213,8 @@ class PromptService {
         }
 
         try {
-            // Utilizamos gemini-1.5-flash que es más estable y rápido
+            Log::info("Enviando a Gemini Chat. Mensajes: " . count($messages));
+
             $response = Http::post(
                 "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
@@ -227,7 +228,11 @@ class PromptService {
             }
 
             $data = $response->json();
-            return $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
+            $aiResponse = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
+            
+            Log::info("Respuesta de Gemini recibida correctamente.");
+
+            return $aiResponse;
         } catch (\Exception $e) {
             Log::error("Excepcion al llamar a Gemini Chat: " . $e->getMessage());
             return null;
