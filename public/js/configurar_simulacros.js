@@ -13,6 +13,7 @@ function toggleFormType(tipo) {
     const infoText = document.getElementById('info_text');
     const datosExtras = document.getElementById('datos_extras');
 
+    //Si el tipo es voz, muestra el prompt y el boton de generar
     if (tipo === 'voz') {
         promptSection.classList.remove('hidden');
         generateBtn.classList.remove('hidden');
@@ -21,7 +22,7 @@ function toggleFormType(tipo) {
         infoText.classList.add('hidden');
         datosExtras.classList.add('hidden');
         promptTextarea.required = true;
-    } else {
+    } else { //Si el tipo es texto, muestra las opciones de texto y los datos extras
         promptSection.classList.add('hidden');
         generateBtn.classList.add('hidden'); 
         textoOptions.classList.remove('hidden');
@@ -32,7 +33,7 @@ function toggleFormType(tipo) {
     }
 }
 
-//Envia los datos a la IA para generar el prompt
+//Envia los datos recibidos a la IA para generar el prompt del simulacro
 async function generatePrompt() {
     const btn = document.getElementById('generate_prompt_btn');
     const btnText = document.getElementById('btn_text');
@@ -47,27 +48,30 @@ async function generatePrompt() {
     const dificultad = document.querySelector('input[name="dificultad"]:checked').value;
     const tipo = document.querySelector('input[name="tipo"]:checked').value;
 
+    //Si no se ha introducido un nombre o una descripcion, muestra un mensaje de error
     if (!nombre || !descripcion) {
         alert('Por favor, rellena el nombre y la descripción para generar un prompt.');
         return;
     }
 
+    //Si el tipo es texto, se toma el contenido del textInput, si no, del textarea
     let promptContent = textarea.value;
     if (tipo === 'texto') {
         promptContent = textInput.value;
     }
 
+    //Deshabilita el boton y cambia el texto a "Generando..."
     btn.disabled = true;
     btnText.innerText = 'Generando...';
     
-    // Mostrar modal de carga
+    //Mostrar modal de carga
     if (loadingModal) {
         loadingModal.classList.remove('hidden');
         loadingModal.classList.add('flex');
     }
     
     try {
-        //Envía los datos a la IA para generar el prompt
+        //Envia los datos al controlador para generar el prompt
         const response = await fetch("/gestion/generar_prompt?" + new URLSearchParams({
             nombre: nombre,
             descripcion: descripcion,
@@ -81,7 +85,7 @@ async function generatePrompt() {
             }
         });
 
-        const data = await response.json();
+        const data = await response.json(); //Convierte la respuesta a JSON
 
         //Si se genera el prompt, se muestra en el textarea
         if (data.prompt) {
@@ -93,14 +97,14 @@ async function generatePrompt() {
         } else {
             alert(data.error || 'Error al generar el prompt.');
         }
-    } catch (error) {
+    } catch (error) { //En caso de error, muestra un mensaje de error
         console.error('Error:', error);
         alert('Error al contactar con el servidor.');
-    } finally {
+    } finally { //Finalmente, habilita el boton y cambia el texto a "Generar Prompt"
         btn.disabled = false;
         btnText.innerText = 'Generar Prompt';
         
-        // Ocultar modal de carga
+        //Ocultar modal de carga
         if (loadingModal) {
             loadingModal.classList.add('hidden');
             loadingModal.classList.remove('flex');
@@ -124,6 +128,7 @@ async function openModoModal(modoId) {
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 
+    //Obtiene los datos del modo desde el servidor
     try {
         const response = await fetch(`/gestion/modos/${modoId}`);
         const modo = await response.json();
@@ -133,12 +138,14 @@ async function openModoModal(modoId) {
         tipoBadge.innerText = modo.tipo;
         diffBadge.innerText = modo.dificultad;
 
-        //Si el modo es de tipo texto, se muestra el prompt en formato JSON
+        //Si el modo es de tipo texto, se coge el texot en formato JSON y se muestra como si fuera un examen real
         if (modo.tipo === 'texto') {
             try {
+                //Elimina los caracteres especiales del prompt
                 const cleanJson = modo.prompt.replace(/^```json|```$/gm, '').trim();
                 const data = JSON.parse(cleanJson);
                 
+                //Si el prompt es un array de preguntas, se muestra como si fuera un examen real
                 if (data.preguntas && Array.isArray(data.preguntas)) {
                     let html = '<div class="space-y-6">';
                     data.preguntas.forEach((p, i) => {
@@ -166,7 +173,7 @@ async function openModoModal(modoId) {
                 } else {
                     promptDisplay.innerText = modo.prompt;
                 }
-            } catch (jsonErr) {
+            } catch (jsonErr) { //En caso de error, muestra el prompt en formato JSON
                 promptDisplay.innerText = modo.prompt;
             }
         } else {
@@ -182,8 +189,7 @@ async function openModoModal(modoId) {
         } else {
             diffBadge.classList.add('bg-rose-500/10', 'text-rose-500', 'border', 'border-rose-500/20');
         }
-
-    } catch (e) {
+    } catch (e) { //En caso de error, muestra un mensaje de error
         titulo.innerText = 'Error al cargar los detalles';
         console.error(e);
     }
@@ -195,117 +201,10 @@ function closeModoModal() {
     document.body.style.overflow = 'auto';
 }
 
-//LOGICA DE RECONOCIMIENTO LOCAL (VOSK) PARA LA CONFIGURACIÓN
+//Al cargar la pagina, muestra el formulario correspondiente al tipo de simulacro
 document.addEventListener('DOMContentLoaded', () => {
     const radioTipo = document.querySelector('input[name="tipo"]:checked');
-    if (radioTipo) toggleFormType(radioTipo.value); //Muestra el formulario correspondiente al tipo de simulacro
 
-    let mediaRecorder;
-    let audioChunks = [];
-    let isRecording = false;
-    let chunkTimer;
-
-    //Obtiene los elementos del DOM
-    const micBtnPrompt = document.getElementById('mic_btn_prompt');
-    const micTextPrompt = document.getElementById('mic_text_prompt');
-    const micIconPrompt = document.getElementById('mic_icon_prompt');
-    const promptTextarea = document.getElementById('prompt_textarea');
-
-    //Inicia la grabación del prompt
-    if (micBtnPrompt) {
-        micBtnPrompt.addEventListener('click', async () => {
-            if (!isRecording) {
-                startMic(); //Inicia la grabación
-            } else {
-                stopMic(); //Detiene la grabación
-            }
-        });
-    }
-
-    //Inicia la grabación del prompt
-    async function startMic() {
-        try {
-            //Obtiene el stream de audio
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
-            isRecording = true;
-            
-            //Actualiza la UI para indicar que se está grabando
-            micBtnPrompt.classList.add('bg-red-500/10', 'text-red-500');
-            micTextPrompt.innerText = 'Escuchando...';
-            micIconPrompt.classList.add('animate-pulse');
-
-            //Maneja los datos de audio disponibles
-            mediaRecorder.ondataavailable = (event) => audioChunks.push(event.data);
-            //Maneja la detención de la grabación
-            mediaRecorder.onstop = async () => {
-                if (audioChunks.length > 0) { //Si hay datos de audio
-                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-                    audioChunks = [];
-                    await processAudio(audioBlob); //Procesa el audio
-                }
-                if (isRecording) { //Si se sigue grabando
-                    mediaRecorder.start();
-                    resetTimer(); //Reinicia el temporizador
-                }
-            };
-
-            mediaRecorder.start(); //Inicia la grabación
-            resetTimer(); //Reinicia el temporizador
-
-        } catch (e) {
-            console.error(e); //Muestra el error en la consola
-            alert("No se puede iniciar el micrófono."); //Muestra una alerta al usuario
-        }
-    }
-
-    //Detiene la grabación del prompt
-    function stopMic() {
-        isRecording = false; //Detiene la grabación
-        clearTimeout(chunkTimer); //Limpia el temporizador
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-            mediaRecorder.stop(); //Detiene el MediaRecorder
-            mediaRecorder.stream.getTracks().forEach(track => track.stop()); //Detiene todos los tracks del stream
-        }
-        micBtnPrompt.classList.remove('bg-red-500/10', 'text-red-500');
-        micTextPrompt.innerText = 'Hablar';
-        micIconPrompt.classList.remove('animate-pulse');
-    }
-
-    //Reinicia el temporizador
-    function resetTimer() {
-        clearTimeout(chunkTimer); //Limpia el temporizador
-        chunkTimer = setTimeout(() => {
-            if (isRecording && mediaRecorder.state === 'recording') mediaRecorder.stop(); //Detiene la grabación si se sigue grabando
-        }, 5000); //Detiene la grabación después de 5 segundos
-    }
-
-    //Procesa el audio y lo envía al servidor local
-    async function processAudio(blob) {
-        const formData = new FormData(); //Crea un FormData para enviar el audio
-        formData.append('audio', blob, 'chunk.webm'); //Añade el audio al FormData
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'); //Obtiene el token CSRF
-
-        //Procesa el audio y lo envía al servidor local
-        try {
-            const response = await fetch('/speech', { //Envía el audio al servidor local
-                method: 'POST',
-                body: formData,
-                headers: { 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With': 'XMLHttpRequest' }
-            });
-            const data = await response.json();
-            
-            //Procesar respuesta (Vosk devuelve JSON o Laravel devuelve string)
-            let text = "";
-            if (typeof data === 'string') text = data;
-            else if (data && data.text) text = data.text;
-            
-            //Si hay texto, lo añade al prompt
-            if (text.trim()) {
-                const prev = promptTextarea.value.trim();
-                promptTextarea.value = prev + (prev ? ' ' : '') + text.trim();
-                promptTextarea.scrollTop = promptTextarea.scrollHeight;
-            }
-        } catch (e) { console.error(e); }
-    }
+    //Muestra el formulario correspondiente al tipo de simulacro
+    if (radioTipo) toggleFormType(radioTipo.value); 
 });

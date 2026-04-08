@@ -192,12 +192,6 @@
                             <div id="prompt_section" class="flex-1 flex flex-col relative">
                                 <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center justify-between">
                                     <span>Prompt (Instrucciones o JSON)</span>
-                                    <button type="button" id="mic_btn_prompt" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-500 hover:text-[#08B1A9] transition-all flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
-                                        <svg id="mic_icon_prompt" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
-                                        </svg>
-                                        <span id="mic_text_prompt">Hablar</span>
-                                    </button>
                                 </label>
                                 <textarea name="prompt" id="prompt_textarea" placeholder="Actúa como un cliente muy enfadado..."
                                     class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed min-h-[250px]">{{ $prompt ?? '' }}</textarea>
