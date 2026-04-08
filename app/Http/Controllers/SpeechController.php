@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Services\SpeechService;
+use App\Services\PromptService;
+use App\Models\Modo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class SpeechController extends Controller {
     /**

@@ -7,12 +7,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const liveTranscript = document.getElementById('live-transcript');
     const statusIndicator = document.getElementById('status-indicator');
     const chatHistory = document.getElementById('chat-history');
+    // Obtenemos el ID del modo actual desde el campo oculto en el HTML
+    const modoId = document.getElementById('modo-id')?.value;
 
-    //Variables globales
-    let mediaRecorder; //El mediaRecorder es el que graba el audio
-    let audioChunks = []; //Los chunks son los trozos de audio que se graban
-    let isRecording = false; //Si es true, se está grabando
-    let chunkTimer; //El temporizador que se encarga de detener la grabacion
+    let mediaRecorder;
+    let audioChunks = [];
+    let isRecording = false;
+    let chunkTimer;
 
     //Verifica si el navegador soporta MediaRecorder
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -113,10 +114,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     }
 
-    //Envia el audio al servidor local
-    async function mandarAudio(blob) {
-        const formData = new FormData(); //Crea un nuevo FormData
-        formData.append('audio', blob, 'chunk.webm'); //Añade el blob al FormData
+    async function sendAudioToLocalService(blob) {
+        const formData = new FormData();
+        formData.append('audio', blob, 'chunk.webm');
+        formData.append('modo_id', modoId); // Enviamos el modo para que la IA sepa su papel
+
+        // Recopilamos el historial de mensajes visibles para dar contexto a la IA (memoria a corto plazo)
+        const history = [];
+        chatHistory.querySelectorAll('.flex').forEach(msg => {
+            const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
+            const text = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
+            history.push({ role, text });
+        });
+        formData.append('history', JSON.stringify(history));
 
         try {
             //Actualiza el indicador de estado
@@ -154,7 +164,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             //Si hay texto transcrito, lo añadimos al chat
             if (transcribedText.trim()) {
-                añadirMensajes('user', transcribedText);
+                addMessageToChat('user', transcribedText);
+                
+                // Si el servidor nos devolvió una respuesta de la IA
+                if (data.ai_response) {
+                    addMessageToChat('assistant', data.ai_response);
+                }
             }
         } catch (error) { //En caso de error, muestra un mensaje de error
             console.error("Error enviando al servicio local:", error);

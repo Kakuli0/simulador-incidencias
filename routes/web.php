@@ -64,11 +64,12 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->
 
 //Grupo para Técnico (Gestión)
 Route::middleware(['auth', 'verified', '2fa', 'rol:tecnico'])->prefix('tecnico')->group(function () {
-    Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio'); //Ruta para mostrar el inicio de gestion
-    Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros'); //Ruta para mostrar los simulacros
-    Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro'); //Ruta para realizar el simulacro
-    Route::get('/simulacros/{id}', [TecnicoController::class, 'ver_transcripcion'])->name('transcripcion.mostrar'); //Ruta para mostrar la transcripcion de un simulacro
-    Route::post('/corregir_simulacro', [TecnicoController::class, 'corregir'])->name('tecnico.corregir_simulacro'); //Ruta para corregir el simulacro
+    Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio');
+    Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros');
+    Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');
+    Route::get('/simulacros/{id}', [TecnicoController::class, 'ver_transcripcion'])->name('transcripcion.mostrar');
+    Route::post('/corregir_simulacro', [TecnicoController::class, 'corregir'])->name('tecnico.corregir_simulacro');
+    Route::post('/finalizar_simulacro_voz', [TecnicoController::class, 'finalizar_voz'])->name('tecnico.finalizar_voz');
 });
 
 //Grupo para todos los usuarios autenticados

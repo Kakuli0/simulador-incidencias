@@ -11,6 +11,7 @@ use App\Models\Conversacione;
 use App\Models\Asignacion;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Services\PromptService;
 
 class TecnicoController extends Controller {
     /**
