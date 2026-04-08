@@ -4,23 +4,30 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Asignacion extends Model
-{
-    protected $table = 'asignaciones';
+class Asignacion extends Model {
+    protected $table = 'asignaciones'; //Nombre de la tabla
 
     protected $fillable = [
-        'user_id',
-        'modo_id',
-        'estado',
+        'user_id', //ID del usuario
+        'modo_id', //ID del modo
+        'estado', //Estado de la asignacion
     ];
 
-    public function user()
-    {
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * Devuelve el usuario al que pertenece la asignacion
+     */
+    public function user() {
         return $this->belongsTo(User::class);
     }
 
-    public function modo()
-    {
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * Devuelve el modo de simulacro al que pertenece la asignacion
+     */
+    public function modo() {
         return $this->belongsTo(Modo::class);
     }
 }

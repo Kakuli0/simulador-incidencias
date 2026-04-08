@@ -13,132 +13,163 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class TecnicoController extends Controller {
-    // Se usa en routes/web.php: Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio');
-    // muestra las asignaciones pendientes de simulacro correspondientes al tecnico en el inicio
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\View\View
+     * Muestra la vista de inicio con las asignaciones pendientes
+     * Se usa en routes/web.php: Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio');
+     */
     public function inicio() {
-        $user = Auth::user();
-        $asignaciones = Asignacion::where('user_id', $user->id)
-            ->where('estado', 'pendiente')
-            ->with('modo')
-            ->get();
+        $user = Auth::user(); //Obtiene el usuario autenticado
+        $asignaciones = Asignacion::where('user_id', $user->id) //Obtiene las asignaciones del usuario
+            ->where('estado', 'pendiente') //Filtra por las asignaciones pendientes
+            ->with('modo') //Obtiene el modo de simulacro
+            ->get(); //Obtiene todas las asignaciones
+
+        //Devuelve la vista de inicio
         return view('tecnico.inicio', compact('asignaciones'));
     }
 
-    // Se usa en routes/web.php: Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros');
-    // Se usa en el menu de navegacion para ver todas las conversaciones del tecnico, notas y transcripciones realizadas
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\View\View
+     * Muestra la vista de simulacros con las conversaciones realizadas
+     * Se usa en routes/web.php: Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros');
+     */
     public function ver_simulacros() {
-    
-        $user = Auth::user();        
-        $conversacion_user = DB::table('conversaciones')
-        ->join('modos', 'conversaciones.modo_id', '=', 'modos.id')
-        ->where('conversaciones.usuario_id', $user->id)
-        ->select('conversaciones.*', 'modos.nombre as modo_nombre','modos.dificultad as modo_dificultad')
-        ->get();
+        $user = Auth::user(); //Obtiene el usuario autenticado
+        $conversacion_user = DB::table('conversaciones') //Obtiene las conversaciones del usuario
+        ->join('modos', 'conversaciones.modo_id', '=', 'modos.id') //Une la tabla de modos
+        ->where('conversaciones.usuario_id', $user->id) //Filtra por el ID del usuario
+        ->select('conversaciones.*', 'modos.nombre as modo_nombre','modos.dificultad as modo_dificultad') //Selecciona las columnas deseadas
+        ->get(); //Obtiene todas las conversaciones
 
+        //Devuelve la vista de simulacros
         return view('tecnico.ver_simulacros', compact('conversacion_user'));
     }
-    // Se usa en routes/web.php: Route::get('/simulacros/{id}', [TecnicoController::class, 'ver_transcripcion'])->name('transcripcion.mostrar');
-    // muestra la transcripcion completa de una conversacion en concreto al hacer click sobre el nombre del tipo de examen
-    public function ver_transcripcion($id)
-    {
-        $user = Auth::user();
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\View\View
+     * Muestra la transcripcion completa de una conversacion en concreto al hacer click sobre el nombre del tipo de examen
+     * Se usa en routes/web.php: Route::get('/simulacros/{id}', [TecnicoController::class, 'ver_transcripcion'])->name('transcripcion.mostrar');
+     */
+    public function ver_transcripcion($id) {
+        $user = Auth::user(); //Obtiene el usuario autenticado
 
-        $conversacion = DB::table('conversaciones')
-            ->join('modos', 'conversaciones.modo_id', '=', 'modos.id')
-            ->where('conversaciones.usuario_id', $user->id)
-            ->where('conversaciones.id', $id)
+        $conversacion = DB::table('conversaciones') //Obtiene la transcripcion del simulacro
+            ->join('modos', 'conversaciones.modo_id', '=', 'modos.id') //Une la tabla de modos
+            ->where('conversaciones.usuario_id', $user->id) //Filtra por el ID del usuario
+            ->where('conversaciones.id', $id) //Filtra por el ID del simulacro
             ->select(
                 'conversaciones.*',
                 'modos.nombre as modo_nombre',
                 'modos.dificultad as modo_dificultad',
                 'modos.tipo as modo_tipo'
             )
-            ->first();        
+            ->first(); //Obtiene la transcripcion del simulacro
 
+        //Si no se encuentra la transcripcion
         if (!$conversacion) {
             return redirect()->back()->with('error', 'Examen no encontrado.');
         }
 
-        // Si es de tipo texto (examen), decodificamos el JSON
+        //Si es de tipo texto (examen), decodificamos el JSON
         $datos_examen = null;
         if ($conversacion->modo_tipo === 'texto') {
             $datos_examen = json_decode($conversacion->transcripcion, true);
         }
 
+        //Devuelve la vista de transcripcion
         return view('tecnico.ver_transcripcion', compact('conversacion', 'datos_examen'));
     }
 
-    // Se usa en routes/web.php: Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');
-    // me lleva a realizar el simulacro correspondiente a la asignacion
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\View\View
+     * Muestra la vista de simulacro para realizar el simulacro correspondiente a la asignacion
+     * Se usa en routes/web.php: Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');
+     */
     public function realizar_simulacro(Request $request) {
-        $modo = Modo::findOrFail($request->modo_id);        
+        $modo = Modo::findOrFail($request->modo_id); //Obtiene el modo de simulacro
         
-        $examen = null;
-        if ($modo->tipo === 'texto') {
-            $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
-            $examen = json_decode($json, true);
+        $examen = null; //Inicializa el examen
+        if ($modo->tipo === 'texto') { //Si es de tipo texto
+            $json = preg_replace('/^```json|```$/m', '', $modo->prompt); //Limpia el JSON
+            $examen = json_decode($json, true); //Decodifica el JSON
         }
         
+        //Devuelve la vista de simulacro
         return view('tecnico.realizar_simulacro', [
             'modo' => $modo,
             'examen' => $examen
         ]);
     }
-    public function corregir(Request $request)
-    {
-        // Limpiar el JSON de posibles backticks de Gemini
+
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\View\View
+     * Corrige el simulacro y muestra la nota
+     * Se usa en routes/web.php: Route::post('/corregir', [TecnicoController::class, 'corregir'])->name('tecnico.corregir');
+     */
+    public function corregir(Request $request) {
+        //Limpiar el JSON de posibles backticks de Gemini
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
         
+        //Si no se puede decodificar el JSON
         if (!$examen || !isset($examen['preguntas'])) {
             return redirect()->back()->with('error', 'Error al procesar el examen.');
         }
 
-        $respuestas = $request->respuestas;
-        $correctas = 0;
-        $total = count($examen['preguntas']);
+        $respuestas = $request->respuestas; //Obtiene las respuestas
+        $correctas = 0; //Inicializa el contador de respuestas correctas
+        $total = count($examen['preguntas']); //Obtiene el total de preguntas
 
+        //Recorre todas las preguntas
         foreach ($examen['preguntas'] as $i => $pregunta) {
-            // Comprobamos si la respuesta enviada coincide con la correcta
+
+            //Comprobamos si la respuesta enviada coincide con la correcta
             if (isset($respuestas[$i]) && $respuestas[$i] == $pregunta['respuesta_correcta']) {
                 $correctas++;
             }
         }
 
-        $nota = ($total > 0) ? ($correctas / $total) * 10 : 0;
+        $nota = ($total > 0) ? ($correctas / $total) * 10 : 0; //Calcula la nota
 
-        //observaciones 
+        //Observaciones 
         $observaciones = "";
-        if ($nota < 5) {
+        if ($nota < 5) { //Si la nota es menor a 5
             $observaciones = "Insuficiente";
-        } else if ($nota < 7) {
+        } else if ($nota < 7) { //Si la nota es menor a 7
             $observaciones = "Suficiente";
-        } else if ($nota < 8) {
+        } else if ($nota < 8) { //Si la nota es menor a 8
             $observaciones = "Notable";
         } else {
             $observaciones = "Sobresaliente";
         }
 
-        $modo = Modo::find($request->modo_id);
+        $modo = Modo::find($request->modo_id); //Obtiene el modo de simulacro
 
-        // Guardar en la tabla conversaciones
+        //Guardar en la tabla conversaciones
         Conversacione::create([
-            'usuario_id' => Auth::id(),
-            'modo_id' => $request->modo_id,
+            'usuario_id' => Auth::id(), //Obtiene el ID del usuario
+            'modo_id' => $request->modo_id, //Obtiene el ID del modo
             'transcripcion' => json_encode([
-                'preguntas' => $examen['preguntas'],
-                'respuestas_usuario' => $respuestas
+                'preguntas' => $examen['preguntas'], //Obtiene las preguntas
+                'respuestas_usuario' => $respuestas //Obtiene las respuestas
             ]),
-            'nota' => $nota, 
-            'observacion' => $observaciones
+            'nota' => $nota, //Obtiene la nota
+            'observacion' => $observaciones //Obtiene la observacion
         ]);
-        //modificar la asignacion de este examen a este usuario y cambiar el estado a realizado
-        $asignacion = Asignacion::where('user_id', Auth::id())
-            ->where('modo_id', $request->modo_id)
-            ->first();
-        $asignacion->estado = 'realizado';
-        $asignacion->save();
+        
+        //Modificar la asignacion de este examen a este usuario y cambiar el estado a realizado
+        $asignacion = Asignacion::where('user_id', Auth::id()) //Obtiene el ID del usuario
+            ->where('modo_id', $request->modo_id) //Obtiene el ID del modo
+            ->first(); //Obtiene la asignacion
+        $asignacion->estado = 'realizado'; //Cambia el estado a realizado
+        $asignacion->save(); //Guarda la asignacion
 
+        //Devuelve la vista de simulacro
         return view('tecnico.realizar_simulacro', [
             'modo' => $modo,
             'examen' => $examen,

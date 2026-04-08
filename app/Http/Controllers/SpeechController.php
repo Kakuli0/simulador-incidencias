@@ -5,8 +5,12 @@ namespace App\Http\Controllers;
 use App\Services\SpeechService;
 use Illuminate\Http\Request;
 
-class SpeechController extends Controller
-{
+class SpeechController extends Controller {
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return \Illuminate\Http\JsonResponse
+     * Transcribe el audio del usuario.
+     */
     public function transcribe(Request $request, SpeechService $speechService) {
         $request->validate([
             'audio' => 'required|file'
@@ -17,9 +21,13 @@ class SpeechController extends Controller
         return response()->json(json_decode($result, true)); //Devuelve el objeto transcrito
     }
 
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return \Illuminate\Http\JsonResponse
+     * Prueba la transcripción de audio.
+     */
     public function test(SpeechService $speechService) {
         $path = storage_path('app/test.wav'); //Obtiene la ruta del archivo de audio
-
         $result = $speechService->transcribe($path); //Transcribe el audio
 
         dd($result); //Muestra el resultado

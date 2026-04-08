@@ -12,49 +12,51 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * @return \Illuminate\Contracts\View\View
+     * Muestra el formulario de perfil del usuario.
      */
-    public function edit(Request $request): View
-    {
+    public function edit(Request $request): View {
+        //Devuelve la vista de perfil con el usuario
         return view('profile.edit', [
             'user' => $request->user(),
         ]);
     }
 
     /**
-     * Update the user's profile information.
+     * @return \Illuminate\Http\RedirectResponse
+     * Actualiza la información del perfil del usuario.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
-    {
-        $request->user()->fill($request->validated());
+    public function update(ProfileUpdateRequest $request): RedirectResponse {
+        $request->user()->fill($request->validated()); //Rellena el usuario con los datos validados
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if ($request->user()->isDirty('email')) { //Comprueba si el correo ha cambiado
+            $request->user()->email_verified_at = null; //Establece la fecha de verificación a null
         }
 
-        $request->user()->save();
+        $request->user()->save(); //Guarda el usuario
 
+        //Redirige a la vista de perfil con el mensaje de exito
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
     /**
-     * Delete the user's account.
+     * @return \Illuminate\Http\RedirectResponse
+     * Elimina la cuenta del usuario.
      */
-    public function destroy(Request $request): RedirectResponse
-    {
+    public function destroy(Request $request): RedirectResponse {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
+        $user = $request->user(); //Obtiene el usuario logueado
 
-        Auth::logout();
+        Auth::logout(); //Cierra la sesion
 
-        $user->delete();
+        $user->delete(); //Elimina el usuario
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->session()->invalidate(); //Invalida la sesion
+        $request->session()->regenerateToken(); //Regenera el token de la sesion
 
-        return Redirect::to('/');
+        return Redirect::to('/'); //Redirige a la pagina principal
     }
 }

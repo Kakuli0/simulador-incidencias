@@ -7,34 +7,43 @@ use App\Models\Conversacione;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
-
 use App\Models\Modo;
 use App\Models\Asignacion;
-
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 use Exception;
 use Smalot\PdfParser\Parser;
 
-
-
 class GestionController extends Controller {
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\View\View
+     * Muestra la página de inicio de la gestión de simulacros.
+     */
     public function inicio() {
-        $modos = Modo::all();
-        return view('gestion.inicio', compact('modos'));
+        $modos = Modo::all(); //Obtiene todos los modos de simulacro
+        return view('gestion.inicio', compact('modos')); //Devuelve la vista de inicio
     }
 
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\View\View
+     * Muestra todos los simulacros realizados.
+     */
     public function ver_simulacros() {
-        $conversaciones = Conversacione::all();
-        return view('gestion.ver_simulacros', compact('conversaciones'));
+        $conversaciones = Conversacione::all(); //Obtiene todos los simulacros
+        return view('gestion.ver_simulacros', compact('conversaciones')); //Devuelve la vista de simulacros
     }
 
-    public function ver_transcripcion($id)
-    {
-        $conversacion = DB::table('conversaciones')
-            ->join('modos', 'conversaciones.modo_id', '=', 'modos.id')
-            ->join('users', 'conversaciones.usuario_id', '=', 'users.id')
-            ->where('conversaciones.id', $id)
+    /**
+     * @author Rafael Osuna
+     * @return \Illuminate\View\View
+     * Muestra la transcripción de un simulacro.
+     */
+    public function ver_transcripcion($id) {
+        $conversacion = DB::table('conversaciones') //Obtiene la transcripción del simulacro
+            ->join('modos', 'conversaciones.modo_id', '=', 'modos.id') //Une la tabla de modos
+            ->join('users', 'conversaciones.usuario_id', '=', 'users.id') //Une la tabla de usuarios
+            ->where('conversaciones.id', $id) //Filtra por el ID del simulacro
             ->select(
                 'conversaciones.*',
                 'modos.nombre as modo_nombre',
@@ -42,13 +51,14 @@ class GestionController extends Controller {
                 'modos.tipo as modo_tipo',
                 'users.name as usuario_nombre'
             )
-            ->first();        
-
+            ->first();
+        
+        //Si no se encuentra la transcripción
         if (!$conversacion) {
             return redirect()->back()->with('error', 'Examen no encontrado.');
         }
 
-        // Si es de tipo texto (examen), decodificamos el JSON
+        //Si es de tipo texto, decodificamos el JSON
         $datos_examen = null;
         if ($conversacion->modo_tipo === 'texto') {
             $datos_examen = json_decode($conversacion->transcripcion, true);
@@ -64,7 +74,7 @@ class GestionController extends Controller {
      * Muestra los modos de simulacro activos y permite filtrar por dificultad
      */
     public function configurar_simulacros(Request $request) {
-        $query = Modo::query();
+        $query = Modo::query(); //Obtiene todos los modos de simulacro
 
         //Filtra por dificultad
         if ($request->filled('dificultad')) {
@@ -94,7 +104,6 @@ class GestionController extends Controller {
             'datos_extras' => 'string|nullable',
         ]);
 
-
         try {
             $data = $request->only(['nombre', 'descripcion', 'dificultad', 'tipo', 'prompt']);
             
@@ -115,25 +124,26 @@ class GestionController extends Controller {
 
                 //Si tenemos texto de origen y NO tenenos ya un prompt (JSON) generado
                 if (!empty($sourceText) && empty($data['prompt'])) {
+                    //Llamada a la IA para generar el prompt
                     $promptExamen = PromptService::generarPromptTest([
                         'prompt' => $sourceText,
                         'dificultad' => $request->dificultad,
                         'datos-extras' => $request->datos_extras
                     ]);
 
+                    //Si no se ha podido generar el prompt
                     if (!$promptExamen) {
                         return redirect()->back()->with('error', 'No se ha podido procesar el contenido con la IA.');
                     }
 
-                    $data['prompt'] = $promptExamen;
+                    $data['prompt'] = $promptExamen; //Asigna el prompt generado
                 }
             }
 
-
-            Modo::create($data);
-            return redirect()->back()->with('success', 'Modo de simulacro creado correctamente.');
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Error al crear el modo: ' . $e->getMessage());
+            Modo::create($data); //Crea el modo de simulacro
+            return redirect()->back()->with('success', 'Modo de simulacro creado correctamente.'); //Redirige a la vista de simulacros
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Error al crear el modo: ' . $e->getMessage()); //Redirige a la vista de simulacros con el error
         }
     }
 
@@ -147,10 +157,10 @@ class GestionController extends Controller {
     public function destroy_modo(Modo $modo) {
         //Intenta eliminar el modo de simulacro
         try {
-            $modo->delete();
-            return redirect()->back()->with('success', 'Modo eliminado con éxito.');
+            $modo->delete(); //Elimina el modo de simulacro
+            return redirect()->back()->with('success', 'Modo eliminado con éxito.'); //Redirige a la vista de simulacros
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'No se ha podido eliminar el modo.');
+            return redirect()->back()->with('error', 'No se ha podido eliminar el modo.'); //Redirige a la vista de simulacros con el error
         }
     }
 
@@ -161,7 +171,7 @@ class GestionController extends Controller {
      * Obtiene un modo de simulacro por su ID
      */
     public function get_modo(Modo $modo) {
-        return response()->json($modo);
+        return response()->json($modo); //Devuelve el modo de simulacro en formato JSON
     }
 
     /**
@@ -172,8 +182,9 @@ class GestionController extends Controller {
      * Genera un prompt para un modo de simulacro
      */
     public function generar_prompt(Request $request) {
-        $tipo = $request->input('tipo', 'voz');
+        $tipo = $request->input('tipo', 'voz'); //Obtiene el tipo de simulacro
         
+        //Recopila los datos del prompt
         $datosPrompt = [
             "nombre" => $request->nombre,
             "descripcion" => $request->descripcion,
@@ -207,11 +218,20 @@ class GestionController extends Controller {
         return view('gestion.configurar_simulacros', compact('prompt', 'modos'));
     }
 
-
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return \Illuminate\View\View
+     * Muestra la vista de realizar simulacro
+     */
     public function realizar_simulacro() {
         return view('gestion.realizar_simulacro');
     }
 
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return \Illuminate\View\View
+     * Muestra la vista de crear usuarios
+     */
     public function crear_usuarios() {
         $usuarios=User::all();
         return view('gestion.crear_usuarios', compact('usuarios'));
@@ -231,14 +251,15 @@ class GestionController extends Controller {
             'rol' => 'required|string|in:admin,jefe_tecnico,tecnico',
         ]);
 
-        $user = User::create([
+        //Crea el usuario
+        User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'rol' => $request->rol,
-
         ]);
 
+        //Redirige a la vista de crear usuarios con el mensaje de exito
         return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario creado exitosamente');
     }
 
@@ -249,9 +270,9 @@ class GestionController extends Controller {
      * Busca usuarios por nombre
      */
     public function buscar_usuarios(Request $request) {
-        $buscar = $request->query('buscar');
-        $usuarios = User::where('name', 'LIKE', "%{$buscar}%")->get();
-        return response()->json($usuarios);
+        $buscar = $request->query('buscar'); //Obtiene el nombre del usuario a buscar
+        $usuarios = User::where('name', 'LIKE', "%{$buscar}%")->get(); //Busca los usuarios por nombre
+        return response()->json($usuarios); //Devuelve los usuarios en formato JSON
     }
 
     /**
@@ -259,11 +280,10 @@ class GestionController extends Controller {
      * @return \Illuminate\View\View
      * Asigna un simulacro a un usuario
      */
-    public function asignarSimulacro()
-    {
-        $modos = Modo::all();
-        $tecnicos = User::where('rol', 'tecnico')->get();
-        return view('gestion.asignarSimulacro', compact('modos', 'tecnicos'));
+    public function asignarSimulacro() {
+        $modos = Modo::all(); //Obtiene todos los modos de simulacro
+        $tecnicos = User::where('rol', 'tecnico')->get(); //Obtiene todos los usuarios con rol de tecnico
+        return view('gestion.asignarSimulacro', compact('modos', 'tecnicos')); //Devuelve la vista de asignar simulacro
     }
 
     /**
@@ -272,13 +292,13 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Almacena una asignación de simulacro
      */
-    public function store_asignacion(Request $request)
-    {
+    public function store_asignacion(Request $request) {
         $request->validate([
             'user_id' => 'required|exists:users,id',
             'modo_id' => 'required|exists:modos,id',
         ]);
 
+        //Intenta crear la asignación
         try {
             Asignacion::create([
                 'user_id' => $request->user_id,
@@ -286,8 +306,10 @@ class GestionController extends Controller {
                 'estado' => 'pendiente',
             ]);
 
+            //Devuelve la vista de asignar simulacro con el mensaje de exito
             return redirect()->back()->with('success', 'Simulacro asignado correctamente.');
         } catch (Exception $e) {
+            //Devuelve la vista de asignar simulacro con el mensaje de error
             return redirect()->back()->with('error', 'Error al asignar el simulacro: ' . $e->getMessage());
         }
     }

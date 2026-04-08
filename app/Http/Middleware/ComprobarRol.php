@@ -6,18 +6,22 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class ComprobarRol
-{
-    public function handle(Request $request, Closure $next, ...$roles): Response
-    {
-        /*
-        Comprueba si el usuario está autenticado y si su rol está en la lista de roles permitidos.
-        Si no es así, redirige al dashboard con un mensaje de error.
-        */
+class ComprobarRol {
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @param Closure $next
+     * @param array $roles
+     * @return Response
+     * Comprueba si el usuario está autenticado y si su rol está en la lista de roles permitidos.
+     */
+    public function handle(Request $request, Closure $next, ...$roles): Response {
+        //Si el usuario está autenticado y su rol está en la lista de roles permitidos
         if (auth()->check() && in_array(auth()->user()->rol, $roles)) {
-            return $next($request);
+            return $next($request); //Permite el acceso
         }
 
+        //Si no es así, redirige al dashboard con un mensaje de error
         return redirect()->route('dashboard')->with('error', 'No tienes permisos para acceder a esta sección.');
     }
 }
