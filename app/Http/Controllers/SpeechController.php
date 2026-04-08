@@ -3,18 +3,54 @@
 namespace App\Http\Controllers;
 
 use App\Services\SpeechService;
+use App\Services\PromptService;
+use App\Models\Modo;
 use Illuminate\Http\Request;
 
 class SpeechController extends Controller
 {
+    /**
+     * Recibe el audio del técnico, lo transcribe y genera una respuesta de la IA (el cliente).
+     */
     public function transcribe(Request $request, SpeechService $speechService) {
         $request->validate([
-            'audio' => 'required|file'
-        ]); //Valida que el archivo sea correcto
+            'audio' => 'required|file',
+            'modo_id' => 'required|exists:modos,id',
+            'history' => 'nullable|string'
+        ]);
 
-        $result = $speechService->transcribe($request->file('audio')); //Transcribe el audio
+        // 1. Transcribir el audio del técnico usando el servicio local de Vosk
+        $transcriptionResult = $speechService->transcribe($request->file('audio'));
+        $transcriptionData = json_decode($transcriptionResult, true);
+        
+        // Manejamos casos donde Vosk devuelva JSON o string plano
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            $userText = $transcriptionResult;
+        } else {
+            $userText = $transcriptionData['text'] ?? '';
+        }
 
-        return response()->json(json_decode($result, true)); //Devuelve el objeto transcrito
+        // Si no se detectó voz real, devolvemos respuesta vacía para no gastar tokens
+        if (empty(trim($userText))) {
+            return response()->json(['text' => '', 'ai_response' => '']);
+        }
+
+        // 2. Obtener la respuesta de la IA (emulando al cliente de PTV)
+        $modo = Modo::find($request->modo_id);
+        $history = json_decode($request->history, true) ?? [];
+        
+        // Llamamos al servicio de chat de Gemini pasando el contexto y el historial
+        $aiResponse = PromptService::chatStep($modo, $history, $userText);
+
+        // Fallback en caso de que la IA no responda o haya un error de conexión
+        if (!$aiResponse) {
+            $aiResponse = "¿Perdone? No le he entendido bien, ¿me lo puede repetir?";
+        }
+
+        return response()->json([
+            'text' => $userText,
+            'ai_response' => $aiResponse
+        ]);
     }
 
     public function test(SpeechService $speechService) {

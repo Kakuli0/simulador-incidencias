@@ -11,6 +11,7 @@ use App\Models\Conversacione;
 use App\Models\Asignacion;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Services\PromptService;
 
 class TecnicoController extends Controller {
     // Se usa en routes/web.php: Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio');
@@ -121,7 +122,7 @@ class TecnicoController extends Controller {
 
         $modo = Modo::find($request->modo_id);
 
-        // Guardar en la tabla conversaciones
+        // Guardar el resumen en la tabla conversaciones para que quede constancia del resultado
         Conversacione::create([
             'usuario_id' => Auth::id(),
             'modo_id' => $request->modo_id,
@@ -132,12 +133,13 @@ class TecnicoController extends Controller {
             'nota' => $nota, 
             'observacion' => $observaciones
         ]);
-        //modificar la asignacion de este examen a este usuario y cambiar el estado a realizado
-        $asignacion = Asignacion::where('user_id', Auth::id())
+
+        // Modificar las asignaciones pendientes de este examen a este usuario y cambiar el estado a realizado
+        // Se usa update() masivo para asegurar que si hay copias pendientes del mismo modo se marquen todas
+        Asignacion::where('user_id', Auth::id())
             ->where('modo_id', $request->modo_id)
-            ->first();
-        $asignacion->estado = 'realizado';
-        $asignacion->save();
+            ->where('estado', 'pendiente')
+            ->update(['estado' => 'realizado']);
 
         return view('tecnico.realizar_simulacro', [
             'modo' => $modo,
@@ -148,5 +150,38 @@ class TecnicoController extends Controller {
             'observaciones' => $observaciones,
             'respuestas' => $respuestas 
         ]);
+    }
+    
+    /**
+     * Finaliza un simulacro de voz, solicita la evaluación a la IA y guarda los resultados.
+     */
+    public function finalizar_voz(Request $request) {
+        $request->validate([
+            'modo_id' => 'required|exists:modos,id',
+            'history' => 'nullable|string' // Historial JSON proveniente del frontend
+        ]);
+
+        $modo = Modo::find($request->modo_id);
+        $history = json_decode($request->history, true) ?? [];
+
+        // 1. Solicitar a la IA que evalúe el desempeño del técnico basándose en el historial
+        $evaluacion = PromptService::evaluarConversacion($modo, $history);
+
+        // 2. Registrar la conversación completa y su nota en la base de datos
+        Conversacione::create([
+            'usuario_id' => Auth::id(),
+            'modo_id' => $request->modo_id,
+            'transcripcion' => json_encode($history),
+            'nota' => $evaluacion['nota'] ?? 0,
+            'observacion' => $evaluacion['observaciones'] ?? 'Sin observaciones'
+        ]);
+
+        // 3. Actualizar el estado de la asignación para que deje de aparecer en el Inicio
+        Asignacion::where('user_id', Auth::id())
+            ->where('modo_id', $request->modo_id)
+            ->where('estado', 'pendiente')
+            ->update(['estado' => 'realizado']);
+
+        return redirect()->route('tecnico.inicio')->with('success', 'Simulacro de voz finalizado y evaluado correctamente.');
     }
 }

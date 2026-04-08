@@ -11,6 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const liveTranscript = document.getElementById('live-transcript');
     const statusIndicator = document.getElementById('status-indicator');
     const chatHistory = document.getElementById('chat-history');
+    // Obtenemos el ID del modo actual desde el campo oculto en el HTML
+    const modoId = document.getElementById('modo-id')?.value;
 
     let mediaRecorder;
     let audioChunks = [];
@@ -102,6 +104,16 @@ document.addEventListener('DOMContentLoaded', () => {
     async function sendAudioToLocalService(blob) {
         const formData = new FormData();
         formData.append('audio', blob, 'chunk.webm');
+        formData.append('modo_id', modoId); // Enviamos el modo para que la IA sepa su papel
+
+        // Recopilamos el historial de mensajes visibles para dar contexto a la IA (memoria a corto plazo)
+        const history = [];
+        chatHistory.querySelectorAll('.flex').forEach(msg => {
+            const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
+            const text = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
+            history.push({ role, text });
+        });
+        formData.append('history', JSON.stringify(history));
 
         try {
             statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> PROCESANDO...';
@@ -139,6 +151,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (transcribedText.trim()) {
                 addMessageToChat('user', transcribedText);
+                
+                // Si el servidor nos devolvió una respuesta de la IA
+                if (data.ai_response) {
+                    addMessageToChat('assistant', data.ai_response);
+                }
             }
         } catch (error) {
             console.error("Error enviando al servicio local:", error);

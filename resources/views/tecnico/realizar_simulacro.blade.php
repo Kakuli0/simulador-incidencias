@@ -19,6 +19,8 @@
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                 @if($modo->tipo === 'voz')
                     <!-- SIMULACIÓN POR VOZ -->
+                    <!-- ID del modo para que el script de JS sepa con qué configuración interactuar -->
+                    <input type="hidden" id="modo-id" value="{{ $modo->id }}">
                     <div class="text-center mb-8">
                         <div class="inline-flex rounded-full bg-[#08B1A9]/10 p-4 mb-4">
                             <svg class="w-12 h-12 text-[#08B1A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -62,6 +64,37 @@
                         </button>
                         <p id="record-text" class="text-sm font-bold text-[#08B1A9] uppercase tracking-wider">Pulsar para hablar</p>
                     </div>
+                
+                    <div class="mt-12 flex justify-center border-t border-gray-100 dark:border-gray-700 pt-8 w-full">
+                                <form id="finalizar-voz-form" action="{{ route('tecnico.finalizar_voz') }}" method="POST">
+                            @csrf
+                            <!-- Se envía el ID del modo y el historial completo de la charla para la evaluación final -->
+                            <input type="hidden" name="modo_id" value="{{ $modo->id }}">
+                            <input type="hidden" name="history" id="final-history">
+                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-12 rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center gap-3">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Finalizar Simulacro
+                            </button>
+                        </form>
+                    </div>
+
+                    <script>
+                        // Antes de enviar el formulario final, recopilamos todas las burbujas de chat actuales
+                        document.getElementById('finalizar-voz-form').addEventListener('submit', function() {
+                            const chatHistory = document.getElementById('chat-history');
+                            const history = [];
+                            chatHistory.querySelectorAll('.flex').forEach(msg => {
+                                // Determinamos el rol según la clase de alineación (derecha=user, izquierda=assistant)
+                                const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
+                                const text = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
+                                history.push({ role, text });
+                            });
+                            // Guardamos el JSON resultante en el campo oculto
+                            document.getElementById('final-history').value = JSON.stringify(history);
+                        });
+                    </script>
 
                     <!-- Script de Voz en Vivo -->
                     <script src="{{ asset('js/live_speech.js') }}"></script>
@@ -87,6 +120,7 @@
                                                        value="{{ $key }}" 
                                                        class="form-radio h-5 w-5 text-indigo-600 focus:ring-indigo-500"
                                                        {{ (isset($respuestas[$index]) && $respuestas[$index] == $key) ? 'checked' : '' }}
+                                                       {{ isset($nota) ? 'disabled' : '' }}
                                                        required>
                                                 <span class="text-gray-700 dark:text-gray-300 font-semibold w-6">{{ $key }})</span>
                                                 <span class="text-gray-900 dark:text-gray-100">{{ $opcion }}</span>
@@ -107,9 +141,15 @@
                         <input type="hidden" name="modo_id" value="{{ $modo->id }}">
 
                         <div class="mt-10 flex justify-center">
-                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-12 rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5">
-                                {{ isset($nota) ? 'Volver a Enviar' : 'Finalizar Examen' }}
-                            </button>
+                            @if(isset($nota))
+                                <a href="{{ route('tecnico.inicio') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-12 rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 text-center">
+                                    Volver al Inicio
+                                </a>
+                            @else
+                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-12 rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+                                    Finalizar Examen
+                                </button>
+                            @endif
                         </div>
                     </form>
                 @endif
