@@ -7,9 +7,14 @@ use Illuminate\Support\Facades\Log;
 
 
 class PromptService {
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param $datosPrompt Array con los datos del prompt
+     * @return string El prompt generado
+     * Genera un prompt para una simulacion de voz
+     */
     static public function generarPromptVoz($datosPrompt) {
-        //Aumentamos el tiempo limite de ejecucion
-        set_time_limit(0);
+        set_time_limit(0); //Aumentamos el tiempo limite de ejecucion
 
         $prompt = "
             Eres un generador de prompts especializado en simulaciones de atencion al cliente en telecomunicaciones.
@@ -47,6 +52,8 @@ class PromptService {
             Solo devuelve el prompt generado, sin explicaciones, sin emoticonos y sin texto adicional.
         ";
 
+        //Envia el prompt a la IA
+        //La API_KEY se obtiene de las variables de entorno
         try {
             $response = Http::post(
                 "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" .env('GEMINI_API_KEY'),
@@ -61,20 +68,22 @@ class PromptService {
                 ]
             );
 
+            //Si la respuesta es fallida, se muestra un error
             if ($response->failed()) {
                 Log::error("Error al llamar a Gemini: ". $response->body());
                 return null;
             }
 
+            //Convierte la respuesta a JSON
             $data = $response->json();
 
+            //Si la respuesta no tiene el formato esperado, se muestra un error
             if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
                 Log::error("Respuesta inesperada Gemini", $data);
                 return null;
             }
 
-            Log::info($response->json());
-
+            //Obtiene el prompt generado
             $resultado = $data['candidates'][0]['content']['parts'][0]['text'];
             return $resultado;
         } catch (\Exception $e) {
@@ -83,12 +92,16 @@ class PromptService {
         }
     }
 
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param $datosPrompt Array con los datos del prompt
+     * @return string El prompt generado
+     * Genera un prompt para una simulacion de texto
+     */
     static public function generarPromptTest($datosPrompt) {
-        //Aumentamos el tiempo limite de ejecucion
-        set_time_limit(0);
+        set_time_limit(0); //Aumentamos el tiempo limite de ejecucion
 
-        //Truncamos el texto si es extremadamente largo (150k caracteres son unas ~40k-60k palabras)
-        //Esto evita que la peticion sea demasiado pesada para enviarse de golpe.
+        //Si es extremadamente largo realiza un recorte para evitar que la peticion sea demasiado pesada para enviarse de golpe
         $textoProcesar = substr($datosPrompt['prompt'], 0, 150000);
 
         $prompt = "
@@ -140,7 +153,7 @@ class PromptService {
         ";
 
         try {
-            //Aumentamos el timeout a 120 segundos ya que procesar PDFs largos puede tardar
+            //Aumentamos el timeout a 120 segundos ya que procesar textos largos puede tardar
             $response = Http::timeout(120)->post(
                 "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" .env('GEMINI_API_KEY'),
                 [
@@ -154,20 +167,22 @@ class PromptService {
                 ]
             );
 
+            //Si la respuesta es fallida, se muestra un error
             if ($response->failed()) {
                 Log::error("Error al llamar a Gemini: ". $response->body());
                 return null;
             }
 
+            //Convierte la respuesta a JSON
             $data = $response->json();
 
+            //Si la respuesta no tiene el formato esperado, se muestra un error
             if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
                 Log::error("Respuesta inesperada Gemini", $data);
                 return null;
             }
 
-            Log::info($response->json());
-
+            //Obtiene el prompt generado
             $resultado = $data['candidates'][0]['content']['parts'][0]['text'];
             return $resultado;
         } catch (\Exception $e) {

@@ -35,10 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
         //Inicia la grabacion del audio
         try {
             //Obtiene el stream de audio del microfono
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const stream = await navigator.mediaDevices.getUserMedia({audio: true});
             
             //Especificamos un tipo de audio comun
-            const options = { mimeType: 'audio/webm' };
+            const options = {mimeType: 'audio/webm'};
 
             //Si el tipo de audio no es soportado, se cambia a otro
             if (!MediaRecorder.isTypeSupported(options.mimeType)) {
