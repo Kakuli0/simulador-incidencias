@@ -49,7 +49,7 @@ class PromptService {
 
         try {
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
                     "contents" => [
                         [
@@ -142,7 +142,7 @@ class PromptService {
         try {
             //Aumentamos el timeout a 120 segundos ya que procesar PDFs largos puede tardar
             $response = Http::timeout(120)->post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
                     "contents" => [
                         [
@@ -215,7 +215,7 @@ class PromptService {
         try {
             // Utilizamos gemini-1.5-flash que es más estable y rápido
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
                     "contents" => $messages
                 ]
@@ -260,7 +260,7 @@ class PromptService {
 
         try {
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
                     "contents" => [
                         ["parts" => [["text" => $prompt]]]

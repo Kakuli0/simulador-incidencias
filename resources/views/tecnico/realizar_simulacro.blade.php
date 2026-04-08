@@ -34,8 +34,8 @@
                     </div>
 
                     <!-- Visualización de transcripción en vivo -->
-                    <div class="mb-8">
-                        <div class="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-6 border-2 border-dashed border-[#08B1A9]/30 min-h-[150px] relative">
+                    <div class="mb-6">
+                        <div class="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-6 border-2 border-dashed border-[#08B1A9]/30 relative">
                             <div id="status-indicator" class="absolute top-4 right-4 flex items-center gap-2 text-xs font-bold text-gray-400">
                                 <span class="w-2 h-2 rounded-full bg-gray-400 animate-pulse"></span>
                                 ESPERANDO...
@@ -71,7 +71,7 @@
                             <!-- Se envía el ID del modo y el historial completo de la charla para la evaluación final -->
                             <input type="hidden" name="modo_id" value="{{ $modo->id }}">
                             <input type="hidden" name="history" id="final-history">
-                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-12 rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center gap-3">
+                            <button type="submit" class="bg-[#08B1A9] hover:bg-[#06817b] text-white font-bold py-3 px-12 rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center gap-3">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                 </svg>
