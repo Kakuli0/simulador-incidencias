@@ -16,17 +16,25 @@ class SpeechController extends Controller {
      */
     public function transcribe(Request $request, SpeechService $speechService) {
         $request->validate([
-            'audio' => 'required|file',
-            'modo_id' => 'nullable|exists:modos,id',
+            'audio' => 'nullable|file',
+            'text' => 'nullable|string',
+            'modo_id' => 'required|exists:modos,id',
             'history' => 'nullable|string'
         ]);
 
-        // 1. Transcribir el audio usando el servicio local (Vosk)
-        $voskResult = $speechService->transcribe($request->file('audio'));
-        $data = json_decode($voskResult, true);
-        $transcribedText = $data['text'] ?? '';
+        $transcribedText = '';
 
-        // 2. Si hay texto transcrito y tenemos modo_id, pedir respuesta a la IA
+        // Si recibimos un archivo de audio (modo antiguo/fallback), lo transcribimos
+        if ($request->hasFile('audio')) {
+            $voskResult = $speechService->transcribe($request->file('audio'));
+            $data = json_decode($voskResult, true);
+            $transcribedText = $data['text'] ?? '';
+        } else {
+            // Si ya recibimos el texto (modo streaming/directo), lo usamos tal cual
+            $transcribedText = $request->text ?? '';
+        }
+
+        // Si hay texto, pedir respuesta a la IA
         $aiResponse = null;
         if (!empty(trim($transcribedText)) && $request->modo_id) {
             $modo = \App\Models\Modo::find($request->modo_id);

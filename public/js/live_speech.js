@@ -1,9 +1,10 @@
 /**
- * Live Speech Recording (Local Fallback using Vosk)
- * Graba audio en trozos y los envía al servicio local de Vosk a través de Laravel
+ * Live Speech Recording (Streaming using Vosk via WebSockets)
+ * Transcribe el audio en tiempo real mientras el usuario habla.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // --- Elementos del DOM ---
     const recordBtn = document.getElementById('record-btn');
     const recordCircle = document.getElementById('record-circle');
     const recordText = document.getElementById('record-text');
@@ -11,114 +12,169 @@ document.addEventListener('DOMContentLoaded', () => {
     const liveTranscript = document.getElementById('live-transcript');
     const statusIndicator = document.getElementById('status-indicator');
     const chatHistory = document.getElementById('chat-history');
-    // Obtenemos el ID del modo actual desde el campo oculto en el HTML
     const modoId = document.getElementById('modo-id')?.value;
 
-    let mediaRecorder;
-    let audioChunks = [];
+    // --- Variables de Estado ---
     let isRecording = false;
-    let chunkTimer;
+    let socket = null;
+    let audioContext = null;
+    let audioSource = null;
+    let processorNode = null;
+    let stream = null;
 
-    //Verificar soporte de MediaRecorder
+    // --- Configuración ---
+    const VOSK_WS_URL = 'ws://' + window.location.hostname + ':5001';
+
+    // Verificar soporte inicial
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        liveTranscript.innerText = "Tu navegador no permite acceder al micrófono o no soporta MediaRecorder.";
+        liveTranscript.innerText = "Tu navegador no soporta captura de audio.";
         recordBtn.disabled = true;
         return;
     }
 
+    // --- Manejo de Eventos ---
     recordBtn.addEventListener('click', async () => {
         if (!isRecording) {
-            await startRecording();
+            await startStreaming();
         } else {
-            stopRecording();
+            stopStreaming();
         }
     });
 
-    async function startRecording() {
+    /**
+     * Inicia la captura de audio y la conexión WebSocket
+     */
+    async function startStreaming() {
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            // 1. Obtener acceso al micrófono
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             
-            //Especificamos un tipo de audio común
-            const options = { mimeType: 'audio/webm' };
-            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-                options.mimeType = 'audio/ogg';
-            }
+            // 2. Crear contexto de audio
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const sampleRate = audioContext.sampleRate;
+            
+            // 3. Conectar WebSocket
+            socket = new WebSocket(VOSK_WS_URL);
+            
+            socket.onopen = () => {
+                console.log("Conectado al servidor de Vosk");
+                isRecording = true;
+                updateUI(true);
+                setupAudioProcessing(sampleRate);
+            };
 
-            mediaRecorder = new MediaRecorder(stream, options);
-            isRecording = true;
-            updateUI(true);
-
-            mediaRecorder.ondataavailable = (event) => {
-                if (event.data.size > 0) {
-                    audioChunks.push(event.data);
+            socket.onmessage = async (event) => {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'partial') {
+                    // Texto en tiempo real (mientras hablas)
+                    liveTranscript.innerText = data.text + "...";
+                } else if (data.type === 'final' && data.text.trim()) {
+                    // Frase terminada
+                    liveTranscript.innerText = "";
+                    addMessageToChat('user', data.text);
+                    await getAIResponse(data.text);
                 }
             };
 
-            mediaRecorder.onstop = async () => {
-                if (audioChunks.length > 0) {
-                    const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
-                    audioChunks = [];
-                    
-                    //Enviamos al servidor local
-                    await sendAudioToLocalService(audioBlob);
-                }
-
-                //Si seguimos grabando, reiniciamos el MediaRecorder para el siguiente trozo
-                if (isRecording) {
-                    mediaRecorder.start();
-                    resetChunkTimer();
-                }
+            socket.onerror = (error) => {
+                console.error("Error en WebSocket:", error);
+                stopStreaming();
             };
 
-            //Iniciamos la grabación del primer trozo
-            mediaRecorder.start();
-            resetChunkTimer();
+            socket.onclose = () => {
+                console.log("Conexión cerrada");
+                if (isRecording) stopStreaming();
+            };
 
         } catch (err) {
-            console.error("Error al acceder al micro:", err);
-            alert("No se pudo acceder al micrófono. Asegúrate de dar permisos.");
+            console.error("Error al iniciar streaming:", err);
+            alert("Error al iniciar el audio. Revisa permisos.");
         }
     }
 
-    function stopRecording() {
+    /**
+     * Configura el procesamiento del flujo de audio para enviarlo al socket
+     */
+    function setupAudioProcessing(originalSampleRate) {
+        audioSource = audioContext.createMediaStreamSource(stream);
+        
+        // ScriptProcessorNode es antiguo pero muy compatible para este caso
+        // Usamos un buffer de 4096 frames
+        processorNode = audioContext.createScriptProcessor(4096, 1, 1);
+        
+        processorNode.onaudioprocess = (event) => {
+            if (!isRecording || socket.readyState !== WebSocket.OPEN) return;
+
+            const inputData = event.inputBuffer.getChannelData(0);
+            
+            // Re-muestreo simple a 16kHz (Vosk lo prefiere así)
+            const downsampled = downsampleBuffer(inputData, originalSampleRate, 16000);
+            
+            // Convertir a Int16 (formato esperado por Vosk)
+            const pcmData = convertFloat32ToInt16(downsampled);
+            
+            // Enviar al servidor
+            socket.send(pcmData.buffer);
+        };
+
+        audioSource.connect(processorNode);
+        processorNode.connect(audioContext.destination);
+    }
+
+    /**
+     * Detiene todo: socket, tracks de audio y procesamiento
+     */
+    function stopStreaming() {
         isRecording = false;
-        clearTimeout(chunkTimer);
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-            mediaRecorder.stop();
-            //Detener todos los tracks del stream para liberar el micro
-            mediaRecorder.stream.getTracks().forEach(track => track.stop());
+        
+        if (socket) {
+            socket.close();
+            socket = null;
         }
+
+        if (processorNode) {
+            processorNode.disconnect();
+            processorNode = null;
+        }
+
+        if (audioSource) {
+            audioSource.disconnect();
+            audioSource = null;
+        }
+
+        if (audioContext) {
+            audioContext.close();
+            audioContext = null;
+        }
+
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+
         updateUI(false);
     }
 
-    function resetChunkTimer() {
-        clearTimeout(chunkTimer);
-        //Enviamos trozos cada 5 segundos para un feedback rápido
-        chunkTimer = setTimeout(() => {
-            if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') {
-                mediaRecorder.stop(); 
-            }
-        }, 5000);
-    }
-
-    async function sendAudioToLocalService(blob) {
+    /**
+     * Llama al backend de Laravel para obtener la respuesta de la IA
+     */
+    async function getAIResponse(text) {
         const formData = new FormData();
-        formData.append('audio', blob, 'chunk.webm');
-        formData.append('modo_id', modoId); // Enviamos el modo para que la IA sepa su papel
+        formData.append('text', text);
+        formData.append('modo_id', modoId);
 
-        // Recopilamos el historial de mensajes visibles para dar contexto a la IA (memoria a corto plazo)
         const history = [];
         chatHistory.querySelectorAll('.flex').forEach(msg => {
             const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
-            const text = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
-            history.push({ role, text });
+            const content = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
+            history.push({ role, text: content });
         });
         formData.append('history', JSON.stringify(history));
 
         try {
-            statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> PROCESANDO...';
+            statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> PENSANDO...';
             
-            //Obtenemos el token CSRF de la meta etiqueta de Laravel
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
             const response = await fetch('/speech', {
@@ -130,35 +186,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
-            if (!response.ok) throw new Error('Error en la respuesta del servidor');
+            if (!response.ok) throw new Error('Error al conectar con el servidor');
 
             const data = await response.json();
-            
-            //Si hay texto transcrito, lo añadimos al chat
-            //Nota: El servicio local devuelve un JSON con el campo "text"
-            //Pero SpeechService en Laravel devuelve el body directamente si es string
-            let transcribedText = "";
-            if (typeof data === 'string') {
-                transcribedText = data;
-            } else if (data && data.text) {
-                //Si el backend devuelve un JSON parseado
-                transcribedText = data.text;
-            } else if (typeof data === 'object') {
-                //Intentar buscar el texto en el objeto (Vosk devuelve JSON)
-                const parsed = typeof data === 'string' ? JSON.parse(data) : data;
-                transcribedText = parsed.text || "";
-            }
-
-            if (transcribedText.trim()) {
-                addMessageToChat('user', transcribedText);
-                
-                // Si el servidor nos devolvió una respuesta de la IA
-                if (data.ai_response) {
-                    addMessageToChat('assistant', data.ai_response);
-                }
+            if (data.ai_response) {
+                addMessageToChat('assistant', data.ai_response);
             }
         } catch (error) {
-            console.error("Error enviando al servicio local:", error);
+            console.error("Error al obtener respuesta de IA:", error);
         } finally {
             if (isRecording) {
                 statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> EN VIVO';
@@ -166,20 +201,57 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // --- Utilidades de Audio ---
+
+    function downsampleBuffer(buffer, sampleRate, outSampleRate) {
+        if (outSampleRate === sampleRate) return buffer;
+        const sampleRateRatio = sampleRate / outSampleRate;
+        const newLength = Math.round(buffer.length / sampleRateRatio);
+        const result = new Float32Array(newLength);
+        let offsetResult = 0;
+        let offsetBuffer = 0;
+        while (offsetResult < result.length) {
+            const nextOffsetBuffer = Math.round((offsetResult + 1) * sampleRateRatio);
+            let accum = 0, count = 0;
+            for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
+                accum += buffer[i];
+                count++;
+            }
+            result[offsetResult] = accum / count;
+            offsetResult++;
+            offsetBuffer = nextOffsetBuffer;
+        }
+        return result;
+    }
+
+    function convertFloat32ToInt16(buffer) {
+        let l = buffer.length;
+        let buf = new Int16Array(l);
+        while (l--) {
+            buf[l] = Math.min(1, buffer[l]) * 0x7FFF;
+        }
+        return buf;
+    }
+
+    // --- Interfaz de Usuario ---
+
     function updateUI(active) {
         if (active) {
             recordCircle.classList.replace('bg-[#08B1A9]', 'bg-red-600');
             recordingPulse.classList.remove('hidden');
-            recordText.innerText = 'Grabando... Pulsa para parar';
+            recordText.innerText = 'Hablando... Pulsa para parar';
             statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> EN VIVO';
             statusIndicator.className = 'absolute top-4 right-4 flex items-center gap-2 text-xs font-bold text-red-500';
+            liveTranscript.innerText = "Escuchando...";
         } else {
             recordCircle.classList.replace('bg-red-600', 'bg-[#08B1A9]');
             recordingPulse.classList.add('hidden');
             recordText.innerText = 'Pulsar para hablar';
             statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-gray-400"></span> DETENIDO';
             statusIndicator.className = 'absolute top-4 right-4 flex items-center gap-2 text-xs font-bold text-gray-400';
-            liveTranscript.innerHTML = 'Tu intervención aparecerá aquí mientras hablas...';
+            if (liveTranscript.innerText === "Escuchando...") {
+                liveTranscript.innerText = "Tu intervención aparecerá aquí...";
+            }
         }
     }
 

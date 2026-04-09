@@ -33,7 +33,7 @@ class PromptService {
         //La API_KEY se obtiene de las variables de entorno
         try {
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
                     "contents" => [
                         [
@@ -222,7 +222,7 @@ class PromptService {
 
         try {
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
                     "contents" => [
                         ["parts" => [["text" => $prompt]]]
