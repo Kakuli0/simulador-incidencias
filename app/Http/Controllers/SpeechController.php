@@ -16,12 +16,29 @@ class SpeechController extends Controller {
      */
     public function transcribe(Request $request, SpeechService $speechService) {
         $request->validate([
-            'audio' => 'required|file'
-        ]); //Valida que el archivo sea correcto
+            'audio' => 'required|file',
+            'modo_id' => 'nullable|exists:modos,id',
+            'history' => 'nullable|string'
+        ]);
 
-        $result = $speechService->transcribe($request->file('audio')); //Transcribe el audio
+        // 1. Transcribir el audio usando el servicio local (Vosk)
+        $voskResult = $speechService->transcribe($request->file('audio'));
+        $data = json_decode($voskResult, true);
+        $transcribedText = $data['text'] ?? '';
 
-        return response()->json(json_decode($result, true)); //Devuelve el objeto transcrito
+        // 2. Si hay texto transcrito y tenemos modo_id, pedir respuesta a la IA
+        $aiResponse = null;
+        if (!empty(trim($transcribedText)) && $request->modo_id) {
+            $modo = \App\Models\Modo::find($request->modo_id);
+            $history = json_decode($request->history, true) ?? [];
+            
+            $aiResponse = PromptService::chatStep($modo, $history, $transcribedText);
+        }
+
+        return response()->json([
+            'text' => $transcribedText,
+            'ai_response' => $aiResponse
+        ]);
     }
 
     /**
