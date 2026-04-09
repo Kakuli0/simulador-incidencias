@@ -1,10 +1,5 @@
-/**
- * Live Speech Recording (Streaming using Vosk via WebSockets)
- * Transcribe el audio en tiempo real mientras el usuario habla.
- */
-
 document.addEventListener('DOMContentLoaded', () => {
-    // --- Elementos del DOM ---
+    //Elementos del DOM 
     const recordBtn = document.getElementById('record-btn');
     const recordCircle = document.getElementById('record-circle');
     const recordText = document.getElementById('record-text');
@@ -14,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const chatHistory = document.getElementById('chat-history');
     const modoId = document.getElementById('modo-id')?.value;
 
-    // --- Variables de Estado ---
+    //Variables de Estado 
     let isRecording = false;
     let socket = null;
     let audioContext = null;
@@ -22,17 +17,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let processorNode = null;
     let stream = null;
 
-    // --- Configuración ---
+    //Configuracion de Vosk
     const VOSK_WS_URL = 'ws://' + window.location.hostname + ':5001';
 
-    // Verificar soporte inicial
+    //Verificar soporte inicial de audio
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         liveTranscript.innerText = "Tu navegador no soporta captura de audio.";
         recordBtn.disabled = true;
         return;
     }
 
-    // --- Manejo de Eventos ---
+    //Manejo de eventos del boton de grabar
     recordBtn.addEventListener('click', async () => {
         if (!isRecording) {
             await startStreaming();
@@ -42,51 +37,54 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /**
-     * Inicia la captura de audio y la conexión WebSocket
+     * @author Alonso Coronado Alcalde
+     * @description Inicia la captura de audio y la conexión WebSocket
      */
     async function startStreaming() {
         try {
-            // 1. Obtener acceso al micrófono
+            //Obtener acceso al micrófono
             stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             
-            // 2. Crear contexto de audio
+            //Crear contexto de audio
             audioContext = new (window.AudioContext || window.webkitAudioContext)();
             const sampleRate = audioContext.sampleRate;
             
-            // 3. Conectar WebSocket
+            //Conectar WebSocket
             socket = new WebSocket(VOSK_WS_URL);
             
+            //Manejo de eventos del WebSocket
             socket.onopen = () => {
                 console.log("Conectado al servidor de Vosk");
-                isRecording = true;
-                updateUI(true);
-                setupAudioProcessing(sampleRate);
+                isRecording = true; //Estado de grabacion
+                updateUI(true); //Actualiza la UI
+                setupAudioProcessing(sampleRate); //Configura el procesamiento de audio
             };
 
+            //Manejo de mensajes del WebSocket
             socket.onmessage = async (event) => {
                 const data = JSON.parse(event.data);
                 
+                //Si hay texto parcial (mientras hablas)
                 if (data.type === 'partial') {
-                    // Texto en tiempo real (mientras hablas)
-                    liveTranscript.innerText = data.text + "...";
-                } else if (data.type === 'final' && data.text.trim()) {
-                    // Frase terminada
-                    liveTranscript.innerText = "";
-                    addMessageToChat('user', data.text);
-                    await getAIResponse(data.text);
+                    liveTranscript.innerText = data.text + "..."; //Texto en tiempo real (mientras hablas)
+                } else if (data.type === 'final' && data.text.trim()) { //Frase terminada
+                    liveTranscript.innerText = ""; //Limpia el texto parcial
+                    addMessageToChat('user', data.text); //Agrega el mensaje al chat
+                    await getAIResponse(data.text); //Obtiene la respuesta de la IA
                 }
             };
 
+            //Manejo de errores del WebSocket
             socket.onerror = (error) => {
                 console.error("Error en WebSocket:", error);
-                stopStreaming();
+                stopStreaming(); //Detiene el streaming
             };
 
+            //Manejo de cierre del WebSocket
             socket.onclose = () => {
                 console.log("Conexión cerrada");
-                if (isRecording) stopStreaming();
+                if (isRecording) stopStreaming(); //Detiene el streaming si esta grabando
             };
-
         } catch (err) {
             console.error("Error al iniciar streaming:", err);
             alert("Error al iniciar el audio. Revisa permisos.");
@@ -94,103 +92,116 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * Configura el procesamiento del flujo de audio para enviarlo al socket
+     * @author Alonso Coronado Alcalde
+     * @description Configura el procesamiento del flujo de audio para enviarlo al socket
      */
     function setupAudioProcessing(originalSampleRate) {
         audioSource = audioContext.createMediaStreamSource(stream);
         
-        // ScriptProcessorNode es antiguo pero muy compatible para este caso
-        // Usamos un buffer de 4096 frames
+        //ScriptProcessorNode es antiguo pero muy compatible para este caso
+        //Usamos un buffer de 4096 frames
         processorNode = audioContext.createScriptProcessor(4096, 1, 1);
         
+        //Procesamiento del audio
         processorNode.onaudioprocess = (event) => {
+            //Si no estamos grabando o el socket no esta abierto, no hacemos nada
             if (!isRecording || socket.readyState !== WebSocket.OPEN) return;
 
             const inputData = event.inputBuffer.getChannelData(0);
             
-            // Re-muestreo simple a 16kHz (Vosk lo prefiere así)
+            //Convierte el audio a 16kHz
             const downsampled = downsampleBuffer(inputData, originalSampleRate, 16000);
             
-            // Convertir a Int16 (formato esperado por Vosk)
+            //Convierte el audio a Int16 ya que Vosk lo prefiere asi
             const pcmData = convertFloat32ToInt16(downsampled);
             
-            // Enviar al servidor
+            //Enviar al servidor
             socket.send(pcmData.buffer);
         };
 
-        audioSource.connect(processorNode);
-        processorNode.connect(audioContext.destination);
+        audioSource.connect(processorNode); //Conecta el audio al procesador
+        processorNode.connect(audioContext.destination); //Conecta el procesador al destino
     }
 
     /**
-     * Detiene todo: socket, tracks de audio y procesamiento
+     * @author Alonso Coronado Alcalde
+     * @description Detiene todo: socket, tracks de audio y procesamiento
      */
     function stopStreaming() {
-        isRecording = false;
+        isRecording = false; //Estado de no grabacion
         
+        //Si el socket existe, lo cierra
         if (socket) {
-            socket.close();
-            socket = null;
+            socket.close(); //Cierra la conexion
+            socket = null; //Lo pone en null
         }
 
+        //Si el procesador existe, lo desconecta
         if (processorNode) {
-            processorNode.disconnect();
-            processorNode = null;
+            processorNode.disconnect(); //Desconecta el procesador
+            processorNode = null; //Lo pone en null
         }
 
+        //Si la fuente de audio existe, la desconecta
         if (audioSource) {
-            audioSource.disconnect();
-            audioSource = null;
+            audioSource.disconnect(); //Desconecta la fuente de audio
+            audioSource = null; //Lo pone en null
         }
 
+        //Si el contexto de audio existe, lo cierra
         if (audioContext) {
-            audioContext.close();
-            audioContext = null;
+            audioContext.close(); //Cierra el contexto de audio
+            audioContext = null; //Lo pone en null
         }
 
+        //Si el stream existe, lo detiene
         if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-            stream = null;
+            stream.getTracks().forEach(track => track.stop()); //Detiene el stream
+            stream = null; //Lo pone en null
         }
 
-        updateUI(false);
+        updateUI(false); //Actualiza la UI
     }
 
     /**
-     * Llama al backend de Laravel para obtener la respuesta de la IA
+     * @author Alonso Coronado Alcalde
+     * @description Llama al backend de Laravel para obtener la respuesta de la IA
      */
     async function getAIResponse(text) {
-        const formData = new FormData();
-        formData.append('text', text);
-        formData.append('modo_id', modoId);
+        const formData = new FormData(); //Formulario para enviar los datos
+        formData.append('text', text); //Texto transcrito
+        formData.append('modo_id', modoId); //ID del modo
 
-        const history = [];
+        const history = []; //Historial de la conversacion
+
+        //Recorre el historial de la conversacion
         chatHistory.querySelectorAll('.flex').forEach(msg => {
-            const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
-            const content = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
-            history.push({ role, text: content });
+            const role = msg.classList.contains('justify-end') ? 'user' : 'assistant'; //Obtiene el rol
+            const content = msg.innerText.replace(/^(Tú|Cliente)\n/, ''); //Obtiene el contenido
+            history.push({ role, text: content }); //Agrega el mensaje al historial
         });
-        formData.append('history', JSON.stringify(history));
+        formData.append('history', JSON.stringify(history)); //Agrega el historial al formulario
 
         try {
-            statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> PENSANDO...';
-            
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> PENSANDO...'; //Muestra que esta pensando
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'); //Obtiene el token CSRF
 
+            //Llama al backend de Laravel
             const response = await fetch('/speech', {
                 method: 'POST',
-                body: formData,
+                body: formData, //Datos del formulario
                 headers: {
-                    'X-CSRF-TOKEN': csrfToken,
+                    'X-CSRF-TOKEN': csrfToken, //Token CSRF
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             });
 
+            //Si hay error, lanza una excepcion
             if (!response.ok) throw new Error('Error al conectar con el servidor');
 
-            const data = await response.json();
+            const data = await response.json(); //Obtiene la respuesta en JSON
             if (data.ai_response) {
-                addMessageToChat('assistant', data.ai_response);
+                addMessageToChat('assistant', data.ai_response); //Agrega la respuesta de la IA al chat
             }
         } catch (error) {
             console.error("Error al obtener respuesta de IA:", error);
@@ -201,18 +212,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- Utilidades de Audio ---
-
+    /**
+     * @author Alonso Coronado Alcalde
+     * @description Convierte el buffer de audio a la frecuencia de muestreo deseada
+     */
     function downsampleBuffer(buffer, sampleRate, outSampleRate) {
+        //Si la frecuencia de muestreo es la misma, no hace nada
         if (outSampleRate === sampleRate) return buffer;
+        
+        //Calcula la relacion de muestreo
         const sampleRateRatio = sampleRate / outSampleRate;
         const newLength = Math.round(buffer.length / sampleRateRatio);
         const result = new Float32Array(newLength);
         let offsetResult = 0;
         let offsetBuffer = 0;
+        
+        //Convierte el buffer de audio a la frecuencia de muestreo deseada
         while (offsetResult < result.length) {
             const nextOffsetBuffer = Math.round((offsetResult + 1) * sampleRateRatio);
             let accum = 0, count = 0;
+
+            //Suma los valores del buffer
             for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
                 accum += buffer[i];
                 count++;
@@ -224,6 +244,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return result;
     }
 
+    /**
+     * @author Alonso Coronado Alcalde
+     * @description Convierte el buffer de audio a Int16
+     */
     function convertFloat32ToInt16(buffer) {
         let l = buffer.length;
         let buf = new Int16Array(l);
@@ -233,9 +257,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return buf;
     }
 
-    // --- Interfaz de Usuario ---
-
+    /**
+     * @author Alonso Coronado Alcalde
+     * @description Actualiza la interfaz de usuario
+     */
     function updateUI(active) {
+        //Si esta activo, cambia el color del circulo a rojo y muestra el pulso
         if (active) {
             recordCircle.classList.replace('bg-[#08B1A9]', 'bg-red-600');
             recordingPulse.classList.remove('hidden');
@@ -243,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
             statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> EN VIVO';
             statusIndicator.className = 'absolute top-4 right-4 flex items-center gap-2 text-xs font-bold text-red-500';
             liveTranscript.innerText = "Escuchando...";
-        } else {
+        } else { //Si no esta activo, cambia el color del circulo a verde y oculta el pulso
             recordCircle.classList.replace('bg-red-600', 'bg-[#08B1A9]');
             recordingPulse.classList.add('hidden');
             recordText.innerText = 'Pulsar para hablar';
@@ -255,7 +282,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * @author Alonso Coronado Alcalde
+     * @description Agrega un mensaje al chat
+     */
     function addMessageToChat(role, text) {
+        //Si el texto esta vacio, no hace nada
         if (!text.trim()) return;
 
         const messageDiv = document.createElement('div');
@@ -263,7 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const bubble = document.createElement('div');
         bubble.className = `max-w-[80%] rounded-[1.5rem] px-5 py-3 shadow-md ${
-            role === 'user' 
+            role === 'user' //Si es el usuario, el mensaje es azul
                 ? 'bg-[#08B1A9] text-white rounded-tr-none' 
                 : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-tl-none border border-gray-100 dark:border-gray-600'
         }`;

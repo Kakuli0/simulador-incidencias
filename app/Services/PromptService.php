@@ -16,8 +16,8 @@ class PromptService {
     static public function generarPromptVoz($datosPrompt) {
         set_time_limit(0); //Aumentamos el tiempo limite de ejecucion
 
-        //Obtiene el prompt template
-        $template = file_get_contents(resource_path('prompts/promptVoz.md'));
+        //Obtiene el prompt dentro del fichero promptVoz.md
+        $fichero = file_get_contents(resource_path('prompts/promptVoz.md'));
         
         //Definir los reemplazos
         $reemplazos = [ 
@@ -27,13 +27,13 @@ class PromptService {
         ];
 
         //Realizar los reemplazos
-        $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $template);
+        $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
 
         //Envia el prompt a la IA
         //La API_KEY se obtiene de las variables de entorno
         try {
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
                     "contents" => [
                         [
@@ -81,8 +81,8 @@ class PromptService {
         //Si es extremadamente largo realiza un recorte para evitar que la peticion sea demasiado pesada para enviarse de golpe
         $textoProcesar = substr($datosPrompt['prompt'], 0, 150000);
 
-        //Obtiene el prompt template
-        $template = file_get_contents(resource_path('prompts/promptTest.md'));
+        //Obtiene el prompt dentro del fichero promptTest.md
+        $fichero = file_get_contents(resource_path('prompts/promptTest.md'));
         
         //Definir los reemplazos
         $reemplazos = [
@@ -92,7 +92,7 @@ class PromptService {
         ];
 
         //Realizar los reemplazos
-        $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $template);
+        $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
 
         try {
             //Aumentamos el timeout a 120 segundos ya que procesar textos largos puede tardar
@@ -134,44 +134,49 @@ class PromptService {
     }
 
     /**
-     * Mantiene una conversación por turnos con la IA emulando al cliente.
+     * @author Alonso Coronado Alcalde
      * @param $modo - La configuración del simulacro
      * @param $history - El historial previo de la charla (en formato [{role, text}])
      * @param $userInput - Lo último que ha dicho el técnico
+     * @return string La respuesta de la IA
+     * Mantiene una conversación por turnos con la IA emulando al cliente.
      */
     static public function chatStep($modo, $history, $userInput) {
         $systemPrompt = $modo->prompt;
-        
         $messages = [];
         
-        // Si el historial está vacío (inicio de la charla), inyectamos las instrucciones del sistema en el primer mensaje
+        //Si el historial esta vacio (inicio de la charla), inyectamos las instrucciones del sistema en el primer mensaje
         if (empty($history)) {
             $messages[] = [
                 "role" => "user",
                 "parts" => [["text" => "CONTEXTO DEL SISTEMA (Actúa como el cliente según esto):\n" . $systemPrompt . "\n\nMENSAJE DEL TÉCNICO: " . $userInput]]
             ];
         } else {
-            // Si ya hay historial, reconstruimos los mensajes asegurándonos que el primero contenga el contexto
+            //Si ya hay historial, leemos cada mensaje y lo añadimos al array de mensajes
             foreach ($history as $index => $msg) {
                 $content = $msg['text'];
+
+                //Si es el primer mensaje y es del usuario, añadimos el contexto del sistema
                 if ($index === 0 && $msg['role'] === 'user') {
                     $content = "CONTEXTO DEL SISTEMA:\n" . $systemPrompt . "\n\nMENSAJE ANTERIOR: " . $content;
                 }
+
+                //Añadimos el mensaje al array de mensajes
                 $messages[] = [
                     "role" => ($msg['role'] === 'user' ? 'user' : 'model'),
                     "parts" => [["text" => $content]]
                 ];
             }
-            // Añadimos la respuesta actual
+
+            //Añadimos la respuesta actual
             $messages[] = [
                 "role" => "user",
                 "parts" => [["text" => $userInput]]
             ];
         }
 
+        //Enviamos el array de mensajes a Gemini
         try {
-            Log::info("Enviando a Gemini Chat. Mensajes: " . count($messages));
-
             $response = Http::post(
                 "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
@@ -179,12 +184,22 @@ class PromptService {
                 ]
             );
 
+            //Si la respuesta es fallida, se muestra un error
             if ($response->failed()) {
                 Log::error("Error al llamar a Gemini Chat: " . $response->body());
                 return null;
             }
 
+            //Convierte la respuesta a JSON
             $data = $response->json();
+
+            //Si la respuesta no tiene el formato esperado, se muestra un error
+            if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
+                Log::error("Respuesta inesperada Gemini", $data);
+                return null;
+            }
+
+            //Obtiene la respuesta de la IA
             $aiResponse = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
             
             Log::info("Respuesta de Gemini recibida correctamente.");
@@ -197,32 +212,30 @@ class PromptService {
     }
 
     /**
+     * @author Rafael Osuna
+     * @param $modo - La configuración del simulacro
+     * @param $history - El historial previo de la charla (en formato [{role, text}])
+     * @return string La evaluación de la conversación
      * Analiza una conversación terminada y devuelve una evaluación (nota y observaciones).
      */
     static public function evaluarConversacion($modo, $history) {
-        $prompt = "
-            Eres un supervisor de calidad en PTV Telecom. 
-            Debes evaluar la siguiente conversación entre un técnico (user) y un cliente con una incidencia (model).
-            
-            Simulacro: {$modo->nombre}
-            Descripción: {$modo->descripcion}
-            
-            Historial de la conversación:
-            " . json_encode($history, JSON_PRETTY_PRINT) . "
-            
-            Analiza si el técnico ha resuelto el problema de forma satisfactoria siguiendo los protocolos de PTV Telecom.
-            Considera la amabilidad, la capacidad de diagnóstico y si finalmente el cliente quedó satisfecho o el problema se solucionó.
-            
-            Devuelve EXCLUSIVAMENTE un JSON con este formato:
-            {
-                \"nota\": 0-10,
-                \"observaciones\": \"Breve resumen de la actuación del técnico\"
-            }
-        ";
+        //Obtiene el prompt dentro del fichero promptEvaluacion.md
+        $fichero = file_get_contents(resource_path('prompts/promptEvaluacion.md'));
+        
+        //Definir los reemplazos
+        $reemplazos = [
+            '{{modo}}' => $modo->nombre,
+            '{{descripcion}}' => $modo->descripcion,
+            '{{historial}}' => json_encode($history, JSON_PRETTY_PRINT)
+        ];
 
+        //Realizar los reemplazos
+        $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
+
+        //Enviamos el prompt a Gemini
         try {
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
                 [
                     "contents" => [
                         ["parts" => [["text" => $prompt]]]
@@ -230,13 +243,19 @@ class PromptService {
                 ]
             );
 
+            //Si la respuesta es fallida, se muestra un error
             if ($response->failed()) return ['nota' => 0, 'observaciones' => 'Error en evaluación'];
 
+            //Convierte la respuesta a JSON
             $data = $response->json();
+
+            //Si la respuesta no tiene el formato esperado, se muestra un error
             $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
-            // Limpiamos posibles formatos markdown de Gemini
+            
+            //Limpiamos posibles formatos markdown de Gemini
             $text = preg_replace('/^```json|```$/m', '', $text);
             
+            //Decodifica la respuesta JSON y la devuelve
             return json_decode($text, true) ?? ['nota' => 0, 'observaciones' => 'Error al parsear evaluación'];
         } catch (\Exception $e) {
             return ['nota' => 0, 'observaciones' => 'Excepción en evaluación: ' . $e->getMessage()];
