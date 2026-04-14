@@ -68,9 +68,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (data.type === 'partial') {
                     liveTranscript.innerText = data.text + "..."; //Texto en tiempo real (mientras hablas)
                 } else if (data.type === 'final' && data.text.trim()) { //Frase terminada
-                    liveTranscript.innerText = ""; //Limpia el texto parcial
-                    addMessageToChat('user', data.text); //Agrega el mensaje al chat
-                    await getAIResponse(data.text); //Obtiene la respuesta de la IA
+                    try {
+                        const cleanedText = formatTranscript(data.text);
+                        console.log("Vosk Final (Cleaned):", cleanedText);
+                        liveTranscript.innerText = ""; //Limpiar texto parcial inmediatamente
+                        
+                        //AGREGAR AL CHAT
+                        console.log("Agregando mensaje al chat...");
+                        addMessageToChat('user', cleanedText);
+                        
+                        //ENVIAR A LA IA
+                        console.log("Llamando a IA...");
+                        await getAIResponse(cleanedText);
+                        
+                    } catch (finalError) {
+                        const cleanedText = formatTranscript(data.text);
+                        console.error("Error crítico en bloque final:", finalError);
+                        addMessageToChat('user', cleanedText);
+                        await getAIResponse(cleanedText);
+                    }
                 }
             };
 
@@ -177,8 +193,14 @@ document.addEventListener('DOMContentLoaded', () => {
         //Recorre el historial de la conversacion
         chatHistory.querySelectorAll('.flex').forEach(msg => {
             const role = msg.classList.contains('justify-end') ? 'user' : 'assistant'; //Obtiene el rol
-            const content = msg.innerText.replace(/^(Tú|Cliente)\n/, ''); //Obtiene el contenido
-            history.push({ role, text: content }); //Agrega el mensaje al historial
+            //Extraer solo el texto del mensaje, ignorando el encabezado (Tú/Cliente) y botones
+            const bubble = msg.querySelector('.max-w-\\[80\\%\\]');
+            if (bubble) {
+                //El texto está en el último div de la burbuja según nuestra nueva estructura
+                const textElement = bubble.lastElementChild;
+                const content = textElement ? textElement.innerText : '';
+                history.push({ role, text: content });
+            }
         });
         formData.append('history', JSON.stringify(history)); //Agrega el historial al formulario
 
@@ -202,9 +224,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json(); //Obtiene la respuesta en JSON
             if (data.ai_response) {
                 addMessageToChat('assistant', data.ai_response); //Agrega la respuesta de la IA al chat
+            } else {
+                addMessageToChat('assistant', "⚠️ [SERVIDOR SATURADO] Lo siento, el cliente está teniendo problemas de conexión ahora mismo debido a la alta demanda. Por favor, repite lo último que has dicho.");
             }
         } catch (error) {
             console.error("Error al obtener respuesta de IA:", error);
+            addMessageToChat('assistant', "⚠️ [ERROR DE CONEXIÓN] Parece que hay un problema de red. Por favor, verifica tu conexión e inténtalo de nuevo.");
         } finally {
             if (isRecording) {
                 statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> EN VIVO';
@@ -294,13 +319,18 @@ document.addEventListener('DOMContentLoaded', () => {
         messageDiv.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-up mb-4`;
         
         const bubble = document.createElement('div');
-        bubble.className = `max-w-[80%] rounded-[1.5rem] px-5 py-3 shadow-md ${
+        bubble.className = `max-w-[80%] rounded-[1.5rem] px-5 py-3 shadow-md relative group ${
             role === 'user' //Si es el usuario, el mensaje es azul
                 ? 'bg-[#08B1A9] text-white rounded-tr-none' 
                 : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-tl-none border border-gray-100 dark:border-gray-600'
         }`;
 
-        bubble.innerHTML = `<div class="text-[10px] uppercase font-bold opacity-60 mb-1">${role === 'user' ? 'Tú' : 'Cliente'}</div>` + text;
+        bubble.innerHTML = `
+            <div class="flex items-center justify-between gap-4">
+                <div class="text-[10px] uppercase font-bold opacity-60 mb-1">${role === 'user' ? 'Tú' : 'Cliente'}</div>
+            </div>
+            <div class="message-content">${text}</div>
+        `;
 
         messageDiv.appendChild(bubble);
         chatHistory.appendChild(messageDiv);
@@ -309,5 +339,26 @@ document.addEventListener('DOMContentLoaded', () => {
             top: chatHistory.scrollHeight,
             behavior: 'smooth'
         });
+    }
+    
+    /**
+     * @author Alonso Coronado Alcalde
+     * @description Formatea el texto (Mayúscula inicial y punto final)
+     */
+    function formatTranscript(text) {
+        if (!text) return ""; //Si el texto esta vacio, no hace nada
+        let formatted = text.trim(); //Elimina los espacios en blanco del principio y del final
+        
+        //Si el texto tiene mas de 0 caracteres
+        if (formatted.length > 0) {
+            //Primera letra en mayúscula
+            formatted = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+            
+            //Añadir punto final si no tiene signo de puntuación
+            if (!/[.!?]$/.test(formatted)) {
+                formatted += ".";
+            }
+        }
+        return formatted;
     }
 });

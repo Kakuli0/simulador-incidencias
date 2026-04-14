@@ -6,6 +6,9 @@ use App\Services\PromptService;
 use App\Models\Modo;
 use Illuminate\Http\Request;
 
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+
 class SpeechController extends Controller {
     /**
      * @author Alonso Coronado Alcalde
@@ -13,6 +16,11 @@ class SpeechController extends Controller {
      * Transcribe el audio del usuario.
      */
     public function transcribe(Request $request) {
+        Log::info('Solicitud de transcripción recibida', [
+            'text' => $request->text,
+            'modo_id' => $request->modo_id
+        ]);
+
         $request->validate([
             'text' => 'nullable|string',
             'modo_id' => 'required|exists:modos,id',
