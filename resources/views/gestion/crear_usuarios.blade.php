@@ -130,7 +130,7 @@
                         tbody.innerHTML = '';
                         usuarios.forEach(usuario => {
                             let rol = usuario.rol;                            
-                            // Formatear nombres de roles
+                            //Formatear nombres de roles
                             if(rol === 'admin') rol = 'Administrador';
                             else if(rol === 'jefe_tecnico') rol = 'Jefe Técnico';
                             else rol = 'Técnico';
@@ -145,7 +145,7 @@
                             `;
                         });
                     });
-            }, 300); // 300ms de retraso
+            }, 300); //300ms de retraso
         });
     </script>
 </x-app-layout>

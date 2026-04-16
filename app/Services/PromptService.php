@@ -223,7 +223,7 @@ class PromptService {
         //Obtiene el prompt dentro del fichero promptEvaluacion.md
         $fichero = file_get_contents(resource_path('prompts/promptEvaluacion.md'));
         
-        // Extraer texto del PDF de instrucciones
+        //Extraer texto del PDF de instrucciones
         $instrucciones = '';
         $pdfPath = resource_path('prompts/instrucciones-evaluacion.pdf');
         

@@ -40,24 +40,24 @@ class TecnicoController extends Controller {
     public function ver_simulacros(Request $request) {
         $user = Auth::user(); //Obtiene el usuario autenticado
         
-        $query = Conversacione::with('modo') // Carga relación
+        $query = Conversacione::with('modo') //Carga relación
             ->where('usuario_id', $user->id);
 
-        // Filtro por nombre/ID del simulacro (modo)
+        //Filtro por nombre/ID del simulacro (modo)
         if ($request->filled('nombre_simulacros')) {
             $query->where('modo_id', $request->nombre_simulacros);
         }
 
-        // Ordenar por notas
+        //Ordenar por notas
         if ($request->filled('ordenar_notas')) {
             $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
             $query->orderBy('nota', $direccion);
         } else {
-            $query->orderBy('created_at', 'DESC'); // Por defecto los más recientes
+            $query->orderBy('created_at', 'DESC'); //Por defecto los más recientes
         }
 
         $conversacion_user = $query->get();
-        $modosDistintos = Modo::all(); // Para el dropdown de filtros
+        $modosDistintos = Modo::all(); //Para el dropdown de filtros
 
         return view('tecnico.ver_simulacros', compact('conversacion_user', 'modosDistintos'));
     }
@@ -200,16 +200,16 @@ class TecnicoController extends Controller {
     public function finalizar_voz(Request $request) {
         $request->validate([
             'modo_id' => 'required|exists:modos,id',
-            'history' => 'nullable|string' // Historial JSON proveniente del frontend
+            'history' => 'nullable|string' //Historial JSON proveniente del frontend
         ]);
 
         $modo = Modo::find($request->modo_id);
         $history = json_decode($request->history, true) ?? [];
 
-        // 1. Solicitar a la IA que evalúe el desempeño del técnico basándose en el historial
+        //1. Solicitar a la IA que evalúe el desempeño del técnico basándose en el historial
         $evaluacion = PromptService::evaluarConversacion($modo, $history);
 
-        // 2. Registrar la conversación completa y su nota en la base de datos
+        //2. Registrar la conversación completa y su nota en la base de datos
         Conversacione::create([
             'usuario_id' => Auth::id(),
             'modo_id' => $request->modo_id,
@@ -218,7 +218,7 @@ class TecnicoController extends Controller {
             'observacion' => $evaluacion['observaciones'] ?? 'Sin observaciones'
         ]);
 
-        // 3. Actualizar el estado de la asignación para que deje de aparecer en el Inicio
+        //3. Actualizar el estado de la asignación para que deje de aparecer en el Inicio
         Asignacion::where('user_id', Auth::id())
             ->where('modo_id', $request->modo_id)
             ->where('estado', 'pendiente')

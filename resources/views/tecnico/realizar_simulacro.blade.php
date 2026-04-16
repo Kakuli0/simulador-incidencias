@@ -81,17 +81,17 @@
                     </div>
 
                     <script>
-                        // Antes de enviar el formulario final, recopilamos todas las burbujas de chat actuales
+                        //Antes de enviar el formulario final, recopilamos todas las burbujas de chat actuales
                         document.getElementById('finalizar-voz-form').addEventListener('submit', function() {
                             const chatHistory = document.getElementById('chat-history');
                             const history = [];
                             chatHistory.querySelectorAll('.flex').forEach(msg => {
-                                // Determinamos el rol según la clase de alineación (derecha=user, izquierda=assistant)
+                                //Determinamos el rol según la clase de alineación (derecha=user, izquierda=assistant)
                                 const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
                                 const text = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
                                 history.push({ role, text });
                             });
-                            // Guardamos el JSON resultante en el campo oculto
+                            //Guardamos el JSON resultante en el campo oculto
                             document.getElementById('final-history').value = JSON.stringify(history);
                         });
                     </script>

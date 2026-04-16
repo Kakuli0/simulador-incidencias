@@ -79,10 +79,10 @@
                             
                             chatHistory.querySelectorAll('.flex').forEach(msg => {
                                 const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
-                                // Buscamos la burbuja del mensaje
+                                //Buscamos la burbuja del mensaje
                                 const bubble = msg.querySelector('.max-w-\\[80\\%\\]');
                                 if (bubble) {
-                                    // El texto real está en el div con clase message-content
+                                    //El texto real está en el div con clase message-content
                                     const textElement = bubble.querySelector('.message-content');
                                     const text = textElement ? textElement.innerText : bubble.lastElementChild.innerText;
                                     

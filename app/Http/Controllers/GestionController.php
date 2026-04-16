@@ -32,30 +32,30 @@ class GestionController extends Controller {
      * Muestra todos los simulacros realizados con opción a filtrar.
      */
     public function ver_simulacros(Request $request) {
-        $query = Conversacione::with(['user', 'modo']); // Carga relaciones
+        $query = Conversacione::with(['user', 'modo']); //Carga relaciones
 
-        // Filtro por nombre de técnico
+        //Filtro por nombre de técnico
         if ($request->filled('nombre_tecnico')) {
             $query->whereHas('user', function($q) use ($request) {
                 $q->where('name', 'LIKE', '%' . $request->nombre_tecnico . '%');
             });
         }
 
-        // Filtro por nombre/ID del simulacro (modo)
+        //Filtro por nombre/ID del simulacro (modo)
         if ($request->filled('nombre_simulacros')) {
             $query->where('modo_id', $request->nombre_simulacros);
         }
 
-        // Ordenar por notas
+        //Ordenar por notas
         if ($request->filled('ordenar_notas')) {
             $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
             $query->orderBy('nota', $direccion);
         } else {
-            $query->orderBy('created_at', 'DESC'); // Por defecto los más recientes
+            $query->orderBy('created_at', 'DESC'); //Por defecto los más recientes
         }
 
         $conversaciones = $query->get();
-        $modosDistintos = Modo::all(); // Para el dropdown de filtros
+        $modosDistintos = Modo::all(); //Para el dropdown de filtros
 
         return view('gestion.ver_simulacros', compact('conversaciones', 'modosDistintos'));
     }
@@ -340,17 +340,17 @@ class GestionController extends Controller {
      * Muestra la vista de simulacro para realizar el simulacro seleccionado en el inicio de gestión.
      */
     public function realizar_simulacro(Request $request) {
-        // Obtenemos el modo de simulacro mediante el ID recibido por la URL
+        //Obtenemos el modo de simulacro mediante el ID recibido por la URL
         $modo = Modo::findOrFail($request->modo_id); 
         
         $examen = null; 
-        // Si el modo es de tipo texto, limpiamos y decodificamos el JSON del prompt para generar las preguntas
+        //Si el modo es de tipo texto, limpiamos y decodificamos el JSON del prompt para generar las preguntas
         if ($modo->tipo === 'texto') { 
             $json = preg_replace('/^```json|```$/m', '', $modo->prompt); 
             $examen = json_decode($json, true); 
         }
         
-        // Retornamos la vista de gestión pasando el modo y el examen decodificado
+        //Retornamos la vista de gestión pasando el modo y el examen decodificado
         return view('gestion.realizar_simulacro', [
             'modo' => $modo,
             'examen' => $examen
@@ -364,7 +364,7 @@ class GestionController extends Controller {
      * Corrige el examen de tipo texto, calcula la nota y guarda el resultado.
      */
     public function corregir_simulacro(Request $request) {
-        // Limpiamos el JSON del examen que viene en un campo oculto del formulario
+        //Limpiamos el JSON del examen que viene en un campo oculto del formulario
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
         
@@ -376,17 +376,17 @@ class GestionController extends Controller {
         $correctas = 0; 
         $total = count($examen['preguntas']); 
 
-        // Comparación de respuestas del usuario con la respuesta_correcta del JSON
+        //Comparación de respuestas del usuario con la respuesta_correcta del JSON
         foreach ($examen['preguntas'] as $i => $pregunta) {
             if (isset($respuestas[$i]) && $respuestas[$i] == $pregunta['respuesta_correcta']) {
                 $correctas++;
             }
         }
 
-        // Cálculo de nota sobre 10
+        //Cálculo de nota sobre 10
         $nota = ($total > 0) ? ($correctas / $total) * 10 : 0; 
 
-        // Generación de etiquetas de observación según la nota
+        //Generación de etiquetas de observación según la nota
         $observaciones = match(true) {
             $nota < 5 => "Insuficiente",
             $nota < 7 => "Suficiente",
@@ -396,7 +396,7 @@ class GestionController extends Controller {
 
         $modo = Modo::find($request->modo_id); 
 
-        // Registro de la "conversación" (resultado del examen) en la BD
+        //Registro de la "conversación" (resultado del examen) en la BD
         Conversacione::create([
             'usuario_id' => Auth::id(),
             'modo_id' => $request->modo_id,
@@ -408,8 +408,8 @@ class GestionController extends Controller {
             'observacion' => $observaciones
         ]);
         
-        // Nota: A diferencia del técnico, aquí no actualizamos "Asignaciones" 
-        // ya que gestión suele entrar libremente a los modos.
+        //Nota: A diferencia del técnico, aquí no actualizamos "Asignaciones" 
+        //ya que gestión suele entrar libremente a los modos.
 
         return view('gestion.realizar_simulacro', [
             'modo' => $modo,
@@ -436,10 +436,10 @@ class GestionController extends Controller {
         $modo = Modo::find($request->modo_id);
         $history = json_decode($request->history, true) ?? [];
 
-        // Llamada al servicio de IA para evaluar la conversación de voz
+        //Llamada al servicio de IA para evaluar la conversación de voz
         $evaluacion = PromptService::evaluarConversacion($modo, $history);
 
-        // Guardamos la transcripción y el resultado
+        //Guardamos la transcripción y el resultado
         Conversacione::create([
             'usuario_id' => Auth::id(),
             'modo_id' => $request->modo_id,
