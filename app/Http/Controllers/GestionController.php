@@ -12,6 +12,7 @@ use App\Models\Asignacion;
 use Illuminate\Support\Facades\DB;
 use Exception;
 use Smalot\PdfParser\Parser;
+use Illuminate\Support\Facades\Auth;
 
 class GestionController extends Controller {
     /**
@@ -221,15 +222,6 @@ class GestionController extends Controller {
     /**
      * @author Alonso Coronado Alcalde
      * @return \Illuminate\View\View
-     * Muestra la vista de realizar simulacro
-     */
-    public function realizar_simulacro() {
-        return view('gestion.realizar_simulacro');
-    }
-
-    /**
-     * @author Alonso Coronado Alcalde
-     * @return \Illuminate\View\View
      * Muestra la vista de crear usuarios
      */
     public function crear_usuarios() {
@@ -313,4 +305,127 @@ class GestionController extends Controller {
             return redirect()->back()->with('error', 'Error al asignar el simulacro: ' . $e->getMessage());
         }
     }
+
+
+    //PARA QUE PUEDAN REALIZAR LOS SIMULACROS 
+    /**
+     * @author Rafael Osuna / Adaptado para Gestión
+     * @param Request $request
+     * @return \Illuminate\View\View
+     * Muestra la vista de simulacro para realizar el simulacro seleccionado en el inicio de gestión.
+     */
+    public function realizar_simulacro(Request $request) {
+        // Obtenemos el modo de simulacro mediante el ID recibido por la URL
+        $modo = Modo::findOrFail($request->modo_id); 
+        
+        $examen = null; 
+        // Si el modo es de tipo texto, limpiamos y decodificamos el JSON del prompt para generar las preguntas
+        if ($modo->tipo === 'texto') { 
+            $json = preg_replace('/^```json|```$/m', '', $modo->prompt); 
+            $examen = json_decode($json, true); 
+        }
+        
+        // Retornamos la vista de gestión pasando el modo y el examen decodificado
+        return view('gestion.realizar_simulacro', [
+            'modo' => $modo,
+            'examen' => $examen
+        ]);
+    }
+
+    /**
+     * @author Rafael Osuna / Adaptado para Gestión
+     * @param Request $request
+     * @return \Illuminate\View\View
+     * Corrige el examen de tipo texto, calcula la nota y guarda el resultado.
+     */
+    public function corregir_simulacro(Request $request) {
+        // Limpiamos el JSON del examen que viene en un campo oculto del formulario
+        $json = preg_replace('/^```json|```$/m', '', $request->examen);
+        $examen = json_decode($json, true);
+        
+        if (!$examen || !isset($examen['preguntas'])) {
+            return redirect()->back()->with('error', 'Error al procesar el examen.');
+        }
+
+        $respuestas = $request->respuestas; 
+        $correctas = 0; 
+        $total = count($examen['preguntas']); 
+
+        // Comparación de respuestas del usuario con la respuesta_correcta del JSON
+        foreach ($examen['preguntas'] as $i => $pregunta) {
+            if (isset($respuestas[$i]) && $respuestas[$i] == $pregunta['respuesta_correcta']) {
+                $correctas++;
+            }
+        }
+
+        // Cálculo de nota sobre 10
+        $nota = ($total > 0) ? ($correctas / $total) * 10 : 0; 
+
+        // Generación de etiquetas de observación según la nota
+        $observaciones = match(true) {
+            $nota < 5 => "Insuficiente",
+            $nota < 7 => "Suficiente",
+            $nota < 8 => "Notable",
+            default   => "Sobresaliente",
+        };
+
+        $modo = Modo::find($request->modo_id); 
+
+        // Registro de la "conversación" (resultado del examen) en la BD
+        Conversacione::create([
+            'usuario_id' => Auth::id(),
+            'modo_id' => $request->modo_id,
+            'transcripcion' => json_encode([
+                'preguntas' => $examen['preguntas'], 
+                'respuestas_usuario' => $respuestas 
+            ]),
+            'nota' => $nota,
+            'observacion' => $observaciones
+        ]);
+        
+        // Nota: A diferencia del técnico, aquí no actualizamos "Asignaciones" 
+        // ya que gestión suele entrar libremente a los modos.
+
+        return view('gestion.realizar_simulacro', [
+            'modo' => $modo,
+            'examen' => $examen,
+            'nota' => $nota,
+            'correctas' => $correctas,
+            'total' => $total,
+            'observaciones' => $observaciones,
+            'respuestas' => $respuestas 
+        ]);
+    }
+
+    /**
+     * @author Rafael Osuna / Adaptado para Gestión
+     * @param Request $request
+     * Finaliza un simulacro de voz, solicita evaluación a la IA y guarda resultados.
+     */
+    public function finalizar_voz(Request $request) {
+        $request->validate([
+            'modo_id' => 'required|exists:modos,id',
+            'history' => 'nullable|string' 
+        ]);
+
+        $modo = Modo::find($request->modo_id);
+        $history = json_decode($request->history, true) ?? [];
+
+        // Llamada al servicio de IA para evaluar la conversación de voz
+        $evaluacion = PromptService::evaluarConversacion($modo, $history);
+
+        // Guardamos la transcripción y el resultado
+        Conversacione::create([
+            'usuario_id' => Auth::id(),
+            'modo_id' => $request->modo_id,
+            'transcripcion' => json_encode($history),
+            'nota' => $evaluacion['nota'] ?? 0,
+            'observacion' => $evaluacion['observaciones'] ?? 'Sin observaciones'
+        ]);
+
+        return redirect()->route('gestion.inicio')->with('success', 'Simulacro de voz finalizado y evaluado correctamente.');
+    }
 }
+
+
+

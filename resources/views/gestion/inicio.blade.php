@@ -5,8 +5,9 @@
         <div class="w-full max-w-md flex flex-col gap-4">
             @if ($modos)
                 @foreach ($modos as $modo)
-                    <a href="#" class="group relative w-full bg-[#08B1A9] text-white font-semibold text-lg py-6 px-8 rounded transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex items-center justify-between">
+                    <a href="{{route('gestion.realizar_simulacro', ['modo_id' => $modo->id])}}" class="group relative w-full bg-[#08B1A9] text-white font-semibold text-lg py-6 px-8 rounded transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex items-center justify-between">
                         <span class="flex justify-center z-10">{{ $modo->nombre }}</span>
+                        <span class="text-xs opacity-50">{{ $modo->dificultad }}</span>
                     </a>
                 @endforeach
             @else

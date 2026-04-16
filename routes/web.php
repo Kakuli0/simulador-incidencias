@@ -90,4 +90,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/2fa', [\App\Http\Controllers\TwoFactorController::class, 'verifyPost'])->name('2fa.verify'); //Ruta para verificar la autenticacion en dos pasos
 });
 
+//Rutas para realizar simulacros en gestion
+Route::get('/gestion/realizar-simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');
+Route::post('/gestion/corregir', [GestionController::class, 'corregir_simulacro'])->name('gestion.corregir_simulacro');
+Route::post('/gestion/finalizar-voz', [GestionController::class, 'finalizar_voz'])->name('gestion.finalizar_voz');
 require __DIR__.'/auth.php';
