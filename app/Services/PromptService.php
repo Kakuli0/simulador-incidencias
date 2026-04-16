@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Smalot\PdfParser\Parser;
 
 
 class PromptService {
@@ -222,15 +223,35 @@ class PromptService {
         //Obtiene el prompt dentro del fichero promptEvaluacion.md
         $fichero = file_get_contents(resource_path('prompts/promptEvaluacion.md'));
         
+        // Extraer texto del PDF de instrucciones
+        $instrucciones = '';
+        $pdfPath = resource_path('prompts/instrucciones-evaluacion.pdf');
+        
+        if (file_exists($pdfPath)) {
+            try {
+                $parser = new Parser();
+                $pdf = $parser->parseFile($pdfPath);
+                $instrucciones = $pdf->getText();
+                //Recortar si es demasiado largo, 150k caracteres
+                $instrucciones = substr($instrucciones, 0, 150000);
+            } catch (\Exception $e) {
+                Log::error("Error al procesar el PDF de instrucciones: " . $e->getMessage());
+            }
+        }
+
         //Definir los reemplazos
         $reemplazos = [
             '{{modo}}' => $modo->nombre,
             '{{descripcion}}' => $modo->descripcion,
-            '{{historial}}' => json_encode($history, JSON_PRETTY_PRINT)
+            '{{historial}}' => json_encode($history, JSON_PRETTY_PRINT),
+            '{{instrucciones}}' => $instrucciones
         ];
 
         //Realizar los reemplazos
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
+
+        Log::info("Iniciando evaluación de conversación para modo: " . $modo->nombre);
+        Log::debug("Prompt de evaluación enviado a Gemini: " . substr($prompt, 0, 1000) . "...");
 
         //Enviamos el prompt a Gemini
         try {
@@ -252,11 +273,21 @@ class PromptService {
             //Si la respuesta no tiene el formato esperado, se muestra un error
             $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
             
+            Log::info("Respuesta bruta de evaluación recibida de Gemini.");
+            Log::debug("Texto de evaluación: " . $text);
+
             //Limpiamos posibles formatos markdown de Gemini
             $text = preg_replace('/^```json|```$/m', '', $text);
             
             //Decodifica la respuesta JSON y la devuelve
-            return json_decode($text, true) ?? ['nota' => 0, 'observaciones' => 'Error al parsear evaluación'];
+            $resultado = json_decode($text, true);
+
+            if (!$resultado) {
+                Log::error("Fallo al decodificar JSON de evaluación: " . $text);
+                return ['nota' => 0, 'observaciones' => 'Error al parsear evaluación: JSON inválido'];
+            }
+
+            return $resultado;
         } catch (\Exception $e) {
             return ['nota' => 0, 'observaciones' => 'Excepción en evaluación: ' . $e->getMessage()];
         }

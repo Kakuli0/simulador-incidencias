@@ -76,11 +76,23 @@
                         document.getElementById('finalizar-voz-form').addEventListener('submit', function() {
                             const chatHistory = document.getElementById('chat-history');
                             const history = [];
+                            
                             chatHistory.querySelectorAll('.flex').forEach(msg => {
                                 const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
-                                const text = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
-                                history.push({ role, text });
+                                // Buscamos la burbuja del mensaje
+                                const bubble = msg.querySelector('.max-w-\\[80\\%\\]');
+                                if (bubble) {
+                                    // El texto real está en el div con clase message-content
+                                    const textElement = bubble.querySelector('.message-content');
+                                    const text = textElement ? textElement.innerText : bubble.lastElementChild.innerText;
+                                    
+                                    if (text.trim()) {
+                                        history.push({ role, text: text.trim() });
+                                    }
+                                }
                             });
+                            
+                            console.log("Historial capturado para evaluación:", history);
                             document.getElementById('final-history').value = JSON.stringify(history);
                         });
                     </script>

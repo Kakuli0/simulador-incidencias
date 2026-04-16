@@ -11,8 +11,10 @@ Debes evaluar la siguiente conversación entre un técnico (user) y un cliente c
 # Historial de la conversación
 {{historial}}
 
-Analiza si el técnico ha resuelto el problema de forma satisfactoria siguiendo los protocolos de PTV Telecom.
-Considera la amabilidad, la capacidad de diagnóstico y si finalmente el cliente quedó satisfecho o el problema se solucionó.
+# Instrucciones Especiales de Evaluación
+{{instrucciones}}
+
+Analiza si el técnico ha resuelto el problema de forma satisfactoria siguiendo los protocolos detallados arriba y los generales de PTV Telecom.
 
 # Formato de Salida
 Devuelve EXCLUSIVAMENTE un JSON con este formato:

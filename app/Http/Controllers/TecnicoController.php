@@ -32,21 +32,34 @@ class TecnicoController extends Controller {
     }
 
     /**
-     * @author Rafael Osuna
+     * @author Rafael Osuna / Alonso Coronado
+     * @param Request $request
      * @return \Illuminate\View\View
-     * Muestra la vista de simulacros con las conversaciones realizadas
-     * Se usa en routes/web.php: Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros');
+     * Muestra la vista de simulacros con las conversaciones realizadas.
      */
-    public function ver_simulacros() {
+    public function ver_simulacros(Request $request) {
         $user = Auth::user(); //Obtiene el usuario autenticado
-        $conversacion_user = DB::table('conversaciones') //Obtiene las conversaciones del usuario
-        ->join('modos', 'conversaciones.modo_id', '=', 'modos.id') //Une la tabla de modos
-        ->where('conversaciones.usuario_id', $user->id) //Filtra por el ID del usuario
-        ->select('conversaciones.*', 'modos.nombre as modo_nombre','modos.dificultad as modo_dificultad') //Selecciona las columnas deseadas
-        ->get(); //Obtiene todas las conversaciones
+        
+        $query = Conversacione::with('modo') // Carga relación
+            ->where('usuario_id', $user->id);
 
-        //Devuelve la vista de simulacros
-        return view('tecnico.ver_simulacros', compact('conversacion_user'));
+        // Filtro por nombre/ID del simulacro (modo)
+        if ($request->filled('nombre_simulacros')) {
+            $query->where('modo_id', $request->nombre_simulacros);
+        }
+
+        // Ordenar por notas
+        if ($request->filled('ordenar_notas')) {
+            $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
+            $query->orderBy('nota', $direccion);
+        } else {
+            $query->orderBy('created_at', 'DESC'); // Por defecto los más recientes
+        }
+
+        $conversacion_user = $query->get();
+        $modosDistintos = Modo::all(); // Para el dropdown de filtros
+
+        return view('tecnico.ver_simulacros', compact('conversacion_user', 'modosDistintos'));
     }
     /**
      * @author Rafael Osuna

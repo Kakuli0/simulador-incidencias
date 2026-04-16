@@ -26,13 +26,38 @@ class GestionController extends Controller {
     }
 
     /**
-     * @author Rafael Osuna
+     * @author Rafael Osuna / Alonso Coronado
+     * @param Request $request
      * @return \Illuminate\View\View
-     * Muestra todos los simulacros realizados.
+     * Muestra todos los simulacros realizados con opción a filtrar.
      */
-    public function ver_simulacros() {
-        $conversaciones = Conversacione::all(); //Obtiene todos los simulacros
-        return view('gestion.ver_simulacros', compact('conversaciones')); //Devuelve la vista de simulacros
+    public function ver_simulacros(Request $request) {
+        $query = Conversacione::with(['user', 'modo']); // Carga relaciones
+
+        // Filtro por nombre de técnico
+        if ($request->filled('nombre_tecnico')) {
+            $query->whereHas('user', function($q) use ($request) {
+                $q->where('name', 'LIKE', '%' . $request->nombre_tecnico . '%');
+            });
+        }
+
+        // Filtro por nombre/ID del simulacro (modo)
+        if ($request->filled('nombre_simulacros')) {
+            $query->where('modo_id', $request->nombre_simulacros);
+        }
+
+        // Ordenar por notas
+        if ($request->filled('ordenar_notas')) {
+            $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
+            $query->orderBy('nota', $direccion);
+        } else {
+            $query->orderBy('created_at', 'DESC'); // Por defecto los más recientes
+        }
+
+        $conversaciones = $query->get();
+        $modosDistintos = Modo::all(); // Para el dropdown de filtros
+
+        return view('gestion.ver_simulacros', compact('conversaciones', 'modosDistintos'));
     }
 
     /**
