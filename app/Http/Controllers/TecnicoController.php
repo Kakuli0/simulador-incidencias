@@ -104,6 +104,19 @@ class TecnicoController extends Controller {
      * Se usa en routes/web.php: Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro');
      */
     public function realizar_simulacro(Request $request) {
+        $user = Auth::user();
+
+        //Verificamos que el usuario tenga este modo asignado y esté pendiente
+        $asignacion = Asignacion::where('user_id', $user->id)
+            ->where('modo_id', $request->modo_id)
+            ->where('estado', 'pendiente')
+            ->first();
+
+        //Si no existe la asignación o ya está realizada, redirigimos con error
+        if (!$asignacion) {
+            return redirect()->route('tecnico.inicio')->with('error', 'No tienes permiso para realizar este simulacro o ya ha sido completado.');
+        }
+
         $modo = Modo::findOrFail($request->modo_id); //Obtiene el modo de simulacro
         
         $examen = null; //Inicializa el examen
@@ -126,6 +139,16 @@ class TecnicoController extends Controller {
      * Se usa en routes/web.php: Route::post('/corregir', [TecnicoController::class, 'corregir'])->name('tecnico.corregir');
      */
     public function corregir(Request $request) {
+        // Verificación de seguridad: comprobar asignación pendiente
+        $asignacion = Asignacion::where('user_id', Auth::id())
+            ->where('modo_id', $request->modo_id)
+            ->where('estado', 'pendiente')
+            ->first();
+
+        if (!$asignacion) {
+            return redirect()->route('tecnico.inicio')->with('error', 'No tienes una asignación pendiente para este simulacro.');
+        }
+
         //Limpiar el JSON de posibles backticks de Gemini
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
@@ -176,10 +199,7 @@ class TecnicoController extends Controller {
             'observacion' => $observaciones //Obtiene la observacion
         ]);
         
-        //Modificar la asignacion de este examen a este usuario y cambiar el estado a realizado
-        $asignacion = Asignacion::where('user_id', Auth::id()) //Obtiene el ID del usuario
-            ->where('modo_id', $request->modo_id) //Obtiene el ID del modo
-            ->first(); //Obtiene la asignacion
+        // Marcar la asignación como realizada
         $asignacion->estado = 'realizado'; //Cambia el estado a realizado
         $asignacion->save(); //Guarda la asignacion
 
@@ -206,6 +226,16 @@ class TecnicoController extends Controller {
         $modo = Modo::find($request->modo_id);
         $history = json_decode($request->history, true) ?? [];
 
+        // Verificación de seguridad: comprobar asignación pendiente
+        $asignacion = Asignacion::where('user_id', Auth::id())
+            ->where('modo_id', $request->modo_id)
+            ->where('estado', 'pendiente')
+            ->first();
+
+        if (!$asignacion) {
+            return redirect()->route('tecnico.inicio')->with('error', 'No tienes una asignación pendiente para este simulacro.');
+        }
+
         //1. Solicitar a la IA que evalúe el desempeño del técnico basándose en el historial
         $evaluacion = PromptService::evaluarConversacion($modo, $history);
 
@@ -218,11 +248,8 @@ class TecnicoController extends Controller {
             'observacion' => $evaluacion['observaciones'] ?? 'Sin observaciones'
         ]);
 
-        //3. Actualizar el estado de la asignación para que deje de aparecer en el Inicio
-        Asignacion::where('user_id', Auth::id())
-            ->where('modo_id', $request->modo_id)
-            ->where('estado', 'pendiente')
-            ->update(['estado' => 'realizado']);
+        //3. Actualizar el estado de la asignación
+        $asignacion->update(['estado' => 'realizado']);
 
         return redirect()->route('tecnico.inicio')->with('success', 'Simulacro de voz finalizado y evaluado correctamente.');
     }
