@@ -13,6 +13,7 @@ function toggleFormType(tipo) {
     const infoText = document.getElementById('info_text');
     const datosExtras = document.getElementById('datos_extras');
     const tematicaSection = document.getElementById('tematica_section');
+    const pdfDatabaseSection = document.getElementById('pdf_database_section');
 
     //Si el tipo es voz, muestra el prompt y el boton de generar
     if (tipo === 'voz') {
@@ -23,6 +24,7 @@ function toggleFormType(tipo) {
         infoText.classList.add('hidden');
         datosExtras.classList.add('hidden');
         if (tematicaSection) tematicaSection.classList.remove('hidden');
+        if (pdfDatabaseSection) pdfDatabaseSection.classList.add('hidden');
         promptTextarea.required = true;
     } else { //Si el tipo es texto, muestra las opciones de texto y los datos extras
         promptSection.classList.add('hidden');
@@ -32,6 +34,7 @@ function toggleFormType(tipo) {
         infoText.classList.remove('hidden');
         datosExtras.classList.remove('hidden');
         if (tematicaSection) tematicaSection.classList.add('hidden');
+        if (pdfDatabaseSection) pdfDatabaseSection.classList.remove('hidden');
         promptTextarea.required = false;
     }
 }
@@ -50,7 +53,8 @@ async function generatePrompt() {
     const descripcion = document.getElementById('descripcion_input').value;
     const dificultad = document.querySelector('input[name="dificultad"]:checked').value;
     const tipo = document.querySelector('input[name="tipo"]:checked').value;
-
+    const pdfDbId = document.getElementById('pdf_db_id').value;
+    
     //Si no se ha introducido un nombre o una descripcion, muestra un mensaje de error
     if (!nombre || !descripcion) {
         alert('Por favor, rellena el nombre y la descripción para generar un prompt.');
@@ -81,6 +85,7 @@ async function generatePrompt() {
             dificultad: dificultad,
             tipo: tipo,
             prompt: promptContent,
+            pdf_db_id: pdfDbId,
             datos_extras: datosExtrasInput.value
         }), {
             headers: {

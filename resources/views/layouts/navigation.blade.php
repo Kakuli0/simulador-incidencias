@@ -30,6 +30,10 @@
                                class="px-4 py-2 {{ request()->routeIs('gestion.crear_usuarios') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
                                 {{ __('Crear usuarios') }}
                             </a>
+                            <a href="{{ route('gestion.subirPDF') }}" 
+                               class="px-4 py-2 {{ request()->routeIs('gestion.subirPDF') ? 'bg-[#08B1A9] text-white shadow-md' : 'bg-[#2a2a2a] text-gray-400 border border-gray-700 hover:bg-[#08B1A9] hover:text-white' }} font-semibold rounded transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
+                                {{ __('Subir PDFs') }}
+                            </a>
                         @endif
                     @endif
 
@@ -105,6 +109,9 @@
                 @if(Auth::user()->rol === 'admin')
                     <x-responsive-nav-link :href="route('gestion.crear_usuarios')" :active="request()->routeIs('gestion.crear_usuarios')">
                         {{ __('Crear usuarios') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('gestion.subirPDF')" :active="request()->routeIs('gestion.subirPDF')">
+                        {{ __('Subir PDFs') }}
                     </x-responsive-nav-link>
                 @endif
             @endif

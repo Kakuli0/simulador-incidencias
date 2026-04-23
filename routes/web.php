@@ -94,4 +94,10 @@ Route::middleware('auth')->group(function () {
 Route::get('/gestion/realizar-simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');
 Route::post('/gestion/corregir', [GestionController::class, 'corregir_simulacro'])->name('gestion.corregir_simulacro');
 Route::post('/gestion/finalizar-voz', [GestionController::class, 'finalizar_voz'])->name('gestion.finalizar_voz');
+
+//Rutas para subir PDFs
+Route::get('/gestion/subir-pdf', [GestionController::class, 'subirPDF'])->name('gestion.subirPDF');
+Route::post('/gestion/subir-pdf', [GestionController::class, 'storePDF'])->name('gestion.storePDF');
+
+
 require __DIR__.'/auth.php';

@@ -180,7 +180,7 @@
                                 </div>
                             </div>
 
-                            <div class="grid gap-6 {{ $modo->tipo === 'texto' ? 'hidden' : '' }}" id="tematica_section">
+                            <div class="grid gap-6 {{ old('tipo', 'voz') === 'texto' ? 'hidden' : '' }}" id="tematica_section">
                                 <div>
                                     <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Temática del simulacro</label>
                                     <div class="grid grid-cols-2 gap-2">
@@ -200,9 +200,21 @@
                                 </div>
                             </div>
 
+                            <div class="grid gap-6 {{ old('tipo', 'voz') === 'voz' ? 'hidden' : '' }}" id="pdf_database_section">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Seleccionar PDF de la Base de Datos</label>
+                                    <select name="pdf_db_id" id="pdf_db_id" class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm">
+                                        <option value="">Selecciona un PDF...</option>
+                                        @foreach($pdfs as $pdf)
+                                            <option value="{{ $pdf->id }}">{{ $pdf->nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Descripcion General</label>
-                                <textarea name="descripcion" id="descripcion_input" required rows="6" placeholder="Breve resumen de lo que el tecnico se encontrará en este simulacro..."
+                                <textarea name="descripcion" id="descripcion_input" required rows="8" placeholder="Breve resumen de lo que el tecnico se encontrará en este simulacro..."
                                         class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm"></textarea>
                             </div>
                         </div>

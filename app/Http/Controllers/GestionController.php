@@ -11,6 +11,7 @@ use App\Models\Modo;
 use App\Models\Asignacion;
 use Illuminate\Support\Facades\DB;
 use Exception;
+use App\Models\Pdf;
 use Smalot\PdfParser\Parser;
 use Illuminate\Support\Facades\Auth;
 
@@ -109,7 +110,9 @@ class GestionController extends Controller {
 
         //Obtiene todos los modos de simulacro
         $modos = $query->get();
-        return view('gestion.configurar_simulacros', compact('modos'));
+        $pdfs = Pdf::all(); // Obtiene todos los PDFs de la tabla pdfs
+
+        return view('gestion.configurar_simulacros', compact('modos', 'pdfs'));
     }
 
     /**
@@ -126,6 +129,7 @@ class GestionController extends Controller {
             'tipo' => 'required|in:voz,texto',
             'prompt' => 'required_if:tipo,voz|string|nullable',
             'pdf_file' => 'file|mimes:pdf|max:20480|nullable',
+            'pdf_db_id' => 'exists:pdfs,id|nullable',
             'extra_text' => 'string|nullable',
             'datos_extras' => 'string|nullable',
         ]);
@@ -143,6 +147,13 @@ class GestionController extends Controller {
                     $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
                     $sourceText = $pdf->getText();
                 } 
+                // Si se ha seleccionado un PDF de la base de datos
+                elseif ($request->filled('pdf_db_id')) {
+                    $pdfDb = Pdf::find($request->pdf_db_id);
+                    if ($pdfDb) {
+                        $sourceText = $pdfDb->contenido;
+                    }
+                }
                 //Si no hay PDF pero hay texto manual, lo usamos
                 elseif ($request->filled('extra_text')) {
                     $sourceText = $request->extra_text;
@@ -210,13 +221,23 @@ class GestionController extends Controller {
     public function generar_prompt(Request $request) {
         $tipo = $request->input('tipo', 'voz'); //Obtiene el tipo de simulacro
         
+        $promptContent = $request->prompt;
+
+        // Si se proporciona un ID de PDF de la base de datos, usamos su contenido
+        if ($request->filled('pdf_db_id')) {
+            $pdfDb = Pdf::find($request->pdf_db_id);
+            if ($pdfDb) {
+                $promptContent = $pdfDb->contenido;
+            }
+        }
+
         //Recopila los datos del prompt
         $datosPrompt = [
             "nombre" => $request->nombre,
             "descripcion" => $request->descripcion,
             "dificultad" => $request->dificultad,
             "tematica" => $request->tematica,
-            "prompt" => $request->prompt,
+            "prompt" => $promptContent,
             "datos-extras" => $request->datos_extras,
         ];
 
@@ -450,6 +471,39 @@ class GestionController extends Controller {
         ]);
 
         return redirect()->route('gestion.inicio')->with('success', 'Simulacro de voz finalizado y evaluado correctamente.');
+    }
+
+
+    public function subirPDF() {
+        return view('gestion.subirpdf'); //Devuelve la vista de subirPDF
+    }
+
+    /**
+     * @author Rafael Osuna
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     * Almacena el contenido de un PDF en la tabla pdfs como texto.
+     */
+    public function storePDF(Request $request) {
+        $request->validate([
+            'nombrePDF' => 'required|string|max:20',
+            'pdf_file' => 'required|file|mimes:pdf|max:20480',
+        ]);
+
+        try {
+            $parser = new Parser();
+            $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
+            $text = $pdf->getText();
+
+            Pdf::create([
+                'nombre' => $request->nombrePDF,
+                'contenido' => $text
+            ]);
+
+            return redirect()->back()->with('success', 'PDF subido y procesado correctamente.');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Error al procesar el PDF: ' . $e->getMessage());
+        }
     }
 }
 
