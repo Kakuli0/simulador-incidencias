@@ -180,6 +180,26 @@
                                 </div>
                             </div>
 
+                            <div class="grid gap-6 {{ $modo->tipo === 'texto' ? 'hidden' : '' }}" id="tematica_section">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Temática del simulacro</label>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="tematica" value="bajas" class="peer hidden" checked>
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-xs font-bold text-gray-500">
+                                                Bajas
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="tematica" value="ventas" class="peer hidden">
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-xs font-bold text-gray-500">
+                                                Ventas
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Descripcion General</label>
                                 <textarea name="descripcion" id="descripcion_input" required rows="6" placeholder="Breve resumen de lo que el tecnico se encontrará en este simulacro..."

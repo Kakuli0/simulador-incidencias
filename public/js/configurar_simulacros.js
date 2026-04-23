@@ -12,6 +12,7 @@ function toggleFormType(tipo) {
     const promptTextarea = document.getElementById('prompt_textarea');
     const infoText = document.getElementById('info_text');
     const datosExtras = document.getElementById('datos_extras');
+    const tematicaSection = document.getElementById('tematica_section');
 
     //Si el tipo es voz, muestra el prompt y el boton de generar
     if (tipo === 'voz') {
@@ -21,6 +22,7 @@ function toggleFormType(tipo) {
         textoOptions.classList.remove('flex', 'flex-col');
         infoText.classList.add('hidden');
         datosExtras.classList.add('hidden');
+        if (tematicaSection) tematicaSection.classList.remove('hidden');
         promptTextarea.required = true;
     } else { //Si el tipo es texto, muestra las opciones de texto y los datos extras
         promptSection.classList.add('hidden');
@@ -29,6 +31,7 @@ function toggleFormType(tipo) {
         textoOptions.classList.add('flex', 'flex-col');
         infoText.classList.remove('hidden');
         datosExtras.classList.remove('hidden');
+        if (tematicaSection) tematicaSection.classList.add('hidden');
         promptTextarea.required = false;
     }
 }

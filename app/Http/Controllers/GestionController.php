@@ -215,6 +215,7 @@ class GestionController extends Controller {
             "nombre" => $request->nombre,
             "descripcion" => $request->descripcion,
             "dificultad" => $request->dificultad,
+            "tematica" => $request->tematica,
             "prompt" => $request->prompt,
             "datos-extras" => $request->datos_extras,
         ];

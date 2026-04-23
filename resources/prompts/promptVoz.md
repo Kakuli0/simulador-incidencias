@@ -6,6 +6,7 @@ Vas a generar un prompt que configure una conversacion a voz entre un cliente (I
 # Datos del simulacro
 - Tipo: {{tipo}}
 - Dificultad: {{dificultad}} (El nivel de dificultad va de 1 a 3, siendo 1 el más fácil y 3 el más dificil)
+- Tematica: {{tematica}} (La tematica de la conversacion)
 - Descripcion: {{descripcion}}
 
 # Instrucciones

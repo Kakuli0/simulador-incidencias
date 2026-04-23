@@ -24,6 +24,7 @@ class PromptService {
         $reemplazos = [ 
             '{{tipo}}' => $datosPrompt['nombre'] ?? 'General',
             '{{dificultad}}' => $datosPrompt['dificultad'] ?? '1',
+            '{{tematica}}' => $datosPrompt['tematica'] ?? 'Incidencias',
             '{{descripcion}}' => $datosPrompt['descripcion'] ?? 'Sin descripcion'
         ];
 
