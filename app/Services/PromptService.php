@@ -293,4 +293,54 @@ class PromptService {
             return ['nota' => 0, 'observaciones' => 'Excepción en evaluación: ' . $e->getMessage()];
         }
     }
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param $modo - La configuración del simulacro
+     * @param $examen - El contenido del examen (preguntas y opciones)
+     * @param $respuestas - Las respuestas enviadas por el usuario
+     * @param $nota - La nota obtenida
+     * @return string La observación generada por la IA
+     * Genera una observación pedagógica basada en los aciertos y fallos del test.
+     */
+    static public function evaluarExamen($modo, $examen, $respuestas, $nota) {
+        $fichero = file_get_contents(resource_path('prompts/promptEvaluacionExamen.md'));
+        
+        $historialExamen = "";
+        foreach ($examen['preguntas'] as $i => $pregunta) {
+            $respId = $respuestas[$i] ?? 'No respondida';
+            $correctId = $pregunta['respuesta_correcta'];
+            $textoRespuesta = $pregunta['opciones'][$respId] ?? 'N/A';
+            $textoCorrecta = $pregunta['opciones'][$correctId] ?? 'N/A';
+            
+            $historialExamen .= "Pregunta " . ($i+1) . ": " . $pregunta['pregunta'] . "\n";
+            $historialExamen .= "- Respuesta del alumno: " . $textoRespuesta . "\n";
+            $historialExamen .= "- Respuesta correcta: " . $textoCorrecta . "\n";
+            $historialExamen .= ($respId == $correctId) ? "[ACIERTO]\n\n" : "[FALLO]\n\n";
+        }
+
+        $reemplazos = [
+            '{{nombre}}' => $modo->nombre,
+            '{{descripcion}}' => $modo->descripcion,
+            '{{nota}}' => $nota,
+            '{{historial_examen}}' => $historialExamen
+        ];
+
+        $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
+
+        try {
+            $response = Http::post(
+                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                [
+                    "contents" => [["parts" => [["text" => $prompt]]]]
+                ]
+            );
+
+            if ($response->failed()) return "Buen trabajo, sigue practicando.";
+
+            $data = $response->json();
+            return $data['candidates'][0]['content']['parts'][0]['text'] ?? "Buen trabajo, sigue practicando.";
+        } catch (\Exception $e) {
+            return "Buen trabajo, sigue practicando.";
+        }
+    }
 }

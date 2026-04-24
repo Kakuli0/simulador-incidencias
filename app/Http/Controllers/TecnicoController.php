@@ -149,6 +149,8 @@ class TecnicoController extends Controller {
             return redirect()->route('tecnico.inicio')->with('error', 'No tienes una asignación pendiente para este simulacro.');
         }
 
+        $modo = Modo::findOrFail($request->modo_id);
+
         //Limpiar el JSON de posibles backticks de Gemini
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
@@ -173,19 +175,8 @@ class TecnicoController extends Controller {
 
         $nota = ($total > 0) ? ($correctas / $total) * 10 : 0; //Calcula la nota
 
-        //Observaciones 
-        $observaciones = "";
-        if ($nota < 5) { //Si la nota es menor a 5
-            $observaciones = "Insuficiente";
-        } else if ($nota < 7) { //Si la nota es menor a 7
-            $observaciones = "Suficiente";
-        } else if ($nota < 8) { //Si la nota es menor a 8
-            $observaciones = "Notable";
-        } else {
-            $observaciones = "Sobresaliente";
-        }
-
-        $modo = Modo::find($request->modo_id); //Obtiene el modo de simulacro
+        //Llamada a la IA para generar una observación personalizada
+        $observaciones = PromptService::evaluarExamen($modo, $examen, $respuestas, $nota);
 
         //Guardar en la tabla conversaciones
         Conversacione::create([
