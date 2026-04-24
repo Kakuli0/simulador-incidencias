@@ -239,7 +239,7 @@ function closeModoModal() {
 //Al cargar la pagina, muestra el formulario correspondiente al tipo de simulacro
 document.addEventListener('DOMContentLoaded', () => {
     const radioTipo = document.querySelector('input[name="tipo"]:checked');
-    const form = document.querySelector('form[action*="modos"]');
+    const form = document.getElementById('configModoForm');
 
     // Muestra el modal de carga al guardar el simulacro
     if (form) {

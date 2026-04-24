@@ -127,7 +127,7 @@
                     </h2>
                     
                     <!-- Formulario para crear un nuevo modo de simulacro -->
-                    <form action="{{ route('gestion.modos.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <form id="configModoForm" action="{{ route('gestion.modos.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         @csrf
                         <!-- Columna Izquierda: Datos del Modo -->
                         <div class="space-y-6">
