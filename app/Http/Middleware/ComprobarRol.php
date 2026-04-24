@@ -16,8 +16,10 @@ class ComprobarRol {
      * Comprueba si el usuario está autenticado y si su rol está en la lista de roles permitidos.
      */
     public function handle(Request $request, Closure $next, ...$roles): Response {
+        $user = $request->user();
+
         //Si el usuario está autenticado y su rol está en la lista de roles permitidos
-        if (auth()->check() && in_array(auth()->user()->rol, $roles)) {
+        if ($user && in_array($user->rol, $roles)) {
             return $next($request); //Permite el acceso
         }
 

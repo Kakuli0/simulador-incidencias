@@ -85,7 +85,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
 });
 
 //Reto de Autenticación en Dos Pasos durante el Login
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'throttle:3,1'])->group(function () {
     Route::get('/2fa', [\App\Http\Controllers\TwoFactorController::class, 'verifyShow'])->name('2fa.index'); //Ruta para mostrar la autenticacion en dos pasos
     Route::post('/2fa', [\App\Http\Controllers\TwoFactorController::class, 'verifyPost'])->name('2fa.verify'); //Ruta para verificar la autenticacion en dos pasos
 });
@@ -101,3 +101,8 @@ Route::post('/gestion/subir-pdf', [GestionController::class, 'storePDF'])->name(
 
 
 require __DIR__.'/auth.php';
+
+// Ruta Fallback para capturar cualquier URL no definida y mostrar la página 404 personalizada
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
+});
