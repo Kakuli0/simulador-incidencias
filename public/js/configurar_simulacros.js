@@ -13,7 +13,6 @@ function toggleFormType(tipo) {
     const infoText = document.getElementById('info_text');
     const datosExtras = document.getElementById('datos_extras');
     const tematicaSection = document.getElementById('tematica_section');
-    const pdfDatabaseSection = document.getElementById('pdf_database_section');
 
     //Si el tipo es voz, muestra el prompt y el boton de generar
     if (tipo === 'voz') {
@@ -24,18 +23,41 @@ function toggleFormType(tipo) {
         infoText.classList.add('hidden');
         datosExtras.classList.add('hidden');
         if (tematicaSection) tematicaSection.classList.remove('hidden');
-        if (pdfDatabaseSection) pdfDatabaseSection.classList.add('hidden');
         promptTextarea.required = true;
     } else { //Si el tipo es texto, muestra las opciones de texto y los datos extras
         promptSection.classList.add('hidden');
-        generateBtn.classList.add('hidden'); 
+        generateBtn.classList.add('hidden'); // Ocultamos el botón de generar para texto
         textoOptions.classList.remove('hidden');
         textoOptions.classList.add('flex', 'flex-col');
         infoText.classList.remove('hidden');
         datosExtras.classList.remove('hidden');
         if (tematicaSection) tematicaSection.classList.add('hidden');
-        if (pdfDatabaseSection) pdfDatabaseSection.classList.remove('hidden');
         promptTextarea.required = false;
+        
+        // Al cambiar a texto, nos aseguramos de que se vea la fuente seleccionada por defecto
+        const fuenteSeleccionada = document.querySelector('input[name="fuente_contenido"]:checked');
+        if (fuenteSeleccionada) toggleContentSource(fuenteSeleccionada.value);
+    }
+}
+
+// Cambia la visibilidad de las secciones de origen de contenido para el simulacro de texto
+function toggleContentSource(fuente) {
+    const pdfDbSection = document.getElementById('pdf_database_section');
+    const pdfPropioSection = document.getElementById('pdf_propio_section');
+    const textSection = document.getElementById('text_section');
+
+    // Ocultamos todas
+    pdfDbSection.classList.add('hidden');
+    pdfPropioSection.classList.add('hidden');
+    textSection.classList.add('hidden');
+
+    // Mostramos la seleccionada
+    if (fuente === 'sistema') {
+        pdfDbSection.classList.remove('hidden');
+    } else if (fuente === 'propio') {
+        pdfPropioSection.classList.remove('hidden');
+    } else if (fuente === 'manual') {
+        textSection.classList.remove('hidden');
     }
 }
 
@@ -71,8 +93,13 @@ async function generatePrompt() {
     btn.disabled = true;
     btnText.innerText = 'Generando...';
     
-    //Mostrar modal de carga
+    //Mostrar modal de carga con texto de generación
     if (loadingModal) {
+        const title = loadingModal.querySelector('h3');
+        const desc = loadingModal.querySelector('p');
+        if (title) title.innerText = 'Generando Prompt';
+        if (desc) desc.innerText = 'Se está diseñando tu simulacro, por favor espera...';
+        
         loadingModal.classList.remove('hidden');
         loadingModal.classList.add('flex');
     }
@@ -212,6 +239,30 @@ function closeModoModal() {
 //Al cargar la pagina, muestra el formulario correspondiente al tipo de simulacro
 document.addEventListener('DOMContentLoaded', () => {
     const radioTipo = document.querySelector('input[name="tipo"]:checked');
+    const form = document.querySelector('form[action*="modos"]');
+
+    // Muestra el modal de carga al guardar el simulacro
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            const loadingModal = document.getElementById('loadingModal');
+            const title = loadingModal.querySelector('h3');
+            const desc = loadingModal.querySelector('p');
+
+            // Solo mostramos el modal si el formulario pasa la validación nativa de HTML5
+            if (form.checkValidity()) {
+                if (loadingModal) {
+                    if (title) title.innerText = 'Generando Simulacro';
+                    if (desc) desc.innerText = 'Se está diseñando tu simulacro, por favor espera...';
+                    
+                    loadingModal.classList.remove('hidden');
+                    loadingModal.classList.add('flex');
+                }
+            } else {
+                // Si no es válido, el navegador mostrará sus propios mensajes de error
+                // y nosotros no mostramos el modal.
+            }
+        });
+    }
 
     //Muestra el formulario correspondiente al tipo de simulacro
     if (radioTipo) toggleFormType(radioTipo.value); 

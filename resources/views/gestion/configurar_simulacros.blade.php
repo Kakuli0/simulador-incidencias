@@ -123,7 +123,7 @@
                         <div class="p-2 bg-[#08B1A9]/10 rounded-xl">
                             <svg class="w-6 h-6 text-[#08B1A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                         </div>
-                        Configurar Nuevo Modo de Simulacro
+                        Crear Nuevo Modo de Simulacro
                     </h2>
                     
                     <!-- Formulario para crear un nuevo modo de simulacro -->
@@ -132,14 +132,18 @@
                         <!-- Columna Izquierda: Datos del Modo -->
                         <div class="space-y-6">
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nombre del Modo</label>
+                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                                    Nombre del Modo <span class="text-red-500">*</span>
+                                </label>
                                 <input type="text" name="nombre" id="nombre_input" required placeholder="Ej: Avería Fibra Masiva"
                                     class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm">
                             </div>
 
                             <div class="grid grid-cols-2 gap-6">
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Nivel de Dificultad</label>
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                                        Nivel de Dificultad <span class="text-red-500">*</span>
+                                    </label>
                                     <div class="grid grid-cols-3 gap-2">
                                         <label class="cursor-pointer">
                                             <input type="radio" name="dificultad" value="facil" class="peer hidden" checked>
@@ -162,7 +166,9 @@
                                     </div>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Tipo de Simulacro</label>
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                                        Tipo de Simulacro <span class="text-red-500">*</span>
+                                    </label>
                                     <div class="grid grid-cols-2 gap-2">
                                         <label class="cursor-pointer">
                                             <input type="radio" name="tipo" value="voz" class="peer hidden" checked onchange="toggleFormType('voz')">
@@ -182,7 +188,9 @@
 
                             <div class="grid gap-6 {{ old('tipo', 'voz') === 'texto' ? 'hidden' : '' }}" id="tematica_section">
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Temática del simulacro</label>
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                                        Temática del simulacro <span class="text-red-500">*</span>
+                                    </label>
                                     <div class="grid grid-cols-2 gap-2">
                                         <label class="cursor-pointer">
                                             <input type="radio" name="tematica" value="bajas" class="peer hidden" checked>
@@ -200,20 +208,10 @@
                                 </div>
                             </div>
 
-                            <div class="grid gap-6 {{ old('tipo', 'voz') === 'voz' ? 'hidden' : '' }}" id="pdf_database_section">
-                                <div>
-                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Seleccionar PDF de la Base de Datos</label>
-                                    <select name="pdf_db_id" id="pdf_db_id" class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm">
-                                        <option value="">Selecciona un PDF...</option>
-                                        @foreach($pdfs as $pdf)
-                                            <option value="{{ $pdf->id }}">{{ $pdf->nombre }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Descripcion General</label>
+                                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                                    Descripcion General <span class="text-red-500">*</span>
+                                </label>
                                 <textarea name="descripcion" id="descripcion_input" required rows="8" placeholder="Breve resumen de lo que el tecnico se encontrará en este simulacro..."
                                         class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm"></textarea>
                             </div>
@@ -223,39 +221,79 @@
                         <div class="space-y-6 flex flex-col h-full">
                             <div id="prompt_section" class="flex-1 flex flex-col relative">
                                 <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center justify-between">
-                                    <span>Prompt (Instrucciones o JSON)</span>
+                                    <span>Prompt <span class="text-red-500">*</span></span>
                                 </label>
                                 <textarea name="prompt" id="prompt_textarea" placeholder="Actúa como un cliente muy enfadado..."
                                     class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed min-h-[250px]">{{ $prompt ?? '' }}</textarea>
                             </div>
 
                             <!-- PDF y Texto Manual en un mismo contenedor flex para que vayan juntos -->
-                            <div id="texto_options_container" class="hidden lg:flex-row gap-6 flex-1">
-                                <div id="pdf_section" class="flex-1 flex flex-col">
-                                    <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Subir PDF del Simulacro (Opcional)</label>
+                            <div id="texto_options_container" class="hidden flex-col gap-6 flex-1">
+                                <!-- Selector de Origen de Contenido -->
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                                        Fuente de Contenido <span class="text-red-500">*</span>
+                                    </label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="fuente_contenido" value="sistema" class="peer hidden" checked onchange="toggleContentSource('sistema')">
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-[10px] font-bold text-gray-500">
+                                                PDF Sistema
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="fuente_contenido" value="propio" class="peer hidden" onchange="toggleContentSource('propio')">
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-[10px] font-bold text-gray-500">
+                                                Subir PDF
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="fuente_contenido" value="manual" class="peer hidden" onchange="toggleContentSource('manual')">
+                                            <div class="text-center py-2 rounded-lg border-2 border-gray-100 dark:border-gray-700 peer-checked:border-[#08B1A9] peer-checked:bg-[#08B1A9]/5 peer-checked:text-[#08B1A9] transition-all text-[10px] font-bold text-gray-500">
+                                                Escribir
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Sección: PDF de la Base de Datos -->
+                                <div id="pdf_database_section" class="flex-1 flex flex-col">
+                                    <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Seleccionar PDF del Sistema</label>
+                                    <select name="pdf_db_id" id="pdf_db_id" class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm">
+                                        <option value="">Selecciona un PDF...</option>
+                                        @foreach($pdfs as $pdf)
+                                            <option value="{{ $pdf->id }}">{{ $pdf->nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Sección: Subir PDF Propio -->
+                                <div id="pdf_propio_section" class="hidden flex-1 flex flex-col">
+                                    <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Subir PDF del Simulacro</label>
                                     <div class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-8 bg-gray-50 dark:bg-gray-900/50">
                                         <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                                        <p class="text-xs text-gray-500 mb-2 text-center">Selecciona un archivo PDF (opcional).</p>
+                                        <p class="text-xs text-gray-500 mb-2 text-center">Selecciona un archivo PDF.</p>
                                         <input type="file" name="pdf_file" id="pdf_file_input" accept=".pdf" class="block w-full text-[10px] text-gray-500 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-[#08B1A9]/10 file:text-[#08B1A9] hover:file:bg-[#08B1A9]/20 transition-all">
                                     </div>
                                 </div>
 
-                                <div id="text_section" class="flex-1 flex flex-col">
+                                <!-- Sección: Texto Manual -->
+                                <div id="text_section" class="hidden flex-1 flex flex-col">
                                     <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contenido Manual para el Examen</label>
                                     <textarea name="extra_text" id="text_input" rows="8" placeholder="Introduce de que quieres el examen..."
-                                            class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed"></textarea>
+                                            class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed min-h-[200px]"></textarea>
                                 </div>
                             </div>
 
                             <!-- Datos extras -->
                             <div class="" id="datos_extras">
-                                <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Datos Extras</label>
+                                <label class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Datos Extras (Opcional)</label>
                                 <textarea name="datos_extras" id="datos_extras_input" rows="2" placeholder="Introduce datos extras..."
                                         class="w-full flex-1 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-5 py-3.5 focus:ring-2 focus:ring-[#08B1A9] outline-none transition-all shadow-sm font-mono text-sm leading-relaxed"></textarea>
                             </div>
 
                             <div class="flex flex-col md:flex-row gap-4" id="info_text">
-                                <p class="italic text-gray-500 dark:text-gray-400 text-center text-sm">En caso de introducir un PDF y el contenido del examen, se tomará como preferencia el PDF</p>
+                                <p class="italic text-gray-500 dark:text-gray-400 text-center text-sm">Por prioridad se tomará primero el PDF del sistema, luego el PDF subido por el usuario y por último el contenido manual.</p>
                             </div>
                             
                             <div class="pt-4">

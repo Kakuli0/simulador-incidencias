@@ -141,21 +141,21 @@ class GestionController extends Controller {
             if ($request->tipo === 'texto') {
                 $sourceText = '';
 
-                //Si hay PDF, extraemos el texto
-                if ($request->hasFile('pdf_file')) {
-                    $parser = new Parser();
-                    $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
-                    $sourceText = $pdf->getText();
-                } 
-                // Si se ha seleccionado un PDF de la base de datos
-                elseif ($request->filled('pdf_db_id')) {
+                // 1. Prioridad: PDF de la base de datos
+                if ($request->filled('pdf_db_id')) {
                     $pdfDb = Pdf::find($request->pdf_db_id);
                     if ($pdfDb) {
                         $sourceText = $pdfDb->contenido;
                     }
                 }
-                //Si no hay PDF pero hay texto manual, lo usamos
-                elseif ($request->filled('extra_text')) {
+                // 2. Prioridad: PDF subido por el usuario
+                if (empty($sourceText) && $request->hasFile('pdf_file')) {
+                    $parser = new Parser();
+                    $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
+                    $sourceText = $pdf->getText();
+                }
+                // 3. Prioridad: Texto manual
+                if (empty($sourceText) && $request->filled('extra_text')) {
                     $sourceText = $request->extra_text;
                 }
 
