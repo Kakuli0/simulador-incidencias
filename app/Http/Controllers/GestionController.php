@@ -303,6 +303,50 @@ class GestionController extends Controller {
     }
 
     /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @param User $user
+     * @return \Illuminate\Http\RedirectResponse
+     * Actualiza un usuario existente
+     */
+    public function update_usuarios(Request $request, User $user) {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:8|confirmed',
+            'rol' => 'required|string|in:admin,jefe_tecnico,tecnico',
+        ]);
+
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->rol = $request->rol;
+
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->password);
+        }
+
+        $user->save();
+
+        return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario actualizado exitosamente');
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param User $user
+     * @return \Illuminate\Http\RedirectResponse
+     * Elimina un usuario
+     */
+    public function destroy_usuarios(User $user) {
+        if ($user->id === Auth::id()) {
+            return redirect()->back()->with('error', 'No puedes eliminarte a ti mismo.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario eliminado exitosamente');
+    }
+
+    /**
      * @author Rafael Angel
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse

@@ -27,15 +27,19 @@ class ProfileController extends Controller
      * Actualiza la información del perfil del usuario.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse {
-        $request->user()->fill($request->validated()); //Rellena el usuario con los datos validados
+        $user = $request->user();
 
-        if ($request->user()->isDirty('email')) { //Comprueba si el correo ha cambiado
-            $request->user()->email_verified_at = null; //Establece la fecha de verificación a null
+        // Solo permitimos actualizar si el usuario es administrador
+        if ($user->rol === 'admin') {
+            $user->fill($request->validated());
+
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+
+            $user->save();
         }
 
-        $request->user()->save(); //Guarda el usuario
-
-        //Redirige a la vista de perfil con el mensaje de exito
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
