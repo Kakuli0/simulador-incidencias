@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Conversacione;
+use App\Http\Requests\DynamicRequestValidator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
@@ -71,13 +72,13 @@ class GestionController extends Controller {
             ->join('modos', 'conversaciones.modo_id', '=', 'modos.id') //Une la tabla de modos
             ->join('users', 'conversaciones.usuario_id', '=', 'users.id') //Une la tabla de usuarios
             ->where('conversaciones.id', $id) //Filtra por el ID del simulacro
-            ->select(
+            ->select([
                 'conversaciones.*',
                 'modos.nombre as modo_nombre',
                 'modos.dificultad as modo_dificultad',
                 'modos.tipo as modo_tipo',
                 'users.name as usuario_nombre'
-            )
+            ])
             ->first();
         
         //Si no se encuentra la transcripción
@@ -110,7 +111,7 @@ class GestionController extends Controller {
 
         //Obtiene todos los modos de simulacro
         $modos = $query->get();
-        $pdfs = Pdf::all(); // Obtiene todos los PDFs de la tabla pdfs
+        $pdfs = Pdf::all(); //Obtiene todos los PDFs de la tabla pdfs
 
         return view('gestion.configurar_simulacros', compact('modos', 'pdfs'));
     }
@@ -121,19 +122,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Almacena un nuevo modo de simulacro
      */
-    public function store_modo(Request $request) {
-        $request->validate([
-            'nombre' => 'required|string|max:255',
-            'descripcion' => 'required|string|max:500',
-            'dificultad' => 'required|in:facil,medio,dificil',
-            'tipo' => 'required|in:voz,texto',
-            'prompt' => 'required_if:tipo,voz|string|nullable',
-            'pdf_file' => 'file|mimes:pdf|max:20480|nullable',
-            'pdf_db_id' => 'exists:pdfs,id|nullable',
-            'extra_text' => 'string|nullable',
-            'datos_extras' => 'string|nullable',
-        ]);
-
+    public function store_modo(DynamicRequestValidator $request) {
         try {
             $data = $request->only(['nombre', 'descripcion', 'dificultad', 'tipo', 'prompt']);
             
@@ -278,56 +267,50 @@ class GestionController extends Controller {
 
     /**
      * @author Rafael Angel
-     * @param Request $request
+     * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      * Almacena un nuevo usuario
      */
-    public function store_usuarios(Request $request) {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-            'rol' => 'required|string|in:admin,jefe_tecnico,tecnico',
-        ]);
+    public function store_usuarios(DynamicRequestValidator $request) {
+        try {
+            //Crea el usuario
+            User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'rol' => $request->rol,
+            ]);
 
-        //Crea el usuario
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'rol' => $request->rol,
-        ]);
-
-        //Redirige a la vista de crear usuarios con el mensaje de exito
-        return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario creado exitosamente');
+            //Redirige a la vista de crear usuarios con el mensaje de exito
+            return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario creado exitosamente');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Error al crear el usuario: ' . $e->getMessage());
+        }
     }
 
     /**
      * @author Alonso Coronado Alcalde
-     * @param Request $request
+     * @param DynamicRequestValidator $request
      * @param User $user
      * @return \Illuminate\Http\RedirectResponse
      * Actualiza un usuario existente
      */
-    public function update_usuarios(Request $request, User $user) {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'password' => 'nullable|string|min:8|confirmed',
-            'rol' => 'required|string|in:admin,jefe_tecnico,tecnico',
-        ]);
+    public function update_usuarios(DynamicRequestValidator $request, User $user) {
+        try {
+            $user->name = $request->name;
+            $user->email = $request->email;
+            $user->rol = $request->rol;
 
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->rol = $request->rol;
+            if ($request->filled('password')) {
+                $user->password = Hash::make($request->password);
+            }
 
-        if ($request->filled('password')) {
-            $user->password = Hash::make($request->password);
+            $user->save();
+
+            return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario actualizado exitosamente');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Error al actualizar el usuario: ' . $e->getMessage());
         }
-
-        $user->save();
-
-        return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario actualizado exitosamente');
     }
 
     /**
@@ -371,16 +354,11 @@ class GestionController extends Controller {
 
     /**
      * @author Rafael Angel
-     * @param Request $request
+     * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      * Almacena una asignación de simulacro
      */
-    public function store_asignacion(Request $request) {
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'modo_id' => 'required|exists:modos,id',
-        ]);
-
+    public function store_asignacion(DynamicRequestValidator $request) {
         //Intenta crear la asignación
         try {
             Asignacion::create([
@@ -425,11 +403,11 @@ class GestionController extends Controller {
 
     /**
      * @author Rafael Osuna / Adaptado para Gestión
-     * @param Request $request
+     * @param DynamicRequestValidator $request
      * @return \Illuminate\View\View
      * Corrige el examen de tipo texto, calcula la nota y guarda el resultado.
      */
-    public function corregir_simulacro(Request $request) {
+    public function corregir_simulacro(DynamicRequestValidator $request) {
         //Limpiamos el JSON del examen que viene en un campo oculto del formulario
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
@@ -524,16 +502,11 @@ class GestionController extends Controller {
 
     /**
      * @author Rafael Osuna
-     * @param Request $request
+     * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      * Almacena el contenido de un PDF en la tabla pdfs como texto.
      */
-    public function storePDF(Request $request) {
-        $request->validate([
-            'nombrePDF' => 'required|string|max:20',
-            'pdf_file' => 'required|file|mimes:pdf|max:20480',
-        ]);
-
+    public function storePDF(DynamicRequestValidator $request) {
         try {
             $parser = new Parser();
             $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());

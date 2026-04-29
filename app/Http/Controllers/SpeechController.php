@@ -4,10 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\PromptService;
 use App\Models\Modo;
-use Illuminate\Http\Request;
-
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\DynamicRequestValidator;
 
 class SpeechController extends Controller {
     /**
@@ -15,18 +12,7 @@ class SpeechController extends Controller {
      * @return \Illuminate\Http\JsonResponse
      * Transcribe el audio del usuario.
      */
-    public function transcribe(Request $request) {
-        Log::info('Solicitud de transcripción recibida', [
-            'text' => $request->text,
-            'modo_id' => $request->modo_id
-        ]);
-
-        $request->validate([
-            'text' => 'nullable|string',
-            'modo_id' => 'required|exists:modos,id',
-            'history' => 'nullable|string'
-        ]);
-
+    public function transcribe(DynamicRequestValidator $request) {
         //Obtiene el texto del usuario
         $transcribedText = $request->text ?? '';
         $aiResponse = null;

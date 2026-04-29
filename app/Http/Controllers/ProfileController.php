@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\DynamicRequestValidator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,7 +26,7 @@ class ProfileController extends Controller
      * @return \Illuminate\Http\RedirectResponse
      * Actualiza la información del perfil del usuario.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse {
+    public function update(DynamicRequestValidator $request): RedirectResponse {
         $user = $request->user();
 
         // Solo permitimos actualizar si el usuario es administrador

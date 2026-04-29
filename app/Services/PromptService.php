@@ -17,7 +17,7 @@ class PromptService {
      */
     private static function llamadaGemini($contents, $timeout = 60) {
         $modeloPrincipal = config('services.gemini.model', 'gemini-2.5-flash'); //Modelo principal
-        $modeloBackup = 'gemini-3-flash-preview'; //Plan B por defecto
+        $modeloBackup = 'gemini-3-flash-preview'; //Modelo backup en caso que falle el principal
         $key = config('services.gemini.key'); //Api key de gemini
 
         if (!$key) {

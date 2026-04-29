@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DynamicRequestValidator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use PragmaRX\Google2FALaravel\Facade as Google2FA;
@@ -58,11 +59,7 @@ class TwoFactorController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Activa el 2FA definitivamente.
      */
-    public function activate(Request $request) {
-        $request->validate([
-            'one_time_password' => 'required',
-        ]);
-
+    public function activate(DynamicRequestValidator $request) {
         /** @var \App\Models\User $user */
         $user = Auth::user(); //Obtiene el usuario logueado
         $secret = session('google2fa_secret'); //Obtiene el secreto de la sesion
@@ -116,11 +113,7 @@ class TwoFactorController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Gestiona el post de verificación de 2FA durante el login.
      */
-    public function verifyPost(Request $request) {
-        $request->validate([
-            'one_time_password' => 'required',
-        ]);
-
+    public function verifyPost(DynamicRequestValidator $request) {
         $user = Auth::user(); //Obtiene el usuario logueado
 
         //Comprueba si el secreto es correcto

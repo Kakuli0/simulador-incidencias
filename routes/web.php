@@ -52,7 +52,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix
 });
 
 //Rutas para la transcripcion Vosk
-Route::post('/speech', [SpeechController::class, 'transcribe']);
+Route::post('/speech', [SpeechController::class, 'transcribe'])->name('speech.transcribe');
 Route::get('/test-speech', [SpeechController::class, 'test']);
 
 //Grupo para Admin (Gestión)
