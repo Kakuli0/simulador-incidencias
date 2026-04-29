@@ -18,7 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let stream = null;
 
     //Configuracion de Vosk
-    const VOSK_WS_URL = 'ws://' + window.location.hostname + ':5001';
+    //El sistema detecta si la conexion es https o http y establece el protocolo correspondiente
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const VOSK_WS_URL = protocol + '//' + window.location.hostname + ':5001'; //URL del servidor de Vosk
 
     //Verificar soporte inicial de audio
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {

@@ -34,8 +34,11 @@ class PromptService {
         //Envia el prompt a la IA
         //La API_KEY se obtiene de las variables de entorno
         try {
+            $model = config('services.gemini.model', 'gemini-1.5-flash');
+            $key = config('services.gemini.key');
+
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
                 [
                     "contents" => [
                         [
@@ -97,9 +100,12 @@ class PromptService {
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
 
         try {
+            $model = config('services.gemini.model', 'gemini-1.5-flash');
+            $key = config('services.gemini.key');
+
             //Aumentamos el timeout a 120 segundos ya que procesar textos largos puede tardar
             $response = Http::timeout(120)->post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
                 [
                     "contents" => [
                         [
@@ -179,8 +185,11 @@ class PromptService {
 
         //Enviamos el array de mensajes a Gemini
         try {
+            $model = config('services.gemini.model', 'gemini-1.5-flash');
+            $key = config('services.gemini.key');
+
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
                 [
                     "contents" => $messages
                 ]
@@ -256,8 +265,11 @@ class PromptService {
 
         //Enviamos el prompt a Gemini
         try {
+            $model = config('services.gemini.model', 'gemini-1.5-flash');
+            $key = config('services.gemini.key');
+
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
                 [
                     "contents" => [
                         ["parts" => [["text" => $prompt]]]
@@ -280,6 +292,14 @@ class PromptService {
             //Limpiamos posibles formatos markdown de Gemini
             $text = preg_replace('/^```json|```$/m', '', $text);
             
+            //Intentamos extraer JSON si hay texto adicional
+            if (!str_starts_with(trim($text), '{')) {
+                preg_match('/\{.*\}/s', $text, $matches);
+                if (isset($matches[0])) {
+                    $text = $matches[0];
+                }
+            }
+
             //Decodifica la respuesta JSON y la devuelve
             $resultado = json_decode($text, true);
 
@@ -328,8 +348,11 @@ class PromptService {
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
 
         try {
+            $model = config('services.gemini.model', 'gemini-1.5-flash');
+            $key = config('services.gemini.key');
+
             $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" . env('GEMINI_API_KEY'),
+                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
                 [
                     "contents" => [["parts" => [["text" => $prompt]]]]
                 ]
