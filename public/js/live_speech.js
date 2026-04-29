@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.ai_response) {
                 addMessageToChat('assistant', data.ai_response); //Agrega la respuesta de la IA al chat
             } else {
-                addMessageToChat('assistant', "⚠️ [SERVIDOR SATURADO] Lo siento, el cliente está teniendo problemas de conexión ahora mismo debido a la alta demanda. Por favor, repite lo último que has dicho.");
+                addMessageToChat('assistant', "⚠️ [SERVIDOR SATURADO] Error en la IA por saturación. Intentalo más tarde.");
             }
         } catch (error) {
             console.error("Error al obtener respuesta de IA:", error);

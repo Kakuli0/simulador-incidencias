@@ -6,12 +6,66 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Smalot\PdfParser\Parser;
 
-
 class PromptService {
+
     /**
      * @author Alonso Coronado Alcalde
-     * @param $datosPrompt Array con los datos del prompt
-     * @return string El prompt generado
+     * @param array $contents El payload de mensajes para la API
+     * @param int $timeout Tiempo de espera máximo
+     * @return array|null Respuesta JSON o null si fallan ambos intentos
+     * Centraliza las llamadas a Gemini con sistema de reintento
+     */
+    private static function llamadaGemini($contents, $timeout = 60) {
+        $modeloPrincipal = config('services.gemini.model', 'gemini-2.5-flash'); //Modelo principal
+        $modeloBackup = 'gemini-3-flash-preview'; //Plan B por defecto
+        $key = config('services.gemini.key'); //Api key de gemini
+
+        if (!$key) {
+            Log::error("GEMINI_API_KEY no configurada.");
+            return null;
+        }
+
+        //Intento 1: Modelo Principal
+        try {
+            $response = Http::timeout($timeout)->post(
+                "https://generativelanguage.googleapis.com/v1/models/{$modeloPrincipal}:generateContent?key={$key}",
+                ["contents" => $contents]
+            );
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+            
+            Log::warning("Gemini {$modeloPrincipal} falló con status {$response->status()}. Reintentando...");
+
+        } catch (\Exception $e) {
+            Log::warning("Excepción en Gemini {$modeloPrincipal}: " . $e->getMessage() . ". Reintentando...");
+        }
+
+        //Intento 2: Modelo de Respaldo (Solo si el principal no era ya el de respaldo)
+        if ($modeloPrincipal !== $modeloBackup) {
+            try {
+                $response = Http::timeout($timeout)->post(
+                    "https://generativelanguage.googleapis.com/v1/models/{$modeloBackup}:generateContent?key={$key}",
+                    ["contents" => $contents]
+                );
+
+                if ($response->successful()) {
+                    Log::info("Llamada exitosa usando el modelo de respaldo ({$modeloBackup}).");
+                    return $response->json();
+                }
+                else {
+                    Log::error("El modelo de respaldo ({$modeloBackup}) también falló. Status: " . $response->status());
+                }
+            } catch (\Exception $e) {
+                Log::error("Fallo total: El modelo de respaldo también lanzó una excepción.");
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Genera un prompt para una simulacion de voz
      */
     static public function generarPromptVoz($datosPrompt) {
@@ -30,48 +84,11 @@ class PromptService {
 
         //Realizar los reemplazos
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
+        $contents = [["parts" => [["text" => $prompt]]]];
 
-        //Envia el prompt a la IA
-        //La API_KEY se obtiene de las variables de entorno
-        try {
-            $model = config('services.gemini.model', 'gemini-1.5-flash');
-            $key = config('services.gemini.key');
+        $data = self::llamadaGemini($contents);
 
-            $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
-                [
-                    "contents" => [
-                        [
-                            "parts" => [
-                                ["text" => $prompt]
-                            ]
-                        ]
-                    ]
-                ]
-            );
-
-            //Si la respuesta es fallida, se muestra un error
-            if ($response->failed()) {
-                Log::error("Error al llamar a Gemini: ". $response->body());
-                return null;
-            }
-
-            //Convierte la respuesta a JSON
-            $data = $response->json();
-
-            //Si la respuesta no tiene el formato esperado, se muestra un error
-            if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
-                Log::error("Respuesta inesperada Gemini", $data);
-                return null;
-            }
-
-            //Obtiene el prompt generado
-            $resultado = $data['candidates'][0]['content']['parts'][0]['text'];
-            return $resultado;
-        } catch (\Exception $e) {
-            Log::error("Excepcion al llamar a Gemini: ". $e->getMessage());
-            return null;
-        }
+        return $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
     }
 
     /**
@@ -98,47 +115,11 @@ class PromptService {
 
         //Realizar los reemplazos
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
+        $contents = [["parts" => [["text" => $prompt]]]];
 
-        try {
-            $model = config('services.gemini.model', 'gemini-1.5-flash');
-            $key = config('services.gemini.key');
+        $data = self::llamadaGemini($contents, 120);
 
-            //Aumentamos el timeout a 120 segundos ya que procesar textos largos puede tardar
-            $response = Http::timeout(120)->post(
-                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
-                [
-                    "contents" => [
-                        [
-                            "parts" => [
-                                ["text" => $prompt]
-                            ]
-                        ]
-                    ]
-                ]
-            );
-
-            //Si la respuesta es fallida, se muestra un error
-            if ($response->failed()) {
-                Log::error("Error al llamar a Gemini: ". $response->body());
-                return null;
-            }
-
-            //Convierte la respuesta a JSON
-            $data = $response->json();
-
-            //Si la respuesta no tiene el formato esperado, se muestra un error
-            if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
-                Log::error("Respuesta inesperada Gemini", $data);
-                return null;
-            }
-
-            //Obtiene el prompt generado
-            $resultado = $data['candidates'][0]['content']['parts'][0]['text'];
-            return $resultado;
-        } catch (\Exception $e) {
-            Log::error("Excepcion al llamar a Gemini: ". $e->getMessage());
-            return null;
-        }
+        return $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
     }
 
     /**
@@ -183,51 +164,13 @@ class PromptService {
             ];
         }
 
-        //Enviamos el array de mensajes a Gemini
-        try {
-            $model = config('services.gemini.model', 'gemini-1.5-flash');
-            $key = config('services.gemini.key');
+        $data = self::llamadaGemini($messages);
 
-            $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
-                [
-                    "contents" => $messages
-                ]
-            );
-
-            //Si la respuesta es fallida, se muestra un error
-            if ($response->failed()) {
-                Log::error("Error al llamar a Gemini Chat: " . $response->body());
-                return null;
-            }
-
-            //Convierte la respuesta a JSON
-            $data = $response->json();
-
-            //Si la respuesta no tiene el formato esperado, se muestra un error
-            if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
-                Log::error("Respuesta inesperada Gemini", $data);
-                return null;
-            }
-
-            //Obtiene la respuesta de la IA
-            $aiResponse = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
-            
-            Log::info("Respuesta de Gemini recibida correctamente.");
-
-            return $aiResponse;
-        } catch (\Exception $e) {
-            Log::error("Excepcion al llamar a Gemini Chat: " . $e->getMessage());
-            return null;
-        }
+        return $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
     }
 
     /**
-     * @author Rafael Osuna
-     * @param $modo - La configuración del simulacro
-     * @param $history - El historial previo de la charla (en formato [{role, text}])
-     * @return string La evaluación de la conversación
-     * Analiza una conversación terminada y devuelve una evaluación (nota y observaciones).
+     * Analiza una conversación terminada y devuelve una evaluación.
      */
     static public function evaluarConversacion($modo, $history) {
         //Obtiene el prompt dentro del fichero promptEvaluacion.md
@@ -241,9 +184,7 @@ class PromptService {
             try {
                 $parser = new Parser();
                 $pdf = $parser->parseFile($pdfPath);
-                $instrucciones = $pdf->getText();
-                //Recortar si es demasiado largo, 150k caracteres
-                $instrucciones = substr($instrucciones, 0, 150000);
+                $instrucciones = substr($pdf->getText(), 0, 150000);
             } catch (\Exception $e) {
                 Log::error("Error al procesar el PDF de instrucciones: " . $e->getMessage());
             }
@@ -259,67 +200,31 @@ class PromptService {
 
         //Realizar los reemplazos
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
+        $contents = [["parts" => [["text" => $prompt]]]];
 
-        Log::info("Iniciando evaluación de conversación para modo: " . $modo->nombre);
-        Log::debug("Prompt de evaluación enviado a Gemini: " . substr($prompt, 0, 1000) . "...");
-
-        //Enviamos el prompt a Gemini
-        try {
-            $model = config('services.gemini.model', 'gemini-1.5-flash');
-            $key = config('services.gemini.key');
-
-            $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
-                [
-                    "contents" => [
-                        ["parts" => [["text" => $prompt]]]
-                    ]
-                ]
-            );
-
-            //Si la respuesta es fallida, se muestra un error
-            if ($response->failed()) return ['nota' => 0, 'observaciones' => 'Error en evaluación'];
-
-            //Convierte la respuesta a JSON
-            $data = $response->json();
-
-            //Si la respuesta no tiene el formato esperado, se muestra un error
-            $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
-            
-            Log::info("Respuesta bruta de evaluación recibida de Gemini.");
-            Log::debug("Texto de evaluación: " . $text);
-
-            //Limpiamos posibles formatos markdown de Gemini
-            $text = preg_replace('/^```json|```$/m', '', $text);
-            
-            //Intentamos extraer JSON si hay texto adicional
-            if (!str_starts_with(trim($text), '{')) {
-                preg_match('/\{.*\}/s', $text, $matches);
-                if (isset($matches[0])) {
-                    $text = $matches[0];
-                }
-            }
+        $data = self::llamadaGemini($contents);
+        $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
+        
+        //Limpiar JSON
+        $text = preg_replace('/^```json|```$/m', '', $text);
+        if (!str_starts_with(trim($text), '{')) {
+            preg_match('/\{.*\}/s', $text, $matches);
+            if (isset($matches[0])) $text = $matches[0];
+        }
 
             //Decodifica la respuesta JSON y la devuelve
-            $resultado = json_decode($text, true);
+        $resultado = json_decode($text, true);
 
-            if (!$resultado) {
-                Log::error("Fallo al decodificar JSON de evaluación: " . $text);
-                return ['nota' => 0, 'observaciones' => 'Error al parsear evaluación: JSON inválido'];
-            }
-
-            return $resultado;
-        } catch (\Exception $e) {
-            return ['nota' => 0, 'observaciones' => 'Excepción en evaluación: ' . $e->getMessage()];
-        }
+        return $resultado ?: ['nota' => 0, 'observaciones' => 'Error al parsear evaluación: JSON inválido'];
     }
+
     /**
      * @author Alonso Coronado Alcalde
      * @param $modo - La configuración del simulacro
-     * @param $examen - El contenido del examen (preguntas y opciones)
-     * @param $respuestas - Las respuestas enviadas por el usuario
+     * @param $examen - El examen realizado
+     * @param $respuestas - Las respuestas del usuario
      * @param $nota - La nota obtenida
-     * @return string La observación generada por la IA
+     * @return string La observación pedagógica
      * Genera una observación pedagógica basada en los aciertos y fallos del test.
      */
     static public function evaluarExamen($modo, $examen, $respuestas, $nota) {
@@ -346,24 +251,10 @@ class PromptService {
         ];
 
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
+        $contents = [["parts" => [["text" => $prompt]]]];
 
-        try {
-            $model = config('services.gemini.model', 'gemini-1.5-flash');
-            $key = config('services.gemini.key');
+        $data = self::llamadaGemini($contents);
 
-            $response = Http::post(
-                "https://generativelanguage.googleapis.com/v1/models/{$model}:generateContent?key={$key}",
-                [
-                    "contents" => [["parts" => [["text" => $prompt]]]]
-                ]
-            );
-
-            if ($response->failed()) return "Buen trabajo, sigue practicando.";
-
-            $data = $response->json();
-            return $data['candidates'][0]['content']['parts'][0]['text'] ?? "Buen trabajo, sigue practicando.";
-        } catch (\Exception $e) {
-            return "Buen trabajo, sigue practicando.";
-        }
+        return $data['candidates'][0]['content']['parts'][0]['text'] ?? "Buen trabajo, sigue practicando.";
     }
 }
