@@ -4,12 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
 use App\Models\Modo;
 use App\Models\Conversacione;
 use App\Models\Asignacion;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use App\Services\PromptService;
 use App\Http\Requests\DynamicRequestValidator;
 
@@ -31,11 +28,11 @@ class TecnicoController extends Controller {
 
     /**
      * @author Rafael Osuna / Alonso Coronado
-     * @param Request $request
+     * @param DynamicRequestValidator $request
      * @return \Illuminate\View\View
      * Muestra la vista de simulacros con las conversaciones realizadas.
      */
-    public function ver_simulacros(Request $request) {
+    public function ver_simulacros(DynamicRequestValidator $request) {
         $user = Auth::user();
         
         $query = Conversacione::with('modo')
@@ -85,7 +82,13 @@ class TecnicoController extends Controller {
         return view('tecnico.ver_transcripcion', compact('conversacion', 'datos_examen'));
     }
 
-    public function realizar_simulacro(Request $request) {
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param DynamicRequestValidator $request
+     * @return \Illuminate\View\View
+     * Realiza un simulacro de examen de texto.
+     */
+    public function realizar_simulacro(DynamicRequestValidator $request) {
         $user = Auth::user();
 
         $asignacion = Asignacion::where('user_id', $user->id)

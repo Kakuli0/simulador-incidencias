@@ -29,7 +29,7 @@ class ProfileController extends Controller
     public function update(DynamicRequestValidator $request): RedirectResponse {
         $user = $request->user();
 
-        // Solo permitimos actualizar si el usuario es administrador
+        //Solo permitimos actualizar si el usuario es administrador
         if ($user->rol === 'admin') {
             $user->fill($request->validated());
 
@@ -47,11 +47,7 @@ class ProfileController extends Controller
      * @return \Illuminate\Http\RedirectResponse
      * Elimina la cuenta del usuario.
      */
-    public function destroy(Request $request): RedirectResponse {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
+    public function destroy(DynamicRequestValidator $request): RedirectResponse {
         $user = $request->user(); //Obtiene el usuario logueado
 
         Auth::logout(); //Cierra la sesion

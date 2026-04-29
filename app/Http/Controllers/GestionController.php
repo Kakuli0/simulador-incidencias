@@ -130,20 +130,20 @@ class GestionController extends Controller {
             if ($request->tipo === 'texto') {
                 $sourceText = '';
 
-                // 1. Prioridad: PDF de la base de datos
+                //1. Prioridad: PDF de la base de datos
                 if ($request->filled('pdf_db_id')) {
                     $pdfDb = Pdf::find($request->pdf_db_id);
                     if ($pdfDb) {
                         $sourceText = $pdfDb->contenido;
                     }
                 }
-                // 2. Prioridad: PDF subido por el usuario
+                //2. Prioridad: PDF subido por el usuario
                 if (empty($sourceText) && $request->hasFile('pdf_file')) {
                     $parser = new Parser();
                     $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
                     $sourceText = $pdf->getText();
                 }
-                // 3. Prioridad: Texto manual
+                //3. Prioridad: Texto manual
                 if (empty($sourceText) && $request->filled('extra_text')) {
                     $sourceText = $request->extra_text;
                 }
@@ -203,8 +203,7 @@ class GestionController extends Controller {
     /**
      * @author Alonso Coronado Alcalde
      * @param Request $request
-     * @param Modo $modo
-     * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
+     * @return \Illuminate\Http\RedirectResponse
      * Genera un prompt para un modo de simulacro
      */
     public function generar_prompt(Request $request) {
@@ -212,7 +211,7 @@ class GestionController extends Controller {
         
         $promptContent = $request->prompt;
 
-        // Si se proporciona un ID de PDF de la base de datos, usamos su contenido
+        //Si se proporciona un ID de PDF de la base de datos, usamos su contenido
         if ($request->filled('pdf_db_id')) {
             $pdfDb = Pdf::find($request->pdf_db_id);
             if ($pdfDb) {
@@ -440,7 +439,7 @@ class GestionController extends Controller {
 
         $modo = Modo::find($request->modo_id); 
 
-        //Registro de la "conversación" (resultado del examen) en la BD
+        //Registro de la conversación en la BD
         Conversacione::create([
             'usuario_id' => Auth::id(),
             'modo_id' => $request->modo_id,
@@ -451,9 +450,6 @@ class GestionController extends Controller {
             'nota' => $nota,
             'observacion' => $observaciones
         ]);
-        
-        //Nota: A diferencia del técnico, aquí no actualizamos "Asignaciones" 
-        //ya que gestión suele entrar libremente a los modos.
 
         return view('gestion.realizar_simulacro', [
             'modo' => $modo,
@@ -467,7 +463,7 @@ class GestionController extends Controller {
     }
 
     /**
-     * @author Rafael Osuna / Adaptado para Gestión
+     * @author Rafael Osuna
      * @param Request $request
      * Finaliza un simulacro de voz, solicita evaluación a la IA y guarda resultados.
      */
@@ -523,6 +519,3 @@ class GestionController extends Controller {
         }
     }
 }
-
-
-

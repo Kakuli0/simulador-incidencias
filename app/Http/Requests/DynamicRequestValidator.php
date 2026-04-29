@@ -27,7 +27,7 @@ class DynamicRequestValidator extends FormRequest {
         $userId = Auth::id(); 
 
         switch ($routeName) {
-            // --- GESTIÓN DE USUARIOS (ADMIN) ---
+            //GESTIÓN DE USUARIOS (ADMIN) 
             case 'gestion.store_usuarios':
                 return [
                     'name' => 'required|string|max:255',
@@ -37,14 +37,14 @@ class DynamicRequestValidator extends FormRequest {
                 ];
 
             case 'gestion.update_usuarios':
-                $targetUserId = $this->route('user'); // En Laravel Breeze suele ser el nombre del parámetro
+                $targetUserId = $this->route('user'); //En Laravel Breeze suele ser el nombre del parámetro
                 return [
                     'name' => 'required|string|max:255',
                     'email' => 'required|string|email|max:255|unique:users,email,' . ($targetUserId->id ?? $targetUserId),
                     'rol' => 'required|in:tecnico,jefe_tecnico,admin',
                 ];
 
-            // --- CONFIGURACIÓN DE SIMULACROS ---
+            //CONFIGURACIÓN DE SIMULACROS 
             case 'gestion.modos.store':
                 return [
                     'nombre' => 'required|string|max:255',
@@ -64,14 +64,14 @@ class DynamicRequestValidator extends FormRequest {
                     'pdf_file' => 'required|file|mimes:pdf|max:20480',
                 ];
 
-            // --- ASIGNACIONES ---
+            //ASIGNACIONES 
             case 'gestion.store_asignacion':
                 return [
                     'user_id' => 'required|exists:users,id',
                     'modo_id' => 'required|exists:modos,id',
                 ];
 
-            // --- SIMULACIONES (TÉCNICO / GESTIÓN) ---
+            //SIMULACIONES (TÉCNICO / GESTIÓN) 
             case 'tecnico.corregir_simulacro':
             case 'gestion.corregir_simulacro':
                 return [
@@ -94,13 +94,16 @@ class DynamicRequestValidator extends FormRequest {
                     'history' => 'nullable|string',
                 ];
 
-            // --- PERFIL Y SEGURIDAD ---
+            //PERFIL Y SEGURIDAD 
             case 'profile.update':
                 return [
                     'name' => 'required|string|max:255',
                     'email' => 'required|string|email|max:255|unique:users,email,' . $userId,
                 ];
-
+            case 'profile.destroy':
+                return [
+                    'password' => 'required|current_password',
+                ];
             case '2fa.activate':
             case '2fa.verify':
                 return [
@@ -131,7 +134,7 @@ class DynamicRequestValidator extends FormRequest {
             'file' => 'Debes subir un archivo válido.',
             'mimes' => 'Solo se permiten archivos de tipo :values.',
             
-            // Atributos
+            //Atributos
             'name' => 'nombre',
             'password' => 'contraseña',
             'rol' => 'rol de usuario',
