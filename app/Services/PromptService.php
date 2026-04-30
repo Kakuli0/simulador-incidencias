@@ -17,7 +17,7 @@ class PromptService {
      */
     private static function llamadaGemini($contents, $timeout = 60) {
         $modeloPrincipal = config('services.gemini.model', 'gemini-2.5-flash'); //Modelo principal
-        $modeloBackup = 'gemini-3-flash-preview'; //Modelo backup en caso que falle el principal
+        $modeloBackup = 'gemini-2.0-flash'; //Modelo backup en caso que falle el principal
         $key = config('services.gemini.key'); //Api key de gemini
 
         if (!$key) {
@@ -35,30 +35,37 @@ class PromptService {
             if ($response->successful()) {
                 return $response->json();
             }
-            
-            Log::warning("Gemini {$modeloPrincipal} falló con status {$response->status()}. Reintentando...");
+
+            Log::warning("Gemini {$modeloPrincipal} falló con status {$response->status()}.");
+
+            //Solo pasamos al modelo backup si el error es del servidor (5xx)
+            //Si es un error 400 (Bad Request) o 429 (Too Many Requests), el backup probablemente fallará igual.
+            if (!$response->serverError()) {
+                return null;
+            }
+
+            Log::info("Intentando modelo de respaldo ({$modeloBackup}) debido a error de servidor...");
 
         } catch (\Exception $e) {
-            Log::warning("Excepción en Gemini {$modeloPrincipal}: " . $e->getMessage() . ". Reintentando...");
+            Log::warning("Excepción en Gemini {$modeloPrincipal}: " . $e->getMessage() . ". Intentando respaldo...");
         }
 
         //Intento 2: Modelo de Respaldo (Solo si el principal no era ya el de respaldo)
         if ($modeloPrincipal !== $modeloBackup) {
             try {
-                $response = Http::timeout($timeout)->post(
+                $responseBackup = Http::timeout($timeout)->post(
                     "https://generativelanguage.googleapis.com/v1/models/{$modeloBackup}:generateContent?key={$key}",
                     ["contents" => $contents]
                 );
 
-                if ($response->successful()) {
+                if ($responseBackup->successful()) {
                     Log::info("Llamada exitosa usando el modelo de respaldo ({$modeloBackup}).");
-                    return $response->json();
-                }
-                else {
-                    Log::error("El modelo de respaldo ({$modeloBackup}) también falló. Status: " . $response->status());
+                    return $responseBackup->json();
+                } else {
+                    Log::error("El modelo de respaldo ({$modeloBackup}) también falló. Status: " . $responseBackup->status());
                 }
             } catch (\Exception $e) {
-                Log::error("Fallo total: El modelo de respaldo también lanzó una excepción.");
+                Log::error("Fallo total: El modelo de respaldo también lanzó una excepción: " . $e->getMessage());
             }
         }
 
@@ -84,7 +91,12 @@ class PromptService {
 
         //Realizar los reemplazos
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
-        $contents = [["parts" => [["text" => $prompt]]]];
+        $contents = [
+            [
+                "role" => "user",
+                "parts" => [["text" => $prompt]]
+            ]
+        ];
 
         $data = self::llamadaGemini($contents);
 
@@ -115,7 +127,12 @@ class PromptService {
 
         //Realizar los reemplazos
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
-        $contents = [["parts" => [["text" => $prompt]]]];
+        $contents = [
+            [
+                "role" => "user",
+                "parts" => [["text" => $prompt]]
+            ]
+        ];
 
         $data = self::llamadaGemini($contents, 120);
 
@@ -200,7 +217,12 @@ class PromptService {
 
         //Realizar los reemplazos
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
-        $contents = [["parts" => [["text" => $prompt]]]];
+        $contents = [
+            [
+                "role" => "user",
+                "parts" => [["text" => $prompt]]
+            ]
+        ];
 
         $data = self::llamadaGemini($contents);
         $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
@@ -251,7 +273,12 @@ class PromptService {
         ];
 
         $prompt = str_replace(array_keys($reemplazos), array_values($reemplazos), $fichero);
-        $contents = [["parts" => [["text" => $prompt]]]];
+        $contents = [
+            [
+                "role" => "user",
+                "parts" => [["text" => $prompt]]
+            ]
+        ];
 
         $data = self::llamadaGemini($contents);
 
