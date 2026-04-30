@@ -37,7 +37,7 @@ return [
 
     'gemini' => [
         'key' => env('GEMINI_API_KEY'), //API Key de Gemini
-        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'), //Modelo de Gemini a utilizar
+        'model' => env('GEMINI_MODEL', 'gemini-3-flash-preview'), //Modelo de Gemini a utilizar
     ],
 
 ];

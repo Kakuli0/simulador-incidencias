@@ -16,8 +16,8 @@ class PromptService {
      * Centraliza las llamadas a Gemini con sistema de reintento
      */
     private static function llamadaGemini($contents, $timeout = 60) {
-        $modeloPrincipal = config('services.gemini.model', 'gemini-2.5-flash'); //Modelo principal
-        $modeloBackup = 'gemini-2.0-flash'; //Modelo backup en caso que falle el principal
+        $modeloPrincipal = config('services.gemini.model', 'gemini-3-flash-preview'); // Modelo principal
+        $modeloBackup = 'gemini-flash-latest'; // Modelo backup estable
         $key = config('services.gemini.key'); //Api key de gemini
 
         if (!$key) {
@@ -28,7 +28,7 @@ class PromptService {
         //Intento 1: Modelo Principal
         try {
             $response = Http::timeout($timeout)->post(
-                "https://generativelanguage.googleapis.com/v1/models/{$modeloPrincipal}:generateContent?key={$key}",
+                "https://generativelanguage.googleapis.com/v1beta/models/{$modeloPrincipal}:generateContent?key={$key}",
                 ["contents" => $contents]
             );
 
@@ -54,7 +54,7 @@ class PromptService {
         if ($modeloPrincipal !== $modeloBackup) {
             try {
                 $responseBackup = Http::timeout($timeout)->post(
-                    "https://generativelanguage.googleapis.com/v1/models/{$modeloBackup}:generateContent?key={$key}",
+                    "https://generativelanguage.googleapis.com/v1beta/models/{$modeloBackup}:generateContent?key={$key}",
                     ["contents" => $contents]
                 );
 
