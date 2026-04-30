@@ -388,7 +388,7 @@ class GestionController extends Controller {
         
         $examen = null; 
         //Si el modo es de tipo texto, limpiamos y decodificamos el JSON del prompt para generar las preguntas
-        if ($modo->tipo === 'texto') { 
+        if ($modo->tipo === 'texto') {
             $json = preg_replace('/^```json|```$/m', '', $modo->prompt); 
             $examen = json_decode($json, true); 
         }

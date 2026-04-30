@@ -212,14 +212,14 @@ class PromptService {
             if (isset($matches[0])) $text = $matches[0];
         }
 
-            //Decodifica la respuesta JSON y la devuelve
+        //Decodifica la respuesta JSON y la devuelve
         $resultado = json_decode($text, true);
 
         return $resultado ?: ['nota' => 0, 'observaciones' => 'Error al parsear evaluación: JSON inválido'];
     }
 
     /**
-     * @author Alonso Coronado Alcalde
+     * @author Rafael Osuna
      * @param $modo - La configuración del simulacro
      * @param $examen - El examen realizado
      * @param $respuestas - Las respuestas del usuario
