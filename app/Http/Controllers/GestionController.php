@@ -361,6 +361,15 @@ class GestionController extends Controller {
     public function store_asignacion(DynamicRequestValidator $request) {
         //Intenta crear la asignación
         try {
+            // Verificar si el usuario ya tiene este modo asignado
+            $existe = Asignacion::where('user_id', $request->user_id)
+                ->where('modo_id', $request->modo_id)
+                ->exists();
+
+            if ($existe) {
+                return redirect()->back()->with('error', 'El usuario ya tiene asignado este simulacro.');
+            }
+
             Asignacion::create([
                 'user_id' => $request->user_id,
                 'modo_id' => $request->modo_id,
