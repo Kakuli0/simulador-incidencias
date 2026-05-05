@@ -84,6 +84,21 @@
                             </div>
                         @endforeach
                     </div>
+                @elseif($conversacion->modo_tipo === 'voz' && isset($historial_voz))
+                    <div class="space-y-4 max-h-[600px] overflow-y-auto custom-scrollbar p-6 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border border-gray-100 dark:border-gray-800">
+                        @foreach($historial_voz as $mensaje)
+                            <div class="flex {{ $mensaje['role'] === 'user' ? 'justify-end' : 'justify-start' }} animate-fade-in-up">
+                                <div class="max-w-[80%] rounded-[1.5rem] px-5 py-3 shadow-md relative {{ $mensaje['role'] === 'user' ? 'bg-[#08B1A9] text-white rounded-tr-none' : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-tl-none border border-gray-100 dark:border-gray-600' }}">
+                                    <div class="flex items-center justify-between gap-4">
+                                        <div class="text-[10px] uppercase font-bold opacity-60 mb-1">
+                                            {{ $mensaje['role'] === 'user' ? 'Técnico' : 'Cliente' }}
+                                        </div>
+                                    </div>
+                                    <div class="message-content leading-relaxed">{{ $mensaje['text'] }}</div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
                 @else
                     <div class="bg-gray-50 dark:bg-gray-900/80 p-6 rounded-2xl text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed border border-gray-100 dark:border-gray-800">
                         {{ $conversacion->transcripcion ?? 'Sin transcripción disponible' }}
@@ -100,4 +115,16 @@
 
         </div>
     </div>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fadeInUp 0.3s ease-out forwards; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #4a5568; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #08B1A9; }
+    </style>
 </x-app-layout>

@@ -21,7 +21,13 @@
                         @csrf
                         <div class="mb-6">
                             <label for="nombrePDF" class="block text-sm font-medium text-gray-700 mb-2">Nombre del PDF:</label>
-                            <input type="text" name="nombrePDF" id="nombrePDF" class="w-full text-sm text-gray-500" required>
+                            <input type="text" name="nombrePDF" id="nombrePDF" 
+                                value="{{ old('nombrePDF') }}"
+                                class="w-full rounded-lg border-gray-300 focus:border-[#08B1A9] focus:ring-[#08B1A9] shadow-sm text-gray-600" 
+                                required>
+                            @error('nombrePDF')
+                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div class="mb-6">
                             <label for="pdf_file" class="block text-sm font-medium text-gray-700 mb-2">Selecciona el archivo PDF</label>

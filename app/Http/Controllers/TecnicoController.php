@@ -74,12 +74,14 @@ class TecnicoController extends Controller {
             return redirect()->back()->with('error', 'Examen no encontrado.');
         }
 
-        $datos_examen = null;
-        if ($conversacion->modo_tipo === 'texto') {
-            $datos_examen = json_decode($conversacion->transcripcion, true);
-        }
+        // Decodificamos la transcripción según el tipo
+        $datos_transcripcion = json_decode($conversacion->transcripcion, true);
 
-        return view('tecnico.ver_transcripcion', compact('conversacion', 'datos_examen'));
+        return view('tecnico.ver_transcripcion', [
+            'conversacion' => $conversacion,
+            'datos_examen' => ($conversacion->modo_tipo === 'texto') ? $datos_transcripcion : null,
+            'historial_voz' => ($conversacion->modo_tipo === 'voz') ? $datos_transcripcion : null
+        ]);
     }
 
     /**

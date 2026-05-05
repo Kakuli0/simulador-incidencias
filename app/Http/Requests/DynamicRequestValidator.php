@@ -60,7 +60,7 @@ class DynamicRequestValidator extends FormRequest {
 
             case 'gestion.storePDF':
                 return [
-                    'nombrePDF' => 'required|string|max:255',
+                    'nombrePDF' => 'required|string|max:255|unique:pdfs,nombre',
                     'pdf_file' => 'required|file|mimes:pdf|max:20480',
                 ];
 
@@ -139,6 +139,7 @@ class DynamicRequestValidator extends FormRequest {
             'password' => 'contraseña',
             'rol' => 'rol de usuario',
             'one_time_password' => 'código de verificación',
+            'nombrePDF' => 'nombre de PDF',
         ];
     }
 

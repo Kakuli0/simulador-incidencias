@@ -86,13 +86,14 @@ class GestionController extends Controller {
             return redirect()->back()->with('error', 'Examen no encontrado.');
         }
 
-        //Si es de tipo texto, decodificamos el JSON
-        $datos_examen = null;
-        if ($conversacion->modo_tipo === 'texto') {
-            $datos_examen = json_decode($conversacion->transcripcion, true);
-        }
+        // Decodificamos la transcripción según el tipo
+        $datos_transcripcion = json_decode($conversacion->transcripcion, true);
 
-        return view('gestion.ver_transcripcion', compact('conversacion', 'datos_examen'));
+        return view('gestion.ver_transcripcion', [
+            'conversacion' => $conversacion,
+            'datos_examen' => ($conversacion->modo_tipo === 'texto') ? $datos_transcripcion : null,
+            'historial_voz' => ($conversacion->modo_tipo === 'voz') ? $datos_transcripcion : null
+        ]);
     }
 
     /**
@@ -515,7 +516,7 @@ class GestionController extends Controller {
 
             return redirect()->back()->with('success', 'PDF subido y procesado correctamente.');
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Error al procesar el PDF: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Error al procesar el PDF: ' . $e->getMessage());
         }
     }
 }
