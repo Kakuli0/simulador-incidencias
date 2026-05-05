@@ -430,15 +430,8 @@ class GestionController extends Controller {
         //Cálculo de nota sobre 10
         $nota = ($total > 0) ? ($correctas / $total) * 10 : 0; 
 
-        //Generación de etiquetas de observación según la nota
-        $observaciones = match(true) {
-            $nota < 5 => "Insuficiente",
-            $nota < 7 => "Suficiente",
-            $nota < 8 => "Notable",
-            default   => "Sobresaliente",
-        };
-
-        $modo = Modo::find($request->modo_id); 
+        $modo = Modo::findOrFail($request->modo_id); 
+        $observaciones = PromptService::evaluarExamen($modo, $examen, $respuestas, $nota);
 
         //Registro de la conversación en la BD
         Conversacione::create([
