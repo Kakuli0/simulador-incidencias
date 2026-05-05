@@ -502,12 +502,26 @@ class GestionController extends Controller {
             $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
             $text = $pdf->getText();
 
+            //Recorte del contenido si es demasiado extenso para la IA
+            $limite = 25000; //Limite de palabras
+            $recortado = false; //Controlador de recorte
+
+            //Si la longitud del pdf es mayor al limite
+            if (mb_strlen($text) > $limite) {
+                $text = mb_substr($text, 0, $limite); //Se recorta el contenido del pdf segun el limite
+                $recortado = true;
+            }
+
             Pdf::create([
                 'nombre' => $request->nombrePDF,
                 'contenido' => $text
             ]);
 
-            return redirect()->back()->with('success', 'PDF subido y procesado correctamente.');
+            $mensaje = $recortado 
+                ? 'PDF subido con éxito, pero el contenido ha sido recortado para optimizar el rendimiento de la IA.' 
+                : 'PDF subido y procesado correctamente.';
+
+            return redirect()->back()->with('success', $mensaje);
         } catch (Exception $e) {
             return redirect()->back()->withInput()->with('error', 'Error al procesar el PDF: ' . $e->getMessage());
         }
