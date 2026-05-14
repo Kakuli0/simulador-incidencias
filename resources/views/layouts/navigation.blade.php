@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-[#2a2a2a] dark:bg-gray-800">
+<nav x-data="{ open: false }" class="bg-[#2a2a2a] shadow-[0_10px_30px_rgba(0,0,0,0.5)] sticky top-2 z-50 mt-4 mx-4 rounded-2xl border border-white/5">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
