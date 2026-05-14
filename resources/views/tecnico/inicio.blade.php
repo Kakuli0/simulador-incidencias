@@ -2,7 +2,7 @@
     <div class="py-12">
         <!-- TÍTULO -->
         <div class="text-center mb-10">
-            <h2 class="inline-block text-3xl font-extrabold text-gray-800 tracking-tight border-b-4  border-b-[#08B1A9] pb-1">
+            <h2 class="inline-block text-3xl font-extrabold text-gray-800 tracking-tight border-b-2 border-b-[#08B1A9] pb-1">
                 Realizar Incidencia
             </h2>
             <p class="text-gray-500 mt-2 text-sm">
@@ -16,9 +16,9 @@
                 @if ($asignaciones->isNotEmpty())
                     @foreach ($asignaciones as $asignacion)
                         <a href="{{ route('tecnico.realizar_simulacro', ['modo_id' => $asignacion->modo->id]) }}" 
-                           class="group relative w-full bg-[#08B1A9] text-white font-semibold text-lg py-6 px-8 rounded transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex items-center justify-between">
-                            <span class="flex justify-center z-10">{{ $asignacion->modo->nombre }}</span>
-                            <span class="text-xs opacity-50">{{ $asignacion->modo->dificultad }}</span>
+                           class="group relative w-full bg-[#08B1A9] text-white font-semibold text-lg py-5 px-10 rounded-full shadow-lg shadow-[#08B1A9]/20 transition-all duration-300 hover:shadow-xl hover:shadow-[#08B1A9]/40 hover:-translate-y-1 flex items-center justify-between">
+                            <span class="z-10">{{ $asignacion->modo->nombre }}</span>
+                            <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full uppercase tracking-widest">{{ $asignacion->modo->dificultad }}</span>
                         </a>
                     @endforeach
                 @else
