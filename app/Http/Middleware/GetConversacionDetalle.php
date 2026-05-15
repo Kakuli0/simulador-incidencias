@@ -41,7 +41,7 @@ class GetConversacionDetalle
             return redirect()->back()->with('error', 'Examen no encontrado.');
         }
 
-        $request->merge(['conversacion_detalle' => $conversacion]);
+        $request->attributes->set('conversacion_detalle', $conversacion);
 
         return $next($request);
     }

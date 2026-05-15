@@ -41,7 +41,7 @@ class CheckConversacionPropia
             return redirect()->back()->with('error', 'Examen no encontrado o no tienes permiso para verlo.');
         }
 
-        $request->merge(['conversacion_propia' => $conversacion]);
+        $request->attributes->set('conversacion_propia', $conversacion);
 
         return $next($request);
     }

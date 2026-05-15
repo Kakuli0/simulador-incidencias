@@ -4,152 +4,162 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Models\Modo;
+use App\Models\Asignacion;
+use App\Models\Conversacione;
+use App\Models\Pdf;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
     /**
-     * Datos Iniciales de la Aplicación
+     * Seed the application's database.
      */
-    
-    //Roles
-    public function run(): void {
-        User::factory()->create([
-            'name' => 'Admin',
-            'email' => 'admin@example.com',
-            'password' => 'admin123',
-            'rol' => 'admin'
-        ]);
+    public function run(): void
+    {
+        // 1. CREACIÓN DE USUARIOS
         
-        User::factory()->create([
-            'name' => 'Jefe Técnico',
-            'email' => 'jefeTecnico@example.com',
-            'password' => 'jefetecnico123',
-            'rol' => 'jefe_tecnico'
-        ]);
+        // Administradores (3)
+        for ($i = 1; $i <= 3; $i++) {
+            User::factory()->create([
+                'name' => "Administrador $i",
+                'email' => "admin$i@example.com",
+                'password' => Hash::make('admin123'),
+                'rol' => 'admin'
+            ]);
+        }
 
-        User::factory()->create([
-            'name' => 'Técnico',
-            'email' => 'tecnico@example.com',
-            'password' => 'tecnico123',
-            'rol' => 'tecnico'
-        ]);
+        // Jefes Técnicos (10)
+        for ($i = 1; $i <= 10; $i++) {
+            User::factory()->create([
+                'name' => "Jefe Técnico $i",
+                'email' => "jefe$i@example.com",
+                'password' => Hash::make('jefe123'),
+                'rol' => 'jefe_tecnico'
+            ]);
+        }
 
-        // 1. Simulacro de Voz
-        Modo::create([
-            'nombre' => 'Avería Crítica de Fibra Óptica',
-            'descripcion' => 'Simulación de una llamada de un cliente VIP que ha perdido la conexión de fibra en su oficina y está muy alterado.',
-            'dificultad' => 'dificil',
-            'tipo' => 'voz',
-            'prompt' => 'Eres un cliente llamado Juan que trabaja en una gestoría. Tu conexión a internet ha caído en plena jornada de impuestos. Estás muy enfadado y exiges una solución inmediata. El técnico debe calmarte, verificar tus datos y programar una visita urgente si no puede solucionarlo remotamente.',
-        ]);
+        // Técnicos (100)
+        for ($i = 1; $i <= 100; $i++) {
+            User::factory()->create([
+                'name' => "Técnico $i",
+                'email' => "tecnico$i@example.com",
+                'password' => Hash::make('tecnico123'),
+                'rol' => 'tecnico'
+            ]);
+        }
 
-        // 2. Simulacro de Test - Protocolo FTTH
-        $examenFTTH = [
-            'preguntas' => [
-                [
-                    'pregunta' => '¿Cuál es el valor máximo admisible de pérdida (atenuación) en una toma de cliente para FTTH?',
-                    'opciones' => [
-                        'a' => '-15 dBm',
-                        'b' => '-25 dBm',
-                        'c' => '-30 dBm'
-                    ],
-                    'respuesta_correcta' => 'b'
-                ],
-                [
-                    'pregunta' => '¿Qué componente se encarga de separar las longitudes de onda de subida y bajada en la ONT?',
-                    'opciones' => [
-                        'a' => 'Splitter',
-                        'b' => 'Diplexor/Triplexor',
-                        'c' => 'Fusionadora'
-                    ],
-                    'respuesta_correcta' => 'b'
-                ],
-                [
-                    'pregunta' => '¿Qué significan las siglas ONT?',
-                    'opciones' => [
-                        'a' => 'Optical Network Terminal',
-                        'b' => 'Output Network Technology',
-                        'c' => 'Optical Node Transformer'
-                    ],
-                    'respuesta_correcta' => 'a'
-                ]
-            ]
+        // 2. CREACIÓN DE MODOS (30 simulacros)
+        $dificultades = ['facil', 'medio', 'dificil'];
+        $temas = [
+            'Fibra Óptica', 'Configuración Router', 'Atención al Cliente', 
+            'Seguridad en el Trabajo', 'Protocolo FTTH', 'Resolución de Incidencias',
+            'Soporte Remoto', 'Instalación de Equipos', 'Mantenimiento Preventivo'
         ];
 
-        Modo::create([
-            'nombre' => 'Examen: Protocolos FTTH',
-            'descripcion' => 'Evaluación técnica sobre los estándares y componentes de la red de fibra hasta el hogar.',
-            'dificultad' => 'medio',
-            'tipo' => 'texto',
-            'prompt' => json_encode($examenFTTH)
-        ]);
+        for ($i = 1; $i <= 30; $i++) {
+            $tipo = ($i % 2 == 0) ? 'voz' : 'texto';
+            $tema = $temas[array_rand($temas)];
+            $dificultad = $dificultades[array_rand($dificultades)];
 
-        // 3. Simulacro de Test - Seguridad
-        $examenSeguridad = [
-            'preguntas' => [
-                [
-                    'pregunta' => '¿Cuál es la distancia mínima de seguridad al trabajar cerca de líneas eléctricas de baja tensión?',
-                    'opciones' => [
-                        'a' => '30 cm',
-                        'b' => '1 metro',
-                        'c' => 'No hay distancia mínima'
-                    ],
-                    'respuesta_correcta' => 'b'
-                ],
-                [
-                    'pregunta' => '¿Qué EPI es obligatorio para trabajos en altura en fachadas?',
-                    'opciones' => [
-                        'a' => 'Solo guantes',
-                        'b' => 'Arnés de seguridad, casco y botas',
-                        'c' => 'Basta con calzado deportivo'
-                    ],
-                    'respuesta_correcta' => 'b'
-                ]
-            ]
+            if ($tipo == 'voz') {
+                $prompt = "Eres un cliente llamado Cliente $i que tiene un problema de $tema. Estás un poco preocupado y necesitas que el técnico te explique paso a paso qué está pasando. El técnico debe ser amable y profesional.";
+            } else {
+                $examen = [
+                    'preguntas' => [
+                        [
+                            'pregunta' => "¿Cuál es el paso principal en $tema?",
+                            'opciones' => ['a' => 'Opción A', 'b' => 'Opción B', 'c' => 'Opción C'],
+                            'respuesta_correcta' => 'a'
+                        ],
+                        [
+                            'pregunta' => "¿Qué herramienta se usa para $tema?",
+                            'opciones' => ['a' => 'Herramienta 1', 'b' => 'Herramienta 2', 'c' => 'Herramienta 3'],
+                            'respuesta_correcta' => 'b'
+                        ]
+                    ]
+                ];
+                $prompt = json_encode($examen);
+            }
+
+            Modo::create([
+                'nombre' => "Simulacro $i: $tema",
+                'descripcion' => "Descripción detallada para el simulacro de $tema número $i.",
+                'dificultad' => $dificultad,
+                'tipo' => $tipo,
+                'prompt' => $prompt,
+            ]);
+        }
+
+        // 3. CREACIÓN DE PDFS
+        $pdfsContent = [
+            ['nombre' => 'Manual de Instalación FTTH', 'contenido' => 'Guía completa sobre la instalación de fibra óptica hasta el hogar...'],
+            ['nombre' => 'Protocolo de Seguridad Eléctrica', 'contenido' => 'Normas básicas para evitar accidentes eléctricos en instalaciones...'],
+            ['nombre' => 'Configuración Avanzada ONT/Router', 'contenido' => 'Pasos detallados para configurar equipos de última generación...'],
+            ['nombre' => 'Atención al Cliente Conflictivo', 'contenido' => 'Técnicas de psicología y comunicación para manejar situaciones tensas...'],
+            ['nombre' => 'Mantenimiento de Redes HFC', 'contenido' => 'Procedimientos para el mantenimiento de redes híbridas fibra-coaxial...'],
         ];
 
-        Modo::create([
-            'nombre' => 'Examen: Prevención de Riesgos',
-            'descripcion' => 'Prueba de conocimientos sobre seguridad laboral en instalaciones de telecomunicaciones.',
-            'dificultad' => 'facil',
-            'tipo' => 'texto',
-            'prompt' => json_encode($examenSeguridad)
-        ]);
+        foreach ($pdfsContent as $pdfData) {
+            Pdf::create($pdfData);
+        }
 
-        // 4. Simulacro de Test - Configuración de Routers
-        $examenRouter = [
-            'preguntas' => [
-                [
-                    'pregunta' => 'Para configurar un bridge en un router neutro, ¿qué protocolo se suele desactivar en el router principal?',
-                    'opciones' => [
-                        'a' => 'DHCP',
-                        'b' => 'NAT',
-                        'c' => 'Ambos pueden ser necesarios'
-                    ],
-                    'respuesta_correcta' => 'a'
-                ],
-                [
-                    'pregunta' => '¿Qué banda de frecuencia Wi-Fi ofrece mayor velocidad pero menor alcance?',
-                    'opciones' => [
-                        'a' => '2.4 GHz',
-                        'b' => '5 GHz',
-                        'c' => '800 MHz'
-                    ],
-                    'respuesta_correcta' => 'b'
-                ]
-            ]
-        ];
+        // 4. CREACIÓN DE ASIGNACIONES Y CONVERSACIONES (Actividad)
+        $allModos = Modo::all();
+        $tecnicos = User::where('rol', 'tecnico')->get();
+        $otrosUsuarios = User::whereIn('rol', ['admin', 'jefe_tecnico'])->get();
 
-        Modo::create([
-            'nombre' => 'Examen: Configuración de Equipamiento',
-            'descripcion' => 'Evaluación avanzada sobre redes LAN y configuración de routers domésticos.',
-            'dificultad' => 'dificil',
-            'tipo' => 'texto',
-            'prompt' => json_encode($examenRouter)
-        ]);
+        // Actividad para Técnicos (Respetando asignaciones)
+        foreach ($tecnicos as $tecnico) {
+            // Asignar entre 2 y 5 simulacros aleatorios
+            $modosAsignados = $allModos->random(rand(2, 5));
+            
+            foreach ($modosAsignados as $modo) {
+                $asignacion = Asignacion::create([
+                    'user_id' => $tecnico->id,
+                    'modo_id' => $modo->id,
+                    'estado' => 'completado' // Marcamos como completado si vamos a crear la conversación
+                ]);
+
+                // Crear resultado (conversación) para el 80% de las asignaciones
+                if (rand(1, 10) <= 8) {
+                    Conversacione::create([
+                        'usuario_id' => $tecnico->id,
+                        'modo_id' => $modo->id,
+                        'transcripcion' => "Transcripción simulada para el técnico " . $tecnico->name . " en el modo " . $modo->nombre,
+                        'nota' => rand(50, 100) / 10, // Nota entre 5.0 y 10.0
+                        'observacion' => "El técnico demostró buen manejo de la situación de " . $modo->nombre
+                    ]);
+                } else {
+                    $asignacion->update(['estado' => 'pendiente']);
+                }
+            }
+        }
+
+        // Actividad para Admins y Jefes Técnicos
+        foreach ($otrosUsuarios as $usuario) {
+            // Estos usuarios hacen simulacros directamente (o también podrían asignarse, pero el usuario no lo especificó para ellos)
+            $modosHechos = $allModos->random(rand(1, 3));
+            
+            foreach ($modosHechos as $modo) {
+                // Aunque no sea obligatorio por la regla de técnicos, creamos asignación para consistencia si se desea
+                Asignacion::create([
+                    'user_id' => $usuario->id,
+                    'modo_id' => $modo->id,
+                    'estado' => 'completado'
+                ]);
+
+                Conversacione::create([
+                    'usuario_id' => $usuario->id,
+                    'modo_id' => $modo->id,
+                    'transcripcion' => "Prueba de sistema realizada por " . $usuario->name,
+                    'nota' => rand(70, 100) / 10,
+                    'observacion' => "Simulación de control."
+                ]);
+            }
+        }
     }
 }

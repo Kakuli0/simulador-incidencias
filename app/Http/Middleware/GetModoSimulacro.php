@@ -30,7 +30,7 @@ class GetModoSimulacro
             return redirect()->back()->with('error', 'El simulacro solicitado no existe.');
         }
 
-        $request->merge(['modo_simulacro' => $modo]);
+        $request->attributes->set('modo_simulacro', $modo);
 
         return $next($request);
     }

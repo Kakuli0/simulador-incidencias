@@ -56,15 +56,21 @@ class TecnicoController extends Controller {
     }
 
     public function ver_transcripcion(\Illuminate\Http\Request $request, $id) {
-        $conversacion = $request->conversacion_propia;
+        $conversacion = $request->attributes->get('conversacion_propia');
 
-        // Decodificamos la transcripción según el tipo
+        if (!$conversacion) {
+            return redirect()->back()->with('error', 'No se encontró la transcripción.');
+        }
+
+        // Intentamos decodificar el JSON; si no es válido, lo tratamos como texto plano
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
+        $es_texto_plano = ($datos_transcripcion === null && !empty($conversacion->transcripcion));
 
         return view('tecnico.ver_transcripcion', [
             'conversacion' => $conversacion,
-            'datos_examen' => ($conversacion->modo_tipo === 'texto') ? $datos_transcripcion : null,
-            'historial_voz' => ($conversacion->modo_tipo === 'voz') ? $datos_transcripcion : null
+            'datos_examen' => (!$es_texto_plano && $conversacion->modo_tipo === 'texto') ? $datos_transcripcion : null,
+            'historial_voz' => (!$es_texto_plano && $conversacion->modo_tipo === 'voz') ? $datos_transcripcion : null,
+            'texto_plano' => $es_texto_plano ? $conversacion->transcripcion : null,
         ]);
     }
 
@@ -77,9 +83,8 @@ class TecnicoController extends Controller {
     public function realizar_simulacro(DynamicRequestValidator $request) {
         $user = Auth::user();
 
-        $asignacion = $request->asignacion_pendiente;
-
-        $modo = $request->modo_simulacro;
+        $asignacion = $request->attributes->get('asignacion_pendiente');
+        $modo = $request->attributes->get('modo_simulacro');
         
         $examen = null;
         if ($modo->tipo === 'texto') {
@@ -100,9 +105,8 @@ class TecnicoController extends Controller {
      * Corrige el simulacro de texto y muestra la nota obtenida
      */
     public function corregir(DynamicRequestValidator $request) {
-        $asignacion = $request->asignacion_pendiente;
-
-        $modo = $request->modo_simulacro;
+        $asignacion = $request->attributes->get('asignacion_pendiente');
+        $modo = $request->attributes->get('modo_simulacro');
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
         
@@ -155,10 +159,10 @@ class TecnicoController extends Controller {
      * Finaliza un simulacro de voz, evalúa la conversación y guarda el resultado
      */
     public function finalizar_voz(DynamicRequestValidator $request) {
-        $modo = $request->modo_simulacro;
+        $modo = $request->attributes->get('modo_simulacro');
         $history = json_decode($request->history, true) ?? [];
 
-        $asignacion = $request->asignacion_pendiente;
+        $asignacion = $request->attributes->get('asignacion_pendiente');
 
         $evaluacion = PromptService::evaluarConversacion($modo, $history);
 
