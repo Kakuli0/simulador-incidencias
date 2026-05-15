@@ -83,7 +83,7 @@
         <!-- Fila de botones -->
         <div class="flex flex-wrap gap-4">
             <!-- Boton de ver usuarios -->
-            <a href="#" class="flex-1 min-w-[160px] bg-white rounded-lg shadow-sm border p-6 border-gray-200 flex flex-col overflow-hidden text-center">
+            <a href="{{route('gestion.ver_usuario_especifico')}}" class="flex-1 min-w-[160px] bg-white rounded-lg shadow-sm border p-6 border-gray-200 flex flex-col overflow-hidden text-center">
                 <p class="text-[18px] font-bold uppercase tracking-widest text-gray-500">Ver Usuarios</p>
             </a>
 

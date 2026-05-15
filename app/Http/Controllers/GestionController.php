@@ -536,11 +536,14 @@ class GestionController extends Controller {
 
         $total_simulacros = Conversacione::count(); //Total de simulacros realizados
         $total_simulacros_hoy = Conversacione::where('created_at', '>=', $fecha_actual)->count(); //Total de simulacros realizados hoy
+        
         $total_usuarios = User::count(); //Total de usuarios registrados
+        
         $total_modos = Modo::count(); //Total de modos de simulacro registrados
+        
         $total_pdfs = Pdf::count(); //Total de PDFs registrados
 
-        // --- Datos para el gráfico: Top 10 modos con más simulacros + nota media ---
+        //Datos para el gráfico: Simulacros por modo
         $simulacros_por_modo = Conversacione::selectRaw('modo_id, COUNT(*) as total, ROUND(AVG(nota), 1) as nota_media')
             ->groupBy('modo_id')
             ->orderByDesc('total')
@@ -548,31 +551,54 @@ class GestionController extends Controller {
             ->with('modo')
             ->get();
 
-        $chart_labels    = $simulacros_por_modo->pluck('modo.nombre')->toArray();
-        $chart_totales   = $simulacros_por_modo->pluck('total')->toArray();
-        $chart_notas     = $simulacros_por_modo->pluck('nota_media')->toArray();
+        $chart_labels = $simulacros_por_modo->pluck('modo.nombre')->toArray();
+        $chart_totales = $simulacros_por_modo->pluck('total')->toArray();
+        $chart_notas = $simulacros_por_modo->pluck('nota_media')->toArray();
 
-        // --- Datos para el gráfico de tarta: simulacros por tipo (voz / texto) ---
+        //Datos para el gráfico de tarta: simulacros por tipo (voz / texto)
         $por_tipo = Conversacione::selectRaw('modos.tipo, COUNT(*) as total')
             ->join('modos', 'conversaciones.modo_id', '=', 'modos.id')
             ->groupBy('modos.tipo')
-            ->pluck('total', 'modos.tipo');
+            ->pluck('total', 'modos.tipo'); 
 
         $chart_tipo = [
-            'voz'   => $por_tipo['voz']   ?? 0,
+            'voz' => $por_tipo['voz'] ?? 0,
             'texto' => $por_tipo['texto'] ?? 0,
         ];
 
         return view('gestion.dashboard', [
-            'total_simulacros'     => $total_simulacros,
+            'total_simulacros' => $total_simulacros,
             'total_simulacros_hoy' => $total_simulacros_hoy,
-            'total_usuarios'       => $total_usuarios,
-            'total_modos'          => $total_modos,
-            'total_pdfs'           => $total_pdfs,
-            'chart_labels'         => $chart_labels,
-            'chart_totales'        => $chart_totales,
-            'chart_notas'          => $chart_notas,
-            'chart_tipo'           => $chart_tipo,
+            'total_usuarios' => $total_usuarios,
+            'total_modos' => $total_modos,
+            'total_pdfs' => $total_pdfs,
+            'chart_labels' => $chart_labels,
+            'chart_totales' => $chart_totales,
+            'chart_notas' => $chart_notas,
+            'chart_tipo' => $chart_tipo,
+        ]);
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return \Illuminate\View\View
+     * Muestra y/o filtra usuarios por nombre, con sus estadísticas de simulacros.
+     */
+    public function ver_usuario_especifico(Request $request) {
+        $query = User::withCount('conversaciones')          // nº de simulacros realizados
+                     ->withAvg('conversaciones', 'nota');  // nota media
+
+        // Filtro por nombre si se ha enviado
+        if ($request->filled('nombre')) {
+            $query->where('name', 'like', '%' . $request->nombre . '%');
+        }
+
+        $usuarios = $query->orderBy('name')->get();
+
+        return view('gestion.ver_usuario_especifico', [
+            'usuarios' => $usuarios,
+            'busqueda' => $request->nombre ?? '',
         ]);
     }
 }

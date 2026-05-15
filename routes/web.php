@@ -64,6 +64,8 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->
 
     //Dashboard
     Route::get('/dashboard', [GestionController::class, 'mostrar_dashboard'])->name('gestion.dashboard'); //Ruta para mostrar el dashboard
+    
+    Route::get('/usuarios', [GestionController::class, 'ver_usuario_especifico'])->name('gestion.ver_usuario_especifico'); //Ruta para ver/buscar usuarios
 });
 
 //Grupo para Técnico (Gestión)
