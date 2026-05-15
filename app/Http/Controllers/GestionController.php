@@ -21,7 +21,7 @@ class GestionController extends Controller {
     /**
      * @author Rafael Osuna
      * @return \Illuminate\View\View
-     * Muestra la página de inicio de la gestión de simulacros.
+     * Muestra la pagina de inicio de la gestión de simulacros.
      */
     public function inicio() {
         $modos = Modo::all(); //Obtiene todos los modos de simulacro
@@ -54,7 +54,7 @@ class GestionController extends Controller {
             $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
             $query->orderBy('nota', $direccion);
         } else {
-            $query->orderBy('created_at', 'DESC'); //Por defecto los más recientes
+            $query->orderBy('created_at', 'DESC'); //Por defecto los mas recientes
         }
 
         $conversaciones = $query->get();
@@ -75,7 +75,7 @@ class GestionController extends Controller {
             return redirect()->back()->with('error', 'No se encontró la transcripción.');
         }
 
-        // Intentamos decodificar el JSON; si no es JSON válido, lo tratamos como texto plano
+        // Intentamos decodificar el JSON; si no es JSON valido, lo tratamos como texto plano
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
         $es_texto_plano = ($datos_transcripcion === null && !empty($conversacion->transcripcion));
 
@@ -431,7 +431,7 @@ class GestionController extends Controller {
             }
         }
 
-        //Cálculo de nota sobre 10
+        //Calculo de nota sobre 10
         $nota = ($total > 0) ? ($correctas / $total) * 10 : 0; 
 
         $modo = $request->attributes->get('modo_simulacro');
@@ -543,7 +543,7 @@ class GestionController extends Controller {
         
         $total_pdfs = Pdf::count(); //Total de PDFs registrados
 
-        //Datos para el gráfico: Simulacros por modo
+        //Datos para el grafico: Simulacros por modo
         $simulacros_por_modo = Conversacione::selectRaw('modo_id, COUNT(*) as total, ROUND(AVG(nota), 1) as nota_media')
             ->groupBy('modo_id')
             ->orderByDesc('total')
@@ -555,7 +555,7 @@ class GestionController extends Controller {
         $chart_totales = $simulacros_por_modo->pluck('total')->toArray();
         $chart_notas = $simulacros_por_modo->pluck('nota_media')->toArray();
 
-        //Datos para el gráfico de tarta: simulacros por tipo (voz / texto)
+        //Datos para el grafico de tarta: simulacros por tipo (voz / texto)
         $por_tipo = Conversacione::selectRaw('modos.tipo, COUNT(*) as total')
             ->join('modos', 'conversaciones.modo_id', '=', 'modos.id')
             ->groupBy('modos.tipo')
@@ -583,22 +583,66 @@ class GestionController extends Controller {
      * @author Alonso Coronado Alcalde
      * @param Request $request
      * @return \Illuminate\View\View
-     * Muestra y/o filtra usuarios por nombre, con sus estadísticas de simulacros.
+     * Muestra y filtra usuarios por nombre, con sus estadisticas de simulacros.
      */
     public function ver_usuario_especifico(Request $request) {
-        $query = User::withCount('conversaciones')          // nº de simulacros realizados
-                     ->withAvg('conversaciones', 'nota');  // nota media
+        $query = User::withCount('conversaciones') //nº de simulacros realizados
+                     ->withAvg('conversaciones', 'nota'); //nota media
 
-        // Filtro por nombre si se ha enviado
+        //Filtro por nombre si se ha enviado
         if ($request->filled('nombre')) {
             $query->where('name', 'like', '%' . $request->nombre . '%');
         }
 
         $usuarios = $query->orderBy('name')->get();
+        $graficos = null;
+
+        // Si la búsqueda devuelve exactamente un usuario, preparamos los datos de sus graficos
+        if ($usuarios->count() === 1) {
+            $user = $usuarios->first();
+
+            //Grafico de tarta: Aprobados y Suspensos
+            $aprobados = Conversacione::where('usuario_id', $user->id)->where('nota', '>=', 5)->count();
+            $suspensos = Conversacione::where('usuario_id', $user->id)->where('nota', '<', 5)->count();
+
+            //Grafico Evolucion Diaria (ultimos 30 dias)
+            $diaria = Conversacione::where('usuario_id', $user->id)
+                ->where('created_at', '>=', Carbon::now()->subDays(30))
+                ->selectRaw('DATE(created_at) as fecha, COUNT(*) as total, ROUND(AVG(nota), 1) as nota_media')
+                ->groupBy('fecha')
+                ->orderBy('fecha')
+                ->get();
+
+            //Grafico Rendimiento Mensual (ultimos 12 meses)
+            $mensual = Conversacione::where('usuario_id', $user->id)
+                ->where('created_at', '>=', Carbon::now()->subMonths(12))
+                ->selectRaw('DATE_FORMAT(created_at, "%Y-%m") as mes, COUNT(*) as total, ROUND(AVG(nota), 1) as nota_media')
+                ->groupBy('mes')
+                ->orderBy('mes')
+                ->get();
+
+            $graficos = [
+                'donut' => [
+                    'aprobados' => $aprobados,
+                    'suspensos' => $suspensos
+                ],
+                'diaria' => [
+                    'labels' => $diaria->pluck('fecha')->map(fn($f) => Carbon::parse($f)->format('d/m'))->toArray(),
+                    'totales' => $diaria->pluck('total')->toArray(),
+                    'notas' => $diaria->pluck('nota_media')->toArray(),
+                ],
+                'mensual' => [
+                    'labels' => $mensual->pluck('mes')->map(fn($m) => Carbon::createFromFormat('Y-m', $m)->translatedFormat('M Y'))->toArray(),
+                    'totales' => $mensual->pluck('total')->toArray(),
+                    'notas' => $mensual->pluck('nota_media')->toArray(),
+                ]
+            ];
+        }
 
         return view('gestion.ver_usuario_especifico', [
             'usuarios' => $usuarios,
             'busqueda' => $request->nombre ?? '',
+            'graficos' => $graficos,
         ]);
     }
 }
