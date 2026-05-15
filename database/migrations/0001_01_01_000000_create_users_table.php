@@ -12,13 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
+            $table->id(); //Id del usuario
+            $table->string('name'); //Nombre del usuario
+            $table->string('email')->unique(); //Email del usuario
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('password'); //Contraseña del usuario
+            $table->enum('rol',['tecnico','jefe_tecnico','admin'])->default('tecnico'); //Rol del usuario, por defecto es tecnico
             $table->rememberToken();
             $table->timestamps();
+            $table->text('google2fa_secret')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -45,5 +47,9 @@ return new class extends Migration
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('google2fa_secret');
+        });
     }
 };
