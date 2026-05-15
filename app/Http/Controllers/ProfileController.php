@@ -12,6 +12,8 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
+     * @author Rafael Osuna
+     * @param Request $request
      * @return \Illuminate\Contracts\View\View
      * Muestra el formulario de perfil del usuario.
      */
@@ -23,6 +25,8 @@ class ProfileController extends Controller
     }
 
     /**
+     * @author Rafael Osuna
+     * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      * Actualiza la información del perfil del usuario.
      */
@@ -44,6 +48,8 @@ class ProfileController extends Controller
     }
 
     /**
+     * @author Rafael Osuna
+     * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      * Elimina la cuenta del usuario.
      */

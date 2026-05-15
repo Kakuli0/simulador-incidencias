@@ -55,24 +55,8 @@ class TecnicoController extends Controller {
         return view('tecnico.ver_simulacros', compact('conversacion_user', 'modosDistintos'));
     }
 
-    public function ver_transcripcion($id) {
-        $user = Auth::user();
-
-        $conversacion = DB::table('conversaciones')
-            ->join('modos', 'conversaciones.modo_id', '=', 'modos.id')
-            ->where('conversaciones.usuario_id', $user->id)
-            ->where('conversaciones.id', $id)
-            ->select([
-                'conversaciones.*',
-                'modos.nombre as modo_nombre',
-                'modos.dificultad as modo_dificultad',
-                'modos.tipo as modo_tipo'
-            ])
-            ->first();
-
-        if (!$conversacion) {
-            return redirect()->back()->with('error', 'Examen no encontrado.');
-        }
+    public function ver_transcripcion(\Illuminate\Http\Request $request, $id) {
+        $conversacion = $request->conversacion_propia;
 
         // Decodificamos la transcripción según el tipo
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
@@ -85,7 +69,7 @@ class TecnicoController extends Controller {
     }
 
     /**
-     * @author Alonso Coronado Alcalde
+     * @author Rafael Osuna
      * @param DynamicRequestValidator $request
      * @return \Illuminate\View\View
      * Realiza un simulacro de examen de texto.
@@ -93,16 +77,9 @@ class TecnicoController extends Controller {
     public function realizar_simulacro(DynamicRequestValidator $request) {
         $user = Auth::user();
 
-        $asignacion = Asignacion::where('user_id', $user->id)
-            ->where('modo_id', $request->modo_id)
-            ->where('estado', 'pendiente')
-            ->first();
+        $asignacion = $request->asignacion_pendiente;
 
-        if (!$asignacion) {
-            return redirect()->route('tecnico.inicio')->with('error', 'No tienes permiso para realizar este simulacro o ya ha sido completado.');
-        }
-
-        $modo = Modo::findOrFail($request->modo_id);
+        $modo = $request->modo_simulacro;
         
         $examen = null;
         if ($modo->tipo === 'texto') {
@@ -117,19 +94,15 @@ class TecnicoController extends Controller {
     }
 
     /**
-     * Corrige el simulacro y muestra la nota
+     * @author Rafael Osuna
+     * @param DynamicRequestValidator $request
+     * @return \Illuminate\View\View
+     * Corrige el simulacro de texto y muestra la nota obtenida
      */
     public function corregir(DynamicRequestValidator $request) {
-        $asignacion = Asignacion::where('user_id', Auth::id())
-            ->where('modo_id', $request->modo_id)
-            ->where('estado', 'pendiente')
-            ->first();
+        $asignacion = $request->asignacion_pendiente;
 
-        if (!$asignacion) {
-            return redirect()->route('tecnico.inicio')->with('error', 'No tienes una asignación pendiente para este simulacro.');
-        }
-
-        $modo = Modo::findOrFail($request->modo_id);
+        $modo = $request->modo_simulacro;
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
         
@@ -176,20 +149,16 @@ class TecnicoController extends Controller {
     }
 
     /**
-     * Finaliza un simulacro de voz
+     * @author Rafael Osuna
+     * @param DynamicRequestValidator $request
+     * @return \Illuminate\Http\RedirectResponse
+     * Finaliza un simulacro de voz, evalúa la conversación y guarda el resultado
      */
     public function finalizar_voz(DynamicRequestValidator $request) {
-        $modo = Modo::find($request->modo_id);
+        $modo = $request->modo_simulacro;
         $history = json_decode($request->history, true) ?? [];
 
-        $asignacion = Asignacion::where('user_id', Auth::id())
-            ->where('modo_id', $request->modo_id)
-            ->where('estado', 'pendiente')
-            ->first();
-
-        if (!$asignacion) {
-            return redirect()->route('tecnico.inicio')->with('error', 'No tienes una asignación pendiente para este simulacro.');
-        }
+        $asignacion = $request->asignacion_pendiente;
 
         $evaluacion = PromptService::evaluarConversacion($modo, $history);
 

@@ -67,24 +67,8 @@ class GestionController extends Controller {
      * @return \Illuminate\View\View
      * Muestra la transcripción de un simulacro.
      */
-    public function ver_transcripcion($id) {
-        $conversacion = DB::table('conversaciones') //Obtiene la transcripción del simulacro
-            ->join('modos', 'conversaciones.modo_id', '=', 'modos.id') //Une la tabla de modos
-            ->join('users', 'conversaciones.usuario_id', '=', 'users.id') //Une la tabla de usuarios
-            ->where('conversaciones.id', $id) //Filtra por el ID del simulacro
-            ->select([
-                'conversaciones.*',
-                'modos.nombre as modo_nombre',
-                'modos.dificultad as modo_dificultad',
-                'modos.tipo as modo_tipo',
-                'users.name as usuario_nombre'
-            ])
-            ->first();
-        
-        //Si no se encuentra la transcripción
-        if (!$conversacion) {
-            return redirect()->back()->with('error', 'Examen no encontrado.');
-        }
+    public function ver_transcripcion(Request $request, $id) {
+        $conversacion = $request->conversacion_detalle;
 
         // Decodificamos la transcripción según el tipo
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
@@ -393,8 +377,8 @@ class GestionController extends Controller {
      * Muestra la vista de simulacro para realizar el simulacro seleccionado en el inicio de gestión.
      */
     public function realizar_simulacro(Request $request) {
-        //Obtenemos el modo de simulacro mediante el ID recibido por la URL
-        $modo = Modo::findOrFail($request->modo_id); 
+        //Obtenemos el modo de simulacro mediante el middleware
+        $modo = $request->modo_simulacro; 
         
         $examen = null; 
         //Si el modo es de tipo texto, limpiamos y decodificamos el JSON del prompt para generar las preguntas
@@ -439,7 +423,7 @@ class GestionController extends Controller {
         //Cálculo de nota sobre 10
         $nota = ($total > 0) ? ($correctas / $total) * 10 : 0; 
 
-        $modo = Modo::findOrFail($request->modo_id); 
+        $modo = $request->modo_simulacro; 
         $observaciones = PromptService::evaluarExamen($modo, $examen, $respuestas, $nota);
 
         //Registro de la conversación en la BD
@@ -471,12 +455,7 @@ class GestionController extends Controller {
      * Finaliza un simulacro de voz, solicita evaluación a la IA y guarda resultados.
      */
     public function finalizar_voz(Request $request) {
-        $request->validate([
-            'modo_id' => 'required|exists:modos,id',
-            'history' => 'nullable|string' 
-        ]);
-
-        $modo = Modo::find($request->modo_id);
+        $modo = $request->modo_simulacro;
         $history = json_decode($request->history, true) ?? [];
 
         //Llamada al servicio de IA para evaluar la conversación de voz
