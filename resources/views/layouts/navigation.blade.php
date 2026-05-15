@@ -1,6 +1,6 @@
-<nav x-data="{ open: false }" class="bg-[#2a2a2a] shadow-[0_10px_30px_rgba(0,0,0,0.5)] sticky top-2 z-50 mt-4 mx-4 rounded-2xl border border-white/5">
+<nav x-data="{ open: false }" class="bg-[#2a2a2a] shadow-[0_10px_30px_rgba(0,0,0,0.5)] sticky top-2 z-50 mt-4 mx-2 rounded-2xl border border-white/5">
     <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
                 <!-- Logo -->
@@ -34,6 +34,10 @@
                             <a href="{{ route('gestion.subirPDF') }}"
                                 class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.subirPDF') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
                                 {{ __('Subir PDFs') }}
+                            </a>
+                            <a href="{{ route('gestion.dashboard') }}"
+                                class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.dashboard') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
+                                {{ __('Dashboard') }}
                             </a>
                         @endif
                     @endif
@@ -124,6 +128,9 @@
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('gestion.subirPDF')" :active="request()->routeIs('gestion.subirPDF')">
                         {{ __('Subir PDFs') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('gestion.dashboard')" :active="request()->routeIs('gestion.dashboard')">
+                        {{ __('Dashboard') }}
                     </x-responsive-nav-link>
                 @endif
             @endif
