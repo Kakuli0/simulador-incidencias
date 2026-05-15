@@ -16,7 +16,7 @@ class TwoFactorController extends Controller {
      * @return \Illuminate\Contracts\View\View
      * Muestra el formulario de configuración de 2FA.
      */
-    public function show() {
+    public function mostrar() {
         $user = Auth::user(); //Obtiene el usuario logueado
         $google2fa_url = null; //URL del código QR
         $secret = null; //Secreto del 2FA
@@ -58,7 +58,7 @@ class TwoFactorController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Activa el 2FA definitivamente.
      */
-    public function activate(DynamicRequestValidator $request) {
+    public function activar(DynamicRequestValidator $request) {
         /** @var \App\Models\User $user */
         $user = Auth::user(); //Obtiene el usuario logueado
         $secret = session('google2fa_secret'); //Obtiene el secreto de la sesion
@@ -70,7 +70,7 @@ class TwoFactorController extends Controller {
             session()->forget('google2fa_secret'); //Elimina el secreto de la sesion
             
             //Redirige a la vista de perfil con el mensaje de exito
-            return redirect()->route('profile.edit')->with('status', 'two-factor-enabled'); 
+            return redirect()->route('profile.editar_perfil')->with('status', 'two-factor-enabled'); 
         }
 
         //Redirige a la vista de perfil con el error
@@ -82,14 +82,14 @@ class TwoFactorController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Desactiva el 2FA.
      */
-    public function deactivate() {
+    public function desactivar() {
         /** @var \App\Models\User $user */
         $user = Auth::user(); //Obtiene el usuario logueado
         $user->google2fa_secret = null; //Elimina el secreto del usuario
         $user->save(); //Guarda el usuario
 
         //Redirige a la vista de perfil con el mensaje de exito
-        return redirect()->route('profile.edit')->with('status', 'two-factor-disabled');
+        return redirect()->route('profile.editar_perfil')->with('status', 'two-factor-disabled');
     }
 
     /**
@@ -97,7 +97,7 @@ class TwoFactorController extends Controller {
      * @return \Illuminate\Contracts\View\View
      * Muestra el formulario de verificación de 2FA durante el login.
      */
-    public function verifyShow() {
+    public function verificar_vista() {
         //Si la sesion esta verificada, redirige al dashboard
         if (session(config('google2fa.session_var') . '.auth_passed')) {
             return redirect()->route('dashboard');
@@ -112,7 +112,7 @@ class TwoFactorController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Gestiona el post de verificación de 2FA durante el login.
      */
-    public function verifyPost(DynamicRequestValidator $request) {
+    public function verificar_subida(DynamicRequestValidator $request) {
         $user = Auth::user(); //Obtiene el usuario logueado
 
         //Comprueba si el secreto es correcto

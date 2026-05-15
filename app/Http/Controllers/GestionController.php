@@ -123,7 +123,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Almacena un nuevo modo de simulacro
      */
-    public function store_modo(DynamicRequestValidator $request) {
+    public function guardar_modo(DynamicRequestValidator $request) {
         try {
             $data = $request->only(['nombre', 'descripcion', 'dificultad', 'tipo', 'prompt']);
             
@@ -181,7 +181,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Elimina un modo de simulacro
      */
-    public function destroy_modo(Modo $modo) {
+    public function eliminar_modo(Modo $modo) {
         //Intenta eliminar el modo de simulacro
         try {
             $modo->delete(); //Elimina el modo de simulacro
@@ -197,7 +197,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\JsonResponse
      * Obtiene un modo de simulacro por su ID
      */
-    public function get_modo(Modo $modo) {
+    public function obtener_modo(Modo $modo) {
         return response()->json($modo); //Devuelve el modo de simulacro en formato JSON
     }
 
@@ -260,9 +260,9 @@ class GestionController extends Controller {
      * @return \Illuminate\View\View
      * Muestra la vista de crear usuarios
      */
-    public function crear_usuarios() {
+    public function crear_usuario() {
         $usuarios=User::all();
-        return view('gestion.crear_usuarios', compact('usuarios'));
+        return view('gestion.crear_usuario', compact('usuarios'));
     }
 
     /**
@@ -271,7 +271,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Almacena un nuevo usuario
      */
-    public function store_usuarios(DynamicRequestValidator $request) {
+    public function guardar_usuario(DynamicRequestValidator $request) {
         try {
             //Crea el usuario
             User::create([
@@ -282,7 +282,7 @@ class GestionController extends Controller {
             ]);
 
             //Redirige a la vista de crear usuarios con el mensaje de exito
-            return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario creado exitosamente');
+            return redirect()->route('gestion.crear_usuario')->with('success', 'Usuario creado exitosamente');
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Error al crear el usuario: ' . $e->getMessage());
         }
@@ -295,7 +295,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Actualiza un usuario existente
      */
-    public function update_usuarios(DynamicRequestValidator $request, User $user) {
+    public function actualizar_usuario(DynamicRequestValidator $request, User $user) {
         try {
             $user->name = $request->name;
             $user->email = $request->email;
@@ -307,7 +307,7 @@ class GestionController extends Controller {
 
             $user->save();
 
-            return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario actualizado exitosamente');
+            return redirect()->route('gestion.crear_usuario')->with('success', 'Usuario actualizado exitosamente');
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Error al actualizar el usuario: ' . $e->getMessage());
         }
@@ -319,14 +319,14 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Elimina un usuario
      */
-    public function destroy_usuarios(User $user) {
+    public function eliminar_usuario(User $user) {
         if ($user->id === Auth::id()) {
             return redirect()->back()->with('error', 'No puedes eliminarte a ti mismo.');
         }
 
         $user->delete();
 
-        return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario eliminado exitosamente');
+        return redirect()->route('gestion.crear_usuario')->with('success', 'Usuario eliminado exitosamente');
     }
 
     /**
@@ -335,7 +335,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\JsonResponse
      * Busca usuarios por nombre
      */
-    public function buscar_usuarios(Request $request) {
+    public function buscar_usuario(Request $request) {
         $buscar = $request->query('buscar'); //Obtiene el nombre del usuario a buscar
         $usuarios = User::where('name', 'LIKE', "%{$buscar}%")->get(); //Busca los usuarios por nombre
         return response()->json($usuarios); //Devuelve los usuarios en formato JSON
@@ -346,10 +346,10 @@ class GestionController extends Controller {
      * @return \Illuminate\View\View
      * Asigna un simulacro a un usuario
      */
-    public function asignarSimulacro() {
+    public function asignar_simulacro() {
         $modos = Modo::all(); //Obtiene todos los modos de simulacro
         $tecnicos = User::where('rol', 'tecnico')->get(); //Obtiene todos los usuarios con rol de tecnico
-        return view('gestion.asignarSimulacro', compact('modos', 'tecnicos')); //Devuelve la vista de asignar simulacro
+        return view('gestion.asignar_simulacro', compact('modos', 'tecnicos')); //Devuelve la vista de asignar simulacro
     }
 
     /**
@@ -358,7 +358,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Almacena una asignación de simulacro
      */
-    public function store_asignacion(DynamicRequestValidator $request) {
+    public function guardar_asignacion(DynamicRequestValidator $request) {
         //Intenta crear la asignación
         try {
             // Verificar si el usuario ya tiene este modo asignado
@@ -384,8 +384,6 @@ class GestionController extends Controller {
         }
     }
 
-
-    //PARA QUE PUEDAN REALIZAR LOS SIMULACROS 
     /**
      * @author Rafael Osuna / Adaptado para Gestión
      * @param Request $request
@@ -495,8 +493,8 @@ class GestionController extends Controller {
     }
 
 
-    public function subirPDF() {
-        return view('gestion.subirpdf'); //Devuelve la vista de subirPDF
+    public function subir_pdf() {
+        return view('gestion.subir_pdf'); //Devuelve la vista de subir_pdf
     }
 
     /**
@@ -505,7 +503,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Almacena el contenido de un PDF en la tabla pdfs como texto.
      */
-    public function storePDF(DynamicRequestValidator $request) {
+    public function guardar_pdf(DynamicRequestValidator $request) {
         try {
             $parser = new Parser();
             $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());

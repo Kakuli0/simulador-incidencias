@@ -17,7 +17,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('gestion.storePDF') }}" method="POST" enctype="multipart/form-data" class="max-w-xl mx-auto bg-gray-50 p-8 rounded-lg border border-gray-200">
+                    <form action="{{ route('gestion.guardar_pdf') }}" method="POST" enctype="multipart/form-data" class="max-w-xl mx-auto bg-gray-50 p-8 rounded-lg border border-gray-200">
                         @csrf
                         <div class="mb-6">
                             <label for="nombrePDF" class="block text-sm font-medium text-gray-700 mb-2">Nombre del PDF:</label>

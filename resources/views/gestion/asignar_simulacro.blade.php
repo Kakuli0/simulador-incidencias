@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="py-12 bg-[#d5f0ef] dark:bg-gray-900 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <form id="form-asignar" action="{{ route('gestion.store_asignacion') }}" method="POST">
+            <form id="form-asignar" action="{{ route('gestion.guardar_asignacion') }}" method="POST">
                 @csrf
                 <input type="hidden" name="user_id" id="user_id_hidden">
                 <input type="hidden" name="modo_id" id="modo_id_hidden">

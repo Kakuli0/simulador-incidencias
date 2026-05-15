@@ -15,9 +15,9 @@ class ProfileController extends Controller
      * @return \Illuminate\Contracts\View\View
      * Muestra el formulario de perfil del usuario.
      */
-    public function edit(Request $request): View {
+    public function editar_perfil(Request $request): View {
         //Devuelve la vista de perfil con el usuario
-        return view('profile.edit', [
+        return view('profile.editar_perfil', [
             'user' => $request->user(),
         ]);
     }
@@ -26,7 +26,7 @@ class ProfileController extends Controller
      * @return \Illuminate\Http\RedirectResponse
      * Actualiza la información del perfil del usuario.
      */
-    public function update(DynamicRequestValidator $request): RedirectResponse {
+    public function actualizar_perfil(DynamicRequestValidator $request): RedirectResponse {
         $user = $request->user();
 
         //Solo permitimos actualizar si el usuario es administrador
@@ -40,14 +40,15 @@ class ProfileController extends Controller
             $user->save();
         }
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.editar_perfil')->with('status', 'profile-updated');
     }
 
     /**
      * @return \Illuminate\Http\RedirectResponse
      * Elimina la cuenta del usuario.
      */
-    public function destroy(DynamicRequestValidator $request): RedirectResponse {
+    public function eliminar_perfil(DynamicRequestValidator $request): RedirectResponse {
+
         $user = $request->user(); //Obtiene el usuario logueado
 
         Auth::logout(); //Cierra la sesion

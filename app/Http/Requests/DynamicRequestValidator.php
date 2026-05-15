@@ -28,7 +28,7 @@ class DynamicRequestValidator extends FormRequest {
 
         switch ($routeName) {
             //GESTIÓN DE USUARIOS (ADMIN) 
-            case 'gestion.store_usuarios':
+            case 'gestion.guardar_usuario':
                 return [
                     'name' => 'required|string|max:255',
                     'email' => 'required|string|email|max:255|unique:users,email',
@@ -36,7 +36,7 @@ class DynamicRequestValidator extends FormRequest {
                     'rol' => 'required|in:tecnico,jefe_tecnico,admin',
                 ];
 
-            case 'gestion.update_usuarios':
+            case 'gestion.actualizar_usuario':
                 $targetUserId = $this->route('user'); //En Laravel Breeze suele ser el nombre del parámetro
                 return [
                     'name' => 'required|string|max:255',
@@ -58,14 +58,14 @@ class DynamicRequestValidator extends FormRequest {
                     'datos_extras' => 'nullable|string',
                 ];
 
-            case 'gestion.storePDF':
+            case 'gestion.guardar_pdf':
                 return [
                     'nombrePDF' => 'required|string|max:255|unique:pdfs,nombre',
                     'pdf_file' => 'required|file|mimes:pdf|max:20480',
                 ];
 
             //ASIGNACIONES 
-            case 'gestion.store_asignacion':
+            case 'gestion.guardar_asignacion':
                 return [
                     'user_id' => 'required|exists:users,id',
                     'modo_id' => 'required|exists:modos,id',
@@ -87,7 +87,7 @@ class DynamicRequestValidator extends FormRequest {
                     'history' => 'nullable|string', 
                 ];
 
-            case 'speech.transcribe':
+            case 'speech.transcribir':
                 return [
                     'text' => 'nullable|string',
                     'modo_id' => 'required|exists:modos,id',
@@ -95,16 +95,16 @@ class DynamicRequestValidator extends FormRequest {
                 ];
 
             //PERFIL Y SEGURIDAD 
-            case 'profile.update':
+            case 'profile.actualizar_perfil':
                 return [
                     'name' => 'required|string|max:255',
                     'email' => 'required|string|email|max:255|unique:users,email,' . $userId,
                 ];
-            case 'profile.destroy':
+            case 'profile.eliminar_perfil':
                 return [
                     'password' => 'required|current_password',
                 ];
-            case '2fa.activate':
+            case '2fa.activar':
             case '2fa.verify':
                 return [
                     'one_time_password' => 'required|string',

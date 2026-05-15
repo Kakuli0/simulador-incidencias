@@ -34,7 +34,7 @@
                                 {{ __('O introduce esta clave manualmente: ') }} <span class="font-mono font-bold">{{ $secret }}</span>
                             </p>
 
-                            <form method="POST" action="{{ route('2fa.activate') }}" class="mt-6 space-y-6">
+                            <form method="POST" action="{{ route('2fa.activar') }}" class="mt-6 space-y-6">
                                 @csrf
 
                                 <div>
@@ -59,7 +59,7 @@
                                 </div>
                             </div>
 
-                            <form method="POST" action="{{ route('2fa.deactivate') }}" class="mt-6">
+                            <form method="POST" action="{{ route('2fa.desactivar') }}" class="mt-6">
                                 @csrf
                                 @method('DELETE')
 

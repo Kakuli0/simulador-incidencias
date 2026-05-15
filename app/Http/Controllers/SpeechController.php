@@ -12,7 +12,7 @@ class SpeechController extends Controller {
      * @return \Illuminate\Http\JsonResponse
      * Transcribe el audio del usuario.
      */
-    public function transcribe(DynamicRequestValidator $request) {
+    public function transcribir(DynamicRequestValidator $request) {
         //Obtiene el texto del usuario
         $transcribedText = $request->text ?? '';
         $aiResponse = null;

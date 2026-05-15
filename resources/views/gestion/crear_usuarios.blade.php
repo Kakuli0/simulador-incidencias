@@ -22,7 +22,7 @@
                         </p>
                     </header>
 
-                    <form id="user-form" action="{{ route('gestion.store_usuarios') }}" method="POST" class="mt-6 space-y-6 max-w-xl">
+                    <form id="user-form" action="{{ route('gestion.guardar_usuario') }}" method="POST" class="mt-6 space-y-6 max-w-xl">
                         @csrf
                         <div id="method-field"></div>
 
@@ -116,7 +116,7 @@
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                                 </button>
                                                 @if($usuario->id !== Auth::id())
-                                                    <form action="{{ route('gestion.destroy_usuarios', $usuario->id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este usuario?')">
+                                                    <form action="{{ route('gestion.eliminar_usuario', $usuario->id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este usuario?')">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="text-red-500 hover:text-red-700 transition-colors" title="Eliminar">
@@ -163,7 +163,7 @@
             document.getElementById('rol').value = user.rol;
             
             // Cambiar acción del formulario
-            form.action = `{{ url('/gestion/update_usuarios') }}/${user.id}`;
+            form.action = `{{ url('/gestion/actualizar_usuario') }}/${user.id}`;
             methodField.innerHTML = '<input type="hidden" name="_method" value="PATCH">';
             
             // Password ya no es obligatorio al editar
@@ -196,7 +196,7 @@
             clearTimeout(timeout);
             timeout = setTimeout(() => {
                 const buscar = this.value;
-                fetch(`{{ route('gestion.buscar_usuarios') }}?buscar=${buscar}`)
+                fetch(`{{ route('gestion.buscar_usuario') }}?buscar=${buscar}`)
                     .then(response => response.json())
                     .then(usuarios => {
                         const tbody = document.getElementById('tabla-usuarios');
@@ -209,7 +209,7 @@
                            
                             const isCurrentUser = usuario.id == {{ Auth::id() }};
                             const deleteForm = isCurrentUser ? '' : `
-                                <form action="{{ url('/gestion/destroy_usuarios') }}/${usuario.id}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este usuario?')">
+                                <form action="{{ url('/gestion/eliminar_usuario') }}/${usuario.id}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este usuario?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-500 hover:text-red-700 transition-colors" title="Eliminar">

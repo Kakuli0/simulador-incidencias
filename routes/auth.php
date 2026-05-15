@@ -36,7 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])->name('password.confirm'); //Ruta para confirmar la contraseña
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']); //Ruta para guardar la confirmacion de la contraseña
 
-    Route::put('password', [PasswordController::class, 'update'])->name('password.update'); //Ruta para actualizar la contraseña
+    Route::put('password', [PasswordController::class, 'actualizar_perfil'])->name('password.actualizar_perfil'); //Ruta para actualizar la contraseña
 
-    Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout'); //Ruta para cerrar sesion
+    Route::post('logout', [AuthenticatedSessionController::class, 'eliminar_perfil'])->name('logout'); //Ruta para cerrar sesion
 });
