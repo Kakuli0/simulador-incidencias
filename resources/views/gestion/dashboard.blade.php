@@ -1,6 +1,21 @@
 <x-app-layout>
-    <main class="py-8 px-6">
-        <!-- Fila de recuadros -->
+    <main class="py-8 px-6 space-y-6">
+        <script>
+            window.datosDashboard = {
+                //Datos para el grafico de barras+línea: top 10 modos
+                labels: @json($chart_labels),
+                totales: @json($chart_totales),
+                notas: @json($chart_notas),
+
+                //Datos para el grafico de tarta: voz vs texto
+                tipo: {
+                    voz: {{ $chart_tipo['voz'] }},
+                    texto: {{ $chart_tipo['texto'] }}
+                }
+            };
+        </script>
+
+        <!-- Tarjetas estadisticas -->
         <div class="flex flex-wrap gap-4">
 
             <!-- Tarjeta: Total Usuarios -->
@@ -46,32 +61,25 @@
 
         <!-- Graficos -->
         <div class="flex flex-wrap gap-4">
-            <!-- Segun la cantidad de modos, cuantos simulacros se han hecho en cada modo -->
-            
+
+            <!-- Grafico 1: Simulacros por Modo y nota media -->
+            <div class="flex-1 min-w-[320px] bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-4">Simulacros por Modo (Top 10)</p>
+                <div class="relative h-64">
+                    <canvas id="graficoModos"></canvas>
+                </div>
+            </div>
+
+            <!-- Grafico 2: Voz y Texto -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 w-64">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-4">Tipo de Simulacro</p>
+                <div class="relative h-64">
+                    <canvas id="graficoTipo"></canvas>
+                </div>
+            </div>
+
         </div>
 
-        <br>
-        <br>
-        <br>
-
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-
-        
-    </main>
-
-    <footer class="py-8 px-6">
         <!-- Fila de botones -->
         <div class="flex flex-wrap gap-4">
             <!-- Boton de ver usuarios -->
@@ -94,5 +102,12 @@
                 <p class="text-[18px] font-bold uppercase tracking-widest text-gray-500">Ver PDFs</p>
             </a>
         </div>
-    </footer>
+
+    </main>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Graficos -->
+    <script src="{{ asset('js/dashboardGraficos.js') }}"></script>
 </x-app-layout>
