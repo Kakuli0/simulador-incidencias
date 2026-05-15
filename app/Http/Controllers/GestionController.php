@@ -10,11 +10,12 @@ use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
 use App\Models\Modo;
 use App\Models\Asignacion;
-use Illuminate\Support\Facades\DB;
 use Exception;
 use App\Models\Pdf;
 use Smalot\PdfParser\Parser;
 use Illuminate\Support\Facades\Auth;
+
+use Carbon\Carbon; 
 
 class GestionController extends Controller {
     /**
@@ -531,6 +532,23 @@ class GestionController extends Controller {
      * Redirige al dashboard.
      */
     public function mostrar_dashboard() {
-        return view('gestion.dashboard'); //Devuelve la vista del dashboard
+        $fecha_actual = Carbon::now()->startOfDay(); //Fecha actual
+
+        $total_simulacros = Conversacione::count(); //Total de simulacros realizados
+        $total_simulacros_hoy = Conversacione::where('created_at', '>=', $fecha_actual)->count(); //Total de simulacros realizados hoy
+        
+        $total_usuarios = User::count(); //Total de usuarios registrados
+        
+        $total_modos = Modo::count(); //Total de modos de simulacro registrados
+        
+        $total_pdfs = Pdf::count(); //Total de PDFs registrados
+        
+        return view('gestion.dashboard', [
+            'total_simulacros' => $total_simulacros,
+            'total_simulacros_hoy' => $total_simulacros_hoy,
+            'total_usuarios' => $total_usuarios,
+            'total_modos' => $total_modos,
+            'total_pdfs' => $total_pdfs,
+        ]); //Devuelve la vista del dashboard
     }
 }
