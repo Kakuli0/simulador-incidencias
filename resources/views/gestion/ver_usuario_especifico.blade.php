@@ -36,18 +36,18 @@
             <script>
                 window.datosUsuario = {
                     donut: {
-                        aprobados: {{ $graficos['donut']['aprobados'] }},
-                        suspensos: {{ $graficos['donut']['suspensos'] }}
+                        aprobados: {{ $graficos['donut']['aprobados'] ?? 0 }},
+                        suspensos: {{ $graficos['donut']['suspensos'] ?? 0 }}
                     },
                     diaria: {
-                        labels: @json($graficos['diaria']['labels']),
-                        totales: @json($graficos['diaria']['totales']),
-                        notas: @json($graficos['diaria']['notas'])
+                        labels: {!! json_encode($graficos['diaria']['labels'] ?? []) !!},
+                        totales: {!! json_encode($graficos['diaria']['totales'] ?? []) !!},
+                        notas: {!! json_encode($graficos['diaria']['notas'] ?? []) !!}
                     },
                     mensual: {
-                        labels: @json($graficos['mensual']['labels']),
-                        totales: @json($graficos['mensual']['totales']),
-                        notas: @json($graficos['mensual']['notas'])
+                        labels: {!! json_encode($graficos['mensual']['labels'] ?? []) !!},
+                        totales: {!! json_encode($graficos['mensual']['totales'] ?? []) !!},
+                        notas: {!! json_encode($graficos['mensual']['notas'] ?? []) !!}
                     }
                 };
             </script>

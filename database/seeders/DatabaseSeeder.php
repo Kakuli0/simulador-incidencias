@@ -11,6 +11,8 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
+use Carbon\Carbon;
+
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
@@ -118,10 +120,15 @@ class DatabaseSeeder extends Seeder
             $modosAsignados = $allModos->random(rand(2, 5));
             
             foreach ($modosAsignados as $modo) {
+                // Generamos una fecha aleatoria en los últimos 6 meses
+                $randomDate = Carbon::now()->subDays(rand(0, 180))->subMinutes(rand(0, 1440));
+
                 $asignacion = Asignacion::create([
                     'user_id' => $tecnico->id,
                     'modo_id' => $modo->id,
-                    'estado' => 'completado' // Marcamos como completado si vamos a crear la conversación
+                    'estado' => 'completado',
+                    'created_at' => $randomDate,
+                    'updated_at' => $randomDate,
                 ]);
 
                 // Crear resultado (conversación) para el 80% de las asignaciones
@@ -130,8 +137,10 @@ class DatabaseSeeder extends Seeder
                         'usuario_id' => $tecnico->id,
                         'modo_id' => $modo->id,
                         'transcripcion' => "Transcripción simulada para el técnico " . $tecnico->name . " en el modo " . $modo->nombre,
-                        'nota' => rand(50, 100) / 10, // Nota entre 5.0 y 10.0
-                        'observacion' => "El técnico demostró buen manejo de la situación de " . $modo->nombre
+                        'nota' => rand(30, 100) / 10, // Rango de notas más amplio
+                        'observacion' => "El técnico demostró buen manejo de la situación de " . $modo->nombre,
+                        'created_at' => $randomDate->copy()->addMinutes(rand(10, 30)),
+                        'updated_at' => $randomDate->copy()->addMinutes(rand(10, 30)),
                     ]);
                 } else {
                     $asignacion->update(['estado' => 'pendiente']);
@@ -141,15 +150,17 @@ class DatabaseSeeder extends Seeder
 
         // Actividad para Admins y Jefes Técnicos
         foreach ($otrosUsuarios as $usuario) {
-            // Estos usuarios hacen simulacros directamente (o también podrían asignarse, pero el usuario no lo especificó para ellos)
             $modosHechos = $allModos->random(rand(1, 3));
             
             foreach ($modosHechos as $modo) {
-                // Aunque no sea obligatorio por la regla de técnicos, creamos asignación para consistencia si se desea
+                $randomDate = Carbon::now()->subDays(rand(0, 180))->subMinutes(rand(0, 1440));
+
                 Asignacion::create([
                     'user_id' => $usuario->id,
                     'modo_id' => $modo->id,
-                    'estado' => 'completado'
+                    'estado' => 'completado',
+                    'created_at' => $randomDate,
+                    'updated_at' => $randomDate,
                 ]);
 
                 Conversacione::create([
@@ -157,7 +168,9 @@ class DatabaseSeeder extends Seeder
                     'modo_id' => $modo->id,
                     'transcripcion' => "Prueba de sistema realizada por " . $usuario->name,
                     'nota' => rand(70, 100) / 10,
-                    'observacion' => "Simulación de control."
+                    'observacion' => "Simulación de control.",
+                    'created_at' => $randomDate->copy()->addMinutes(rand(5, 15)),
+                    'updated_at' => $randomDate->copy()->addMinutes(rand(5, 15)),
                 ]);
             }
         }

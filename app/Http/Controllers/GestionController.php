@@ -14,7 +14,8 @@ use Exception;
 use App\Models\Pdf;
 use Smalot\PdfParser\Parser;
 use Illuminate\Support\Facades\Auth;
-
+use Illuminate\Support\Facades\DB;
+use Illuminate\Contracts\View\View;
 use Carbon\Carbon; 
 
 class GestionController extends Controller {
@@ -531,33 +532,30 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Redirige al dashboard.
      */
-    public function mostrar_dashboard() {
+    public function mostrar_dashboard() : View {
         $fecha_actual = Carbon::now()->startOfDay(); //Fecha actual
 
-        $total_simulacros = Conversacione::count(); //Total de simulacros realizados
-        $total_simulacros_hoy = Conversacione::where('created_at', '>=', $fecha_actual)->count(); //Total de simulacros realizados hoy
-        
-        $total_usuarios = User::count(); //Total de usuarios registrados
-        
-        $total_modos = Modo::count(); //Total de modos de simulacro registrados
-        
-        $total_pdfs = Pdf::count(); //Total de PDFs registrados
+        $total_usuarios = User::count();
+        $total_simulacros_hoy = Conversacione::where('created_at', '>=', $fecha_actual)->count();
+        $total_simulacros = Conversacione::count();
+        $total_modos = Modo::count();
+        $total_pdfs = Pdf::count();
 
-        //Datos para el grafico: Simulacros por modo
-        $simulacros_por_modo = Conversacione::selectRaw('modo_id, COUNT(*) as total, ROUND(AVG(nota), 1) as nota_media')
-            ->groupBy('modo_id')
+        // Datos para el grafico: Simulacros por modo (Top 10)
+        $simulacros_por_modo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
+            ->select('modos.nombre', DB::raw('COUNT(*) as total'), DB::raw('ROUND(AVG(nota), 1) as nota_media'))
+            ->groupBy('modos.nombre')
             ->orderByDesc('total')
             ->limit(10)
-            ->with('modo')
             ->get();
 
-        $chart_labels = $simulacros_por_modo->pluck('modo.nombre')->toArray();
+        $chart_labels = $simulacros_por_modo->pluck('nombre')->toArray();
         $chart_totales = $simulacros_por_modo->pluck('total')->toArray();
         $chart_notas = $simulacros_por_modo->pluck('nota_media')->toArray();
 
-        //Datos para el grafico de tarta: simulacros por tipo (voz / texto)
-        $por_tipo = Conversacione::selectRaw('modos.tipo, COUNT(*) as total')
-            ->join('modos', 'conversaciones.modo_id', '=', 'modos.id')
+        // Datos para el grafico de tarta: voz vs texto
+        $por_tipo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
+            ->select('modos.tipo', DB::raw('COUNT(*) as total'))
             ->groupBy('modos.tipo')
             ->pluck('total', 'modos.tipo'); 
 
@@ -566,17 +564,52 @@ class GestionController extends Controller {
             'texto' => $por_tipo['texto'] ?? 0,
         ];
 
-        return view('gestion.dashboard', [
-            'total_simulacros' => $total_simulacros,
-            'total_simulacros_hoy' => $total_simulacros_hoy,
-            'total_usuarios' => $total_usuarios,
-            'total_modos' => $total_modos,
-            'total_pdfs' => $total_pdfs,
-            'chart_labels' => $chart_labels,
-            'chart_totales' => $chart_totales,
-            'chart_notas' => $chart_notas,
-            'chart_tipo' => $chart_tipo,
-        ]);
+        // --- NUEVOS DATOS ---
+
+        // 3. Ranking de Top Técnicos (Mejores notas medias)
+        $top_tecnicos = User::where('rol', 'tecnico')
+            ->withCount('conversaciones')
+            ->withAvg('conversaciones', 'nota')
+            ->having('conversaciones_count', '>', 0)
+            ->orderByDesc('conversaciones_avg_nota')
+            ->limit(5)
+            ->get();
+
+        // 4. Distribución de Notas (Histograma)
+        $distribucion_notas = [
+            'Insuficiente (<5)' => Conversacione::where('nota', '<', 5)->count(),
+            'Suficiente (5-7)' => Conversacione::whereBetween('nota', [5, 6.99])->count(),
+            'Notable (7-9)' => Conversacione::whereBetween('nota', [7, 8.99])->count(),
+            'Sobresaliente (≥9)' => Conversacione::where('nota', '>=', 9)->count(),
+        ];
+
+        // 6. Evolución Global de la Nota Media (Últimos 12 meses)
+        $evolucion_global = Conversacione::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mes, AVG(nota) as nota_media")
+            ->groupBy('mes')
+            ->orderBy('mes')
+            ->limit(12)
+            ->get();
+        
+        $evolucion_labels = $evolucion_global->pluck('mes')->map(function($m) {
+            return Carbon::createFromFormat('Y-m', $m)->translatedFormat('M Y');
+        })->toArray();
+        $evolucion_notas = $evolucion_global->pluck('nota_media')->map(fn($n) => round($n, 2))->toArray();
+
+        return view('gestion.dashboard', compact(
+            'total_usuarios',
+            'total_simulacros_hoy',
+            'total_simulacros',
+            'total_modos',
+            'total_pdfs',
+            'chart_labels',
+            'chart_totales',
+            'chart_notas',
+            'chart_tipo',
+            'top_tecnicos',
+            'distribucion_notas',
+            'evolucion_labels',
+            'evolucion_notas'
+        ));
     }
 
     /**
