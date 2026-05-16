@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
-    return view('tecnico.inicio');
+    return redirect()->route('dashboard');
 });
 
 Route::get('/dashboard', function () {
