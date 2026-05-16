@@ -10,6 +10,7 @@ use App\Models\Pdf;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 use Carbon\Carbon;
 
@@ -22,10 +23,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Evitar problemas con el cambio de hora al generar fechas aleatorias
+        DB::statement('SET time_zone = "+00:00"');
+        
         // 1. CREACIÓN DE USUARIOS
         
-        // Administradores (3)
-        for ($i = 1; $i <= 3; $i++) {
+        // Administradores (10)
+        for ($i = 1; $i <= 10; $i++) {
             User::factory()->create([
                 'name' => "Administrador $i",
                 'email' => "admin$i@example.com",
@@ -34,8 +38,8 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Jefes Técnicos (10)
-        for ($i = 1; $i <= 10; $i++) {
+        // Jefes Técnicos (50)
+        for ($i = 1; $i <= 50; $i++) {
             User::factory()->create([
                 'name' => "Jefe Técnico $i",
                 'email' => "jefe$i@example.com",
@@ -44,8 +48,8 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Técnicos (100)
-        for ($i = 1; $i <= 100; $i++) {
+        // Técnicos (500)
+        for ($i = 1; $i <= 500; $i++) {
             User::factory()->create([
                 'name' => "Técnico $i",
                 'email' => "tecnico$i@example.com",
@@ -54,74 +58,58 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 2. CREACIÓN DE MODOS (30 simulacros)
+        // 2. CREACIÓN DE MODOS (50 simulacros)
         $dificultades = ['facil', 'medio', 'dificil'];
         $temas = [
             'Fibra Óptica', 'Configuración Router', 'Atención al Cliente', 
             'Seguridad en el Trabajo', 'Protocolo FTTH', 'Resolución de Incidencias',
-            'Soporte Remoto', 'Instalación de Equipos', 'Mantenimiento Preventivo'
+            'Soporte Remoto', 'Instalación de Equipos', 'Mantenimiento Preventivo',
+            'Redes HFC', 'Telefonía IP', 'Sistemas de TV', 'Fusionado de Fibra'
         ];
 
-        for ($i = 1; $i <= 30; $i++) {
+        for ($i = 1; $i <= 50; $i++) {
             $tipo = ($i % 2 == 0) ? 'voz' : 'texto';
             $tema = $temas[array_rand($temas)];
             $dificultad = $dificultades[array_rand($dificultades)];
 
             if ($tipo == 'voz') {
-                $prompt = "Eres un cliente llamado Cliente $i que tiene un problema de $tema. Estás un poco preocupado y necesitas que el técnico te explique paso a paso qué está pasando. El técnico debe ser amable y profesional.";
+                $prompt = "Eres un cliente llamado Cliente $i que tiene un problema de $tema. Estás preocupado.";
             } else {
-                $examen = [
-                    'preguntas' => [
-                        [
-                            'pregunta' => "¿Cuál es el paso principal en $tema?",
-                            'opciones' => ['a' => 'Opción A', 'b' => 'Opción B', 'c' => 'Opción C'],
-                            'respuesta_correcta' => 'a'
-                        ],
-                        [
-                            'pregunta' => "¿Qué herramienta se usa para $tema?",
-                            'opciones' => ['a' => 'Herramienta 1', 'b' => 'Herramienta 2', 'c' => 'Herramienta 3'],
-                            'respuesta_correcta' => 'b'
-                        ]
-                    ]
-                ];
+                $examen = ['preguntas' => [['pregunta' => "¿Paso principal en $tema?", 'opciones' => ['a' => 'A', 'b' => 'B'], 'respuesta_correcta' => 'a']]];
                 $prompt = json_encode($examen);
             }
 
             Modo::create([
                 'nombre' => "Simulacro $i: $tema",
-                'descripcion' => "Descripción detallada para el simulacro de $tema número $i.",
+                'descripcion' => "Descripción para el simulacro de $tema.",
                 'dificultad' => $dificultad,
                 'tipo' => $tipo,
                 'prompt' => $prompt,
             ]);
         }
 
-        // 3. CREACIÓN DE PDFS
-        $pdfsContent = [
-            ['nombre' => 'Manual de Instalación FTTH', 'contenido' => 'Guía completa sobre la instalación de fibra óptica hasta el hogar...'],
-            ['nombre' => 'Protocolo de Seguridad Eléctrica', 'contenido' => 'Normas básicas para evitar accidentes eléctricos en instalaciones...'],
-            ['nombre' => 'Configuración Avanzada ONT/Router', 'contenido' => 'Pasos detallados para configurar equipos de última generación...'],
-            ['nombre' => 'Atención al Cliente Conflictivo', 'contenido' => 'Técnicas de psicología y comunicación para manejar situaciones tensas...'],
-            ['nombre' => 'Mantenimiento de Redes HFC', 'contenido' => 'Procedimientos para el mantenimiento de redes híbridas fibra-coaxial...'],
-        ];
-
-        foreach ($pdfsContent as $pdfData) {
-            Pdf::create($pdfData);
+        // 3. CREACIÓN DE PDFS (10)
+        for ($i = 1; $i <= 10; $i++) {
+            Pdf::create([
+                'nombre' => "Manual Técnico v$i - Gestión de Redes",
+                'contenido' => "Contenido técnico del manual de referencia número $i..."
+            ]);
         }
 
-        // 4. CREACIÓN DE ASIGNACIONES Y CONVERSACIONES (Actividad)
+        // 4. CREACIÓN DE ACTIVIDAD MASIVA
         $allModos = Modo::all();
         $tecnicos = User::where('rol', 'tecnico')->get();
         $otrosUsuarios = User::whereIn('rol', ['admin', 'jefe_tecnico'])->get();
 
-        // Actividad para Técnicos (Respetando asignaciones)
+        // Generar unos 2000-3000 simulacros en total
         foreach ($tecnicos as $tecnico) {
-            // Asignar entre 2 y 5 simulacros aleatorios
-            $modosAsignados = $allModos->random(rand(2, 5));
+            // Cada técnico hace entre 3 y 8 simulacros
+            $numSimulacros = rand(3, 8);
+            $modosElegidos = $allModos->random($numSimulacros);
             
-            foreach ($modosAsignados as $modo) {
-                // Generamos una fecha aleatoria en los últimos 6 meses
-                $randomDate = Carbon::now()->subDays(rand(0, 180))->subMinutes(rand(0, 1440));
+            foreach ($modosElegidos as $modo) {
+                // Distribuimos en los últimos 12 meses para llenar el gráfico de evolución
+                $randomDate = Carbon::now()->subDays(rand(0, 365))->subMinutes(rand(0, 1440));
 
                 $asignacion = Asignacion::create([
                     'user_id' => $tecnico->id,
@@ -131,16 +119,16 @@ class DatabaseSeeder extends Seeder
                     'updated_at' => $randomDate,
                 ]);
 
-                // Crear resultado (conversación) para el 80% de las asignaciones
-                if (rand(1, 10) <= 8) {
+                // 90% de probabilidad de tener conversación
+                if (rand(1, 100) <= 90) {
                     Conversacione::create([
                         'usuario_id' => $tecnico->id,
                         'modo_id' => $modo->id,
-                        'transcripcion' => "Transcripción simulada para el técnico " . $tecnico->name . " en el modo " . $modo->nombre,
-                        'nota' => rand(30, 100) / 10, // Rango de notas más amplio
-                        'observacion' => "El técnico demostró buen manejo de la situación de " . $modo->nombre,
-                        'created_at' => $randomDate->copy()->addMinutes(rand(10, 30)),
-                        'updated_at' => $randomDate->copy()->addMinutes(rand(10, 30)),
+                        'transcripcion' => "Transcripción simulada masiva...",
+                        'nota' => rand(20, 100) / 10, // Notas variadas de 2.0 a 10.0
+                        'observacion' => "Resultado del entrenamiento técnico.",
+                        'created_at' => $randomDate->copy()->addMinutes(rand(10, 45)),
+                        'updated_at' => $randomDate->copy()->addMinutes(rand(10, 45)),
                     ]);
                 } else {
                     $asignacion->update(['estado' => 'pendiente']);
@@ -148,29 +136,21 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // Actividad para Admins y Jefes Técnicos
+        // Actividad extra para otros usuarios
         foreach ($otrosUsuarios as $usuario) {
-            $modosHechos = $allModos->random(rand(1, 3));
-            
-            foreach ($modosHechos as $modo) {
-                $randomDate = Carbon::now()->subDays(rand(0, 180))->subMinutes(rand(0, 1440));
-
-                Asignacion::create([
-                    'user_id' => $usuario->id,
-                    'modo_id' => $modo->id,
-                    'estado' => 'completado',
-                    'created_at' => $randomDate,
-                    'updated_at' => $randomDate,
-                ]);
-
+            $num = rand(1, 5);
+            $modos = $allModos->random($num);
+            foreach ($modos as $modo) {
+                $randomDate = Carbon::now()->subDays(rand(0, 365));
+                Asignacion::create(['user_id' => $usuario->id, 'modo_id' => $modo->id, 'estado' => 'completado', 'created_at' => $randomDate]);
                 Conversacione::create([
                     'usuario_id' => $usuario->id,
                     'modo_id' => $modo->id,
-                    'transcripcion' => "Prueba de sistema realizada por " . $usuario->name,
+                    'transcripcion' => "Prueba de sistema realizada por personal de gestión.",
                     'nota' => rand(70, 100) / 10,
-                    'observacion' => "Simulación de control.",
-                    'created_at' => $randomDate->copy()->addMinutes(rand(5, 15)),
-                    'updated_at' => $randomDate->copy()->addMinutes(rand(5, 15)),
+                    'observacion' => "Simulación de control y calidad.",
+                    'created_at' => $randomDate->addMinutes(10),
+                    'updated_at' => $randomDate->addMinutes(10)
                 ]);
             }
         }
