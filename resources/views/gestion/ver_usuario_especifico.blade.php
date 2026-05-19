@@ -33,21 +33,33 @@
         @elseif($graficos) <!-- Si se encuentra un usuario -->
             @php $u = $usuarios->first(); @endphp
 
+            <!-- Botón Volver -->
+            <div class="mb-4">
+                <a href="{{ route('gestion.ver_usuario_especifico') }}" class="inline-flex items-center gap-2 text-[11px] font-bold text-gray-400 hover:text-gray-800 transition-all uppercase tracking-widest group">
+                    <div class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-gray-200 shadow-sm group-hover:border-gray-300 group-hover:shadow-md transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </div>
+                    Volver al buscador
+                </a>
+            </div>
+
             <script>
                 window.datosUsuario = {
                     donut: {
-                        aprobados: {{ $graficos['donut']['aprobados'] }},
-                        suspensos: {{ $graficos['donut']['suspensos'] }}
+                        aprobados: {{ $graficos['donut']['aprobados'] ?? 0 }},
+                        suspensos: {{ $graficos['donut']['suspensos'] ?? 0 }}
                     },
                     diaria: {
-                        labels: @json($graficos['diaria']['labels']),
-                        totales: @json($graficos['diaria']['totales']),
-                        notas: @json($graficos['diaria']['notas'])
+                        labels: {!! json_encode($graficos['diaria']['labels'] ?? []) !!},
+                        totales: {!! json_encode($graficos['diaria']['totales'] ?? []) !!},
+                        notas: {!! json_encode($graficos['diaria']['notas'] ?? []) !!}
                     },
                     mensual: {
-                        labels: @json($graficos['mensual']['labels']),
-                        totales: @json($graficos['mensual']['totales']),
-                        notas: @json($graficos['mensual']['notas'])
+                        labels: {!! json_encode($graficos['mensual']['labels'] ?? []) !!},
+                        totales: {!! json_encode($graficos['mensual']['totales'] ?? []) !!},
+                        notas: {!! json_encode($graficos['mensual']['notas'] ?? []) !!}
                     }
                 };
             </script>
