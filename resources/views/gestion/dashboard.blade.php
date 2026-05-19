@@ -133,7 +133,7 @@
     <footer class="sticky bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-gray-100 py-3 px-6 mt-12 z-40">
         <div class="max-w-7xl mx-auto flex justify-around items-center">
             <!-- Enlace al botón de usuarios especificos -->
-            <a href="{{ route('gestion.ver_usuario_especifico') }}" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
+            <a href="{{ route('gestion.ver_usuario_especifico') }}" title="Ver información específica de todos los usuarios" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
                 <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-green-50 text-gray-400 group-hover:text-green-500 transition-all border border-transparent group-hover:border-green-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -143,7 +143,7 @@
             </a>
 
             <!-- Enlace al boton de simulacros -->
-            <a href="{{ route('gestion.ver_simulacros') }}" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
+            <a href="{{ route('gestion.ver_simulacros') }}" title="Ver todos los simulacros realizados y su contenido" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
                 <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-blue-50 text-gray-400 group-hover:text-blue-500 transition-all border border-transparent group-hover:border-blue-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -153,7 +153,7 @@
             </a>
 
             <!-- Enlace al boton de simulacros asignados -->
-            <a href="#" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
+            <a href="#" title="Ver todas las asignaciones realizadas, por quién y para quién" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
                 <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-purple-50 text-gray-400 group-hover:text-purple-500 transition-all border border-transparent group-hover:border-purple-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -163,7 +163,7 @@
             </a>
 
             <!-- Enlace al boton de subir PDF -->
-            <a href="{{ route('gestion.subirPDF') }}" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
+            <a href="{{ route('gestion.subirPDF') }}" title="Subir un PDF" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
                 <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-orange-50 text-gray-400 group-hover:text-orange-500 transition-all border border-transparent group-hover:border-orange-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />

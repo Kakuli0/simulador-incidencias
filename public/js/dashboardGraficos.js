@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Grafico: Top 10 Modos (Barras + Línea)
+    //Grafico: Top 10 Modos
     const ctxModos = document.getElementById('graficoModos');
     if (ctxModos) {
         new Chart(ctxModos.getContext('2d'), {
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 2. Grafico: Voz vs Texto (Tarta)
+    //Grafico: Voz vs Texto
     const ctxTipo = document.getElementById('graficoTipo');
     if (ctxTipo) {
         new Chart(ctxTipo.getContext('2d'), {
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 4. Grafico: Distribucion de Calificaciones (Histograma / Barras)
+    //Grafico: Distribucion de Calificaciones
     const ctxDist = document.getElementById('graficoDistribucion');
     if (ctxDist) {
         new Chart(ctxDist.getContext('2d'), {
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 6. Grafico: Evolucion Global (Línea)
+    //Grafico: Evolucion Global
     const ctxEvol = document.getElementById('graficoEvolucion');
     if (ctxEvol) {
         new Chart(ctxEvol.getContext('2d'), {

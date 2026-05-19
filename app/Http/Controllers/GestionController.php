@@ -76,7 +76,7 @@ class GestionController extends Controller {
             return redirect()->back()->with('error', 'No se encontró la transcripción.');
         }
 
-        // Intentamos decodificar el JSON; si no es JSON valido, lo tratamos como texto plano
+        //Intentamos decodificar el JSON; si no es JSON valido, lo tratamos como texto plano
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
         $es_texto_plano = ($datos_transcripcion === null && !empty($conversacion->transcripcion));
 
@@ -353,7 +353,7 @@ class GestionController extends Controller {
     public function store_asignacion(DynamicRequestValidator $request) {
         //Intenta crear la asignación
         try {
-            // Verificar si el usuario ya tiene este modo asignado
+            //Verificar si el usuario ya tiene este modo asignado
             $existe = Asignacion::where('user_id', $request->user_id)
                 ->where('modo_id', $request->modo_id)
                 ->exists();
@@ -532,7 +532,7 @@ class GestionController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      * Redirige al dashboard.
      */
-    public function mostrar_dashboard() : View {
+    public function mostrar_dashboard() {
         $fecha_actual = Carbon::now()->startOfDay(); //Fecha actual
 
         $total_usuarios = User::count();
@@ -541,11 +541,12 @@ class GestionController extends Controller {
         $total_modos = Modo::count();
         $total_pdfs = Pdf::count();
 
-        // Datos para el grafico: Simulacros por modo (Top 10)
+        //Datos para el grafico simulacros por modo (Top 10)
         $simulacros_por_modo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
             ->select('modos.nombre', DB::raw('COUNT(*) as total'), DB::raw('ROUND(AVG(nota), 1) as nota_media'))
             ->groupBy('modos.nombre')
             ->orderByDesc('total')
+            
             ->limit(10)
             ->get();
 
@@ -553,7 +554,7 @@ class GestionController extends Controller {
         $chart_totales = $simulacros_por_modo->pluck('total')->toArray();
         $chart_notas = $simulacros_por_modo->pluck('nota_media')->toArray();
 
-        // Datos para el grafico de tarta: voz vs texto
+        //Datos para el grafico voz vs texto
         $por_tipo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
             ->select('modos.tipo', DB::raw('COUNT(*) as total'))
             ->groupBy('modos.tipo')
@@ -564,9 +565,7 @@ class GestionController extends Controller {
             'texto' => $por_tipo['texto'] ?? 0,
         ];
 
-        // --- NUEVOS DATOS ---
-
-        // 3. Ranking de Top Técnicos (Mejores notas medias)
+        //Ranking de top tecnicos
         $top_tecnicos = User::where('rol', 'tecnico')
             ->withCount('conversaciones')
             ->withAvg('conversaciones', 'nota')
@@ -575,7 +574,7 @@ class GestionController extends Controller {
             ->limit(5)
             ->get();
 
-        // 4. Distribución de Notas (Histograma)
+        //Distribucion de notas
         $distribucion_notas = [
             'Insuficiente (<5)' => Conversacione::where('nota', '<', 5)->count(),
             'Suficiente (5-7)' => Conversacione::whereBetween('nota', [5, 6.99])->count(),
@@ -583,7 +582,7 @@ class GestionController extends Controller {
             'Sobresaliente (≥9)' => Conversacione::where('nota', '>=', 9)->count(),
         ];
 
-        // 6. Evolución Global de la Nota Media (Últimos 12 meses)
+        //Evolucion global de la nota media de los ultimos 12 meses
         $evolucion_global = Conversacione::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mes, AVG(nota) as nota_media")
             ->groupBy('mes')
             ->orderBy('mes')
