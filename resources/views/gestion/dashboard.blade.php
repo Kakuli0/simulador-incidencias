@@ -13,13 +13,13 @@
                     texto: {{ $chart_tipo['texto'] ?? 0 }}
                 },
 
-                // 4. Distribucion de Notas
+                //Distribucion de Notas
                 distribucion: {
                     labels: {!! json_encode(array_keys($distribucion_notas)) !!},
                     data: {!! json_encode(array_values($distribucion_notas)) !!}
                 },
 
-                // 6. Evolucion Global
+                //Evolucion Global
                 evolucion: {
                     labels: {!! json_encode($evolucion_labels) !!},
                     data: {!! json_encode($evolucion_notas) !!}
@@ -27,24 +27,33 @@
             };
         </script>
 
-        <!-- Tarjetas de Resumen (Cards superiores) -->
+        <!-- Tarjetas de Resumen -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Total simulacros hoy -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center text-center">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Simulacros Hoy</span>
                 <span class="text-3xl font-extrabold text-blue-500">{{ $total_simulacros_hoy }}</span>
             </div>
+
+            <!-- Total Usuarios -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center text-center">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Total Usuarios</span>
                 <span class="text-3xl font-extrabold text-green-500">{{ $total_usuarios }}</span>
             </div>
+
+            <!-- Total Simulacros -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center text-center">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Simulacros Totales</span>
                 <span class="text-3xl font-extrabold text-purple-500">{{ $total_simulacros }}</span>
             </div>
+
+            <!-- Total Modos -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center text-center">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Modos</span>
                 <span class="text-3xl font-extrabold text-orange-500">{{ $total_modos }}</span>
             </div>
+
+            <!-- Total PDFs -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center text-center">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Manuales PDF</span>
                 <span class="text-3xl font-extrabold text-indigo-500">{{ $total_pdfs }}</span>
@@ -53,7 +62,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
-            <!-- Grafico 1: Top 10 Modos (Ocupa 2 columnas) -->
+            <!-- Grafico Top 10 Modos -->
             <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
                 <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider mb-6 flex items-center gap-2">
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Top 10 Modos Más Realizados
@@ -63,7 +72,7 @@
                 </div>
             </div>
 
-            <!-- Grafico 2: Voz vs Texto -->
+            <!-- Grafico Voz vs Texto -->
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
                 <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider mb-6 flex items-center gap-2">
                     <span class="w-2 h-2 bg-purple-500 rounded-full"></span> Distribución por Tipo
@@ -72,16 +81,14 @@
                     <canvas id="graficoTipo"></canvas>
                 </div>
             </div>
-
-            <!-- NUEVA FILA: Ranking + Histograma + Evolucion -->
             
-            <!-- 3. Ranking de Top Técnicos -->
+            <!-- Grafico Ranking de Top Tecnicos -->
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 flex flex-col">
                 <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider mb-6 flex items-center gap-2">
                     <span class="w-2 h-2 bg-yellow-500 rounded-full"></span> Ranking Top 5 Técnicos
                 </h3>
                 <div class="flex-1 space-y-4">
-                    @foreach($top_tecnicos as $index => $tecnico)
+                    @foreach($top_tecnicos as $index => $tecnico) <!-- Por cada técnico del top 5 -->
                         <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 hover:bg-yellow-50 transition-colors">
                             <div class="flex items-center gap-3">
                                 <span class="flex items-center justify-center w-8 h-8 rounded-full bg-white text-xs font-bold shadow-sm text-gray-500">#{{ $index + 1 }}</span>
@@ -98,7 +105,7 @@
                 </div>
             </div>
 
-            <!-- 4. Distribucion de Notas (Histograma) -->
+            <!-- Grafico Distribucion de Notas -->
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
                 <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider mb-6 flex items-center gap-2">
                     <span class="w-2 h-2 bg-green-500 rounded-full"></span> Distribución de Calificaciones
@@ -108,7 +115,7 @@
                 </div>
             </div>
 
-            <!-- 6. Evolucion Global -->
+            <!-- Grafico Evolucion Global -->
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
                 <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider mb-6 flex items-center gap-2">
                     <span class="w-2 h-2 bg-red-500 rounded-full"></span> Evolución Global (Nota Media)
@@ -122,10 +129,10 @@
 
     </main>
 
-    <!-- Footer de Navegación Rápida (Sticky) -->
+    <!-- Footer de Navegacion Rápida -->
     <footer class="sticky bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-gray-100 py-3 px-6 mt-12 z-40">
         <div class="max-w-7xl mx-auto flex justify-around items-center">
-            
+            <!-- Enlace al botón de usuarios especificos -->
             <a href="{{ route('gestion.ver_usuario_especifico') }}" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
                 <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-green-50 text-gray-400 group-hover:text-green-500 transition-all border border-transparent group-hover:border-green-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -135,6 +142,7 @@
                 <span class="text-[9px] font-bold uppercase tracking-widest text-gray-400 group-hover:text-green-600">Usuarios</span>
             </a>
 
+            <!-- Enlace al boton de simulacros -->
             <a href="{{ route('gestion.ver_simulacros') }}" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
                 <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-blue-50 text-gray-400 group-hover:text-blue-500 transition-all border border-transparent group-hover:border-blue-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -144,7 +152,8 @@
                 <span class="text-[9px] font-bold uppercase tracking-widest text-gray-400 group-hover:text-blue-600">Simulacros</span>
             </a>
 
-            <a href="{{ route('gestion.asignarSimulacro') }}" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
+            <!-- Enlace al boton de simulacros asignados -->
+            <a href="#" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
                 <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-purple-50 text-gray-400 group-hover:text-purple-500 transition-all border border-transparent group-hover:border-purple-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -153,6 +162,7 @@
                 <span class="text-[9px] font-bold uppercase tracking-widest text-gray-400 group-hover:text-purple-600">Asignar</span>
             </a>
 
+            <!-- Enlace al boton de subir PDF -->
             <a href="{{ route('gestion.subirPDF') }}" class="group flex flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-1">
                 <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-orange-50 text-gray-400 group-hover:text-orange-500 transition-all border border-transparent group-hover:border-orange-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -164,8 +174,7 @@
 
         </div>
     </footer>
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="{{ asset('js/dashboardGraficos.js') }}"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- Chart.js -->
+    <script src="{{ asset('js/dashboardGraficos.js') }}"></script> <!-- Dashboard -->
 </x-app-layout>

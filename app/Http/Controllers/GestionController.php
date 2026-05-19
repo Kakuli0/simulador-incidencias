@@ -622,60 +622,16 @@ class GestionController extends Controller {
         $query = User::withCount('conversaciones') //nº de simulacros realizados
                      ->withAvg('conversaciones', 'nota'); //nota media
 
-        //Filtro por nombre si se ha enviado
+        //Filtro por nombre exacto si se ha enviado
         if ($request->filled('nombre')) {
-            $query->where('name', 'like', '%' . $request->nombre . '%');
+            $query->where('name', $request->nombre);
         }
 
         $usuarios = $query->orderBy('name')->get();
-        $graficos = null;
-
-        // Si la búsqueda devuelve exactamente un usuario, preparamos los datos de sus graficos
-        if ($usuarios->count() === 1) {
-            $user = $usuarios->first();
-
-            //Grafico de tarta: Aprobados y Suspensos
-            $aprobados = Conversacione::where('usuario_id', $user->id)->where('nota', '>=', 5)->count();
-            $suspensos = Conversacione::where('usuario_id', $user->id)->where('nota', '<', 5)->count();
-
-            //Grafico Evolucion Diaria (ultimos 30 dias)
-            $diaria = Conversacione::where('usuario_id', $user->id)
-                ->where('created_at', '>=', Carbon::now()->subDays(30))
-                ->selectRaw('DATE(created_at) as fecha, COUNT(*) as total, ROUND(AVG(nota), 1) as nota_media')
-                ->groupBy('fecha')
-                ->orderBy('fecha')
-                ->get();
-
-            //Grafico Rendimiento Mensual (ultimos 12 meses)
-            $mensual = Conversacione::where('usuario_id', $user->id)
-                ->where('created_at', '>=', Carbon::now()->subMonths(12))
-                ->selectRaw('DATE_FORMAT(created_at, "%Y-%m") as mes, COUNT(*) as total, ROUND(AVG(nota), 1) as nota_media')
-                ->groupBy('mes')
-                ->orderBy('mes')
-                ->get();
-
-            $graficos = [
-                'donut' => [
-                    'aprobados' => $aprobados,
-                    'suspensos' => $suspensos
-                ],
-                'diaria' => [
-                    'labels' => $diaria->pluck('fecha')->map(fn($f) => Carbon::parse($f)->format('d/m'))->toArray(),
-                    'totales' => $diaria->pluck('total')->toArray(),
-                    'notas' => $diaria->pluck('nota_media')->toArray(),
-                ],
-                'mensual' => [
-                    'labels' => $mensual->pluck('mes')->map(fn($m) => Carbon::createFromFormat('Y-m', $m)->translatedFormat('M Y'))->toArray(),
-                    'totales' => $mensual->pluck('total')->toArray(),
-                    'notas' => $mensual->pluck('nota_media')->toArray(),
-                ]
-            ];
-        }
 
         return view('gestion.ver_usuario_especifico', [
             'usuarios' => $usuarios,
             'busqueda' => $request->nombre ?? '',
-            'graficos' => $graficos,
         ]);
     }
 }

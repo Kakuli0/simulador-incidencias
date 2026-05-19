@@ -13,7 +13,7 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-4 sm:-my-px sm:ms-10 sm:flex items-center">
-                    @if(Auth::user()->rol === 'jefe_tecnico' || Auth::user()->rol === 'admin')
+                    @if(Auth::user()->rol === 'jefe_tecnico')
                         <a href="{{ route('gestion.ver_simulacros') }}"
                             class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.ver_simulacros') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
                             {{ __('Ver simulacros') }}
@@ -26,20 +26,21 @@
                             class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.asignarSimulacro') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
                             {{ __('Asignar simulacro') }}
                         </a>
-                        @if(Auth::user()->rol === 'admin')
-                            <a href="{{ route('gestion.crear_usuarios') }}"
-                                class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.crear_usuarios') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
-                                {{ __('Gestionar usuarios') }}
-                            </a>
-                            <a href="{{ route('gestion.subirPDF') }}"
-                                class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.subirPDF') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
-                                {{ __('Subir PDFs') }}
-                            </a>
-                            <a href="{{ route('gestion.dashboard') }}"
-                                class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.dashboard') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
-                                {{ __('Dashboard') }}
-                            </a>
-                        @endif
+                    @endif
+
+                    @if(Auth::user()->rol === 'admin')
+                        <a href="{{ route('gestion.dashboard') }}"
+                            class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.dashboard') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
+                            {{ __('Dashboard') }}
+                        </a>
+                        <a href="{{ route('gestion.crear_usuarios') }}"
+                            class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.crear_usuarios') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
+                            {{ __('Gestionar usuarios') }}
+                        </a>
+                        <a href="{{ route('gestion.configurar_simulacros') }}"
+                            class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.configurar_simulacros') ? 'border-[#08B1A9] text-white shadow-lg shadow-[#08B1A9]/20' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
+                            {{ __('Configurar simulacros') }}
+                        </a>
                     @endif
 
                     @if(Auth::user()->rol === 'tecnico')
@@ -108,7 +109,7 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            @if(Auth::user()->rol === 'jefe_tecnico' || Auth::user()->rol === 'admin')
+            @if(Auth::user()->rol === 'jefe_tecnico')
                 <x-responsive-nav-link :href="route('gestion.ver_simulacros')"
                     :active="request()->routeIs('gestion.ver_simulacros')">
                     {{ __('Ver simulacros') }}
@@ -121,18 +122,20 @@
                     :active="request()->routeIs('gestion.asignarSimulacro')">
                     {{ __('Asignar simulacro') }}
                 </x-responsive-nav-link>
-                @if(Auth::user()->rol === 'admin')
-                    <x-responsive-nav-link :href="route('gestion.crear_usuarios')"
-                        :active="request()->routeIs('gestion.crear_usuarios')">
-                        {{ __('Gestionar usuarios') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('gestion.subirPDF')" :active="request()->routeIs('gestion.subirPDF')">
-                        {{ __('Subir PDFs') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('gestion.dashboard')" :active="request()->routeIs('gestion.dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-responsive-nav-link>
-                @endif
+            @endif
+
+            @if(Auth::user()->rol === 'admin')
+            <x-responsive-nav-link :href="route('gestion.dashboard')" :active="request()->routeIs('gestion.dashboard')">
+                    {{ __('Dashboard') }}
+                </x-responsive-nav-link>    
+            <x-responsive-nav-link :href="route('gestion.crear_usuarios')"
+                    :active="request()->routeIs('gestion.crear_usuarios')">
+                    {{ __('Gestionar usuarios') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('gestion.configurar_simulacros')"
+                    :active="request()->routeIs('gestion.configurar_simulacros')">
+                    {{ __('Configurar simulacros') }}
+                </x-responsive-nav-link>
             @endif
 
             @if(Auth::user()->rol === 'tecnico')
