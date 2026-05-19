@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Models\Modo;
+use App\Models\Asignacion;
+use App\Models\Conversacione;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -17,21 +19,21 @@ class DatabaseSeeder extends Seeder
     
     //Roles
     public function run(): void {
-        User::factory()->create([
+        User::create([
             'name' => 'Admin',
             'email' => 'admin@example.com',
             'password' => 'admin123',
             'rol' => 'admin'
         ]);
         
-        User::factory()->create([
+        User::create([
             'name' => 'Jefe Técnico',
             'email' => 'jefeTecnico@example.com',
             'password' => 'jefetecnico123',
             'rol' => 'jefe_tecnico'
         ]);
 
-        User::factory()->create([
+        User::create([
             'name' => 'Técnico',
             'email' => 'tecnico@example.com',
             'password' => 'tecnico123',
@@ -151,5 +153,35 @@ class DatabaseSeeder extends Seeder
             'tipo' => 'texto',
             'prompt' => json_encode($examenRouter)
         ]);
+
+        // 5. Generar 20 Técnicos con datos de prueba
+        $modos = Modo::all();
+
+        for ($i = 1; $i <= 20; $i++) {
+            $tecnico = User::create([
+                'name' => "Técnico $i",
+                'email' => "tecnico$i@example.com",
+                'password' => 'tecnico123',
+                'rol' => 'tecnico'
+            ]);
+
+            foreach ($modos as $modo) {
+                // Crear una asignación
+                Asignacion::create([
+                    'user_id' => $tecnico->id,
+                    'modo_id' => $modo->id,
+                    'estado' => 'completado'
+                ]);
+
+                // Crear una conversación con nota para cada modo
+                Conversacione::create([
+                    'usuario_id' => $tecnico->id,
+                    'modo_id' => $modo->id,
+                    'transcripcion' => 'Transcripción de prueba para ' . $tecnico->name,
+                    'nota' => rand(30, 100) / 10, // Notas entre 4.0 y 10.0
+                    'observacion' => 'Simulación de prueba generada automáticamente.'
+                ]);
+            }
+        }
     }
 }

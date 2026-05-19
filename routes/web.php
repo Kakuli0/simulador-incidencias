@@ -61,6 +61,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->
     Route::patch('/update_usuarios/{user}', [GestionController::class, 'update_usuarios'])->name('gestion.update_usuarios'); //Ruta para actualizar los usuarios
     Route::delete('/destroy_usuarios/{user}', [GestionController::class, 'destroy_usuarios'])->name('gestion.destroy_usuarios'); //Ruta para eliminar los usuarios
     Route::get('/buscar_usuarios', [GestionController::class, 'buscar_usuarios'])->name('gestion.buscar_usuarios'); //Ruta para buscar usuarios
+    Route::get('/estadisticas-data', [\App\Http\Controllers\EstadisticaController::class, 'getDatos'])->name('gestion.estadisticas.data'); //Ruta para obtener estadisticas
 });
 
 //Grupo para Técnico (Gestión)

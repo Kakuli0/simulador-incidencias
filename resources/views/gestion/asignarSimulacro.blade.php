@@ -6,7 +6,15 @@
                 <input type="hidden" name="user_id" id="user_id_hidden">
                 <input type="hidden" name="modo_id" id="modo_id_hidden">
 
-                <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-8">Asignar Simulacro</h1>
+                
+                <div class="flex justify-around mt-8">
+                    <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-8">Asignar Simulacro</h1>
+                <!--boton asignar-->
+                    <button type="submit"
+                        class="bg-[#08B1A9] text-white px-4 py-1 h-10 rounded-xl font-bold hover:bg-[#08B1A9]/80 transition-colors">
+                        Asignar
+                    </button>
+                </div>
 
                @if(session('error'))
                     <div id="alert-error" class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg">
@@ -88,13 +96,7 @@
                         </div>
                     </div>
                 </div>
-                <!--boton asignar-->
-                <div class="flex justify-center mt-8">
-                    <button type="submit"
-                        class="bg-[#08B1A9] text-white px-6 py-3 rounded-xl font-bold hover:bg-[#08B1A9]/80 transition-colors">
-                        Asignar
-                    </button>
-                </div>
+                
             </form>
         </div>
     </div>

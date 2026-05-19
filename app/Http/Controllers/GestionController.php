@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
 use App\Models\Modo;
 use App\Models\Asignacion;
-use Illuminate\Support\Facades\DB;
 use Exception;
 use App\Models\Pdf;
 use Smalot\PdfParser\Parser;
@@ -24,7 +23,8 @@ class GestionController extends Controller {
      */
     public function inicio() {
         $modos = Modo::all(); //Obtiene todos los modos de simulacro
-        return view('gestion.inicio', compact('modos')); //Devuelve la vista de inicio
+        $tecnicos = User::where('rol', 'tecnico')->get(); //Obtiene todos los técnicos para el dashboard
+        return view('gestion.inicio', compact('modos', 'tecnicos')); //Devuelve la vista de inicio
     }
 
     /**
