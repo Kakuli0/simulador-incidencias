@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\DynamicRequestValidator;
+use App\Services\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -18,10 +17,9 @@ class ProfileController extends Controller
      * Muestra el formulario de perfil del usuario.
      */
     public function edit(Request $request): View {
-        //Devuelve la vista de perfil con el usuario
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        $resultado = ProfileService::edit($request);
+
+        return view('profile.edit', $resultado);
     }
 
     /**
@@ -31,20 +29,7 @@ class ProfileController extends Controller
      * Actualiza la información del perfil del usuario.
      */
     public function update(DynamicRequestValidator $request): RedirectResponse {
-        $user = $request->user();
-
-        //Solo permitimos actualizar si el usuario es administrador
-        if ($user->rol === 'admin') {
-            $user->fill($request->validated());
-
-            if ($user->isDirty('email')) {
-                $user->email_verified_at = null;
-            }
-
-            $user->save();
-        }
-
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return ProfileService::update($request);
     }
 
     /**
@@ -54,15 +39,6 @@ class ProfileController extends Controller
      * Elimina la cuenta del usuario.
      */
     public function destroy(DynamicRequestValidator $request): RedirectResponse {
-        $user = $request->user(); //Obtiene el usuario logueado
-
-        Auth::logout(); //Cierra la sesion
-
-        $user->delete(); //Elimina el usuario
-
-        $request->session()->invalidate(); //Invalida la sesion
-        $request->session()->regenerateToken(); //Regenera el token de la sesion
-
-        return Redirect::to('/'); //Redirige a la pagina principal
+        return ProfileService::destroy($request);
     }
 }
