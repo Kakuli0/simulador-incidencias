@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PromptService;
-use App\Models\Modo;
+use App\Services\SpeechService;
 use App\Http\Requests\DynamicRequestValidator;
 
 class SpeechController extends Controller {
@@ -13,22 +12,8 @@ class SpeechController extends Controller {
      * Transcribe el audio del usuario.
      */
     public function transcribe(DynamicRequestValidator $request) {
-        //Obtiene el texto del usuario
-        $transcribedText = $request->text ?? '';
-        $aiResponse = null;
+        $resultado = SpeechService::transcribe($request);
 
-        //Si hay texto y modo_id, pide respuesta a la IA
-        if (!empty(trim($transcribedText)) && $request->modo_id) {
-            $modo = Modo::find($request->modo_id); //Obtiene el modo
-            $history = json_decode($request->history, true) ?? []; //Obtiene el historial
-            
-            $aiResponse = PromptService::chatStep($modo, $history, $transcribedText); //Obtiene la respuesta de la IA
-        }
-
-        //Retorna el texto transcrito y la respuesta de la IA
-        return response()->json([
-            'text' => $transcribedText,
-            'ai_response' => $aiResponse
-        ]);
+        return response()->json($resultado);
     }
 }
