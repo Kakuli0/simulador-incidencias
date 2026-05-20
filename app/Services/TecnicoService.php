@@ -60,7 +60,7 @@ class TecnicoService {
     public static function ver_transcripcion(\Illuminate\Http\Request $request, $id) {
         $conversacion = $request->conversacion_propia;
 
-        //[Decodificamos la transcripción según el tipo]
+        //Decodificamos la transcripción según el tipo
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
 
         return [

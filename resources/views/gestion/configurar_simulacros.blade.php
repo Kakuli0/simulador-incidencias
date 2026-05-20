@@ -116,6 +116,11 @@
                 @endforelse
             </div>
 
+            <!-- Paginacion de los modos de simulacro -->
+            <div class="flex justify-center mt-8">
+                {{ $modos->links() }}
+            </div>
+
             <hr class="my-12 border-0 h-px bg-gray-400 dark:bg-gray-500">
 
             <!-- FORMULARIO PARA CREAR NUEVO MODO -->

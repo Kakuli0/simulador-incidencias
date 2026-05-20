@@ -51,7 +51,7 @@
             <!-- Tabla de Resultados -->
             <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                    <table id="simulacrosTableGestion" class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-900/50">
                             <tr>
                                 <th class="px-6 py-4 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Técnico</th>
@@ -63,7 +63,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-50 dark:divide-gray-700 bg-white dark:bg-gray-800">
-                            @forelse ($conversaciones as $conversacion)
+                            @foreach ($conversaciones as $conversacion)
                                 <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-900/30 transition-colors group">
                                     <td class="px-6 py-5">
                                         <div class="flex items-center gap-3">
@@ -108,20 +108,60 @@
                                         </div>
                                     </td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="px-6 py-20 text-center">
-                                        <div class="flex flex-col items-center gap-4">
-                                            <svg class="w-12 h-12 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                            <p class="text-gray-400 font-medium italic">No se han encontrado registros con estos filtros.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Script de DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let table = new DataTable('#simulacrosTableGestion', {
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
+                },
+                responsive: true,
+                searching: true 
+            });
+        });
+    </script>
+
+    <!-- Estilos personalizados para adaptar DataTables al tema -->
+    <style>
+        .dt-container { padding: 1rem 1.5rem; font-family: inherit; }
+        .dt-search input { 
+            border: 1px solid #f3f4f6 !important; 
+            border-radius: 0.75rem !important; 
+            padding: 0.5rem 1rem !important;
+            outline: none !important;
+            transition: all 0.2s !important;
+        }
+        .dt-search input:focus { border-color: #08B1A9 !important; box-shadow: 0 0 0 2px rgba(8, 177, 169, 0.2) !important; }
+        .dt-length select {
+            border: 1px solid #f3f4f6 !important;
+            border-radius: 0.5rem !important;
+            padding: 0.25rem 2rem 0.25rem 0.5rem !important;
+        }
+        .dt-paging-button.current { 
+            background: #08B1A9 !important; 
+            color: white !important; 
+            border: none !important; 
+            border-radius: 0.5rem !important;
+            font-weight: bold !important;
+        }
+        .dt-paging-button:hover:not(.current) {
+            border: none !important;
+            border-radius: 0.5rem !important;
+            color: #374151 !important;
+        }
+        .dt-paging-button { border: none !important; }
+        table.dataTable.no-footer { border-bottom: none !important; }
+        .dt-info { color: #9ca3af !important; font-size: 0.875rem !important; }
+    </style>
 </x-app-layout>

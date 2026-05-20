@@ -16,8 +16,8 @@ class PromptService {
      * Centraliza las llamadas a Gemini con sistema de reintento
      */
     private static function llamadaGemini($contents, $timeout = 60) {
-        $modeloPrincipal = config('services.gemini.model', 'gemini-3-flash-preview'); // Modelo principal
-        $modeloBackup = 'gemini-flash-latest'; // Modelo backup estable
+        $modeloPrincipal = config('services.gemini.model', 'gemini-3-flash-preview'); //Modelo principal
+        $modeloBackup = 'gemini-flash-latest'; //Modelo backup estable
         $key = config('services.gemini.key'); //Api key de gemini
 
         if (!$key) {
@@ -39,7 +39,7 @@ class PromptService {
             Log::warning("Gemini {$modeloPrincipal} falló con status {$response->status()}.");
 
             //Solo pasamos al modelo backup si el error es del servidor (5xx)
-            //Si es un error 400 (Bad Request) o 429 (Too Many Requests), el backup probablemente fallará igual.
+            //Si es un error 400 (Bad Request) o 429 (Too Many Requests), el backup probablemente fallara igual.
             if (!$response->serverError()) {
                 return null;
             }
@@ -50,7 +50,7 @@ class PromptService {
             Log::warning("Excepción en Gemini {$modeloPrincipal}: " . $e->getMessage() . ". Intentando respaldo...");
         }
 
-        //Intento 2: Modelo de Respaldo (Solo si el principal no era ya el de respaldo)
+        //Intento 2: Modelo de Respaldo (solo si el principal no era ya el de respaldo)
         if ($modeloPrincipal !== $modeloBackup) {
             try {
                 $responseBackup = Http::timeout($timeout)->post(
@@ -120,7 +120,7 @@ class PromptService {
         
         //Definir los reemplazos
         $reemplazos = [
-            '{{configuracion}}' => $datosPrompt['datos-extras'] ?? 'Configuración por defecto: 20 preguntas, 3 opciones por pregunta',
+            '{{configuracion}}' => $datosPrompt['datos-extras'] ?? 'Configuracion por defecto: 20 preguntas, 3 opciones por pregunta',
             '{{contenido_base}}' => $textoProcesar,
             '{{dificultad}}' => $datosPrompt['dificultad'] ?? '1'
         ];
@@ -155,26 +155,26 @@ class PromptService {
         if (empty($history)) {
             $messages[] = [
                 "role" => "user",
-                "parts" => [["text" => "CONTEXTO DEL SISTEMA (Actúa como el cliente según esto):\n" . $systemPrompt . "\n\nMENSAJE DEL TÉCNICO: " . $userInput]]
+                "parts" => [["text" => "CONTEXTO DEL SISTEMA (Actua como el cliente segun esto):\n" . $systemPrompt . "\n\nMENSAJE DEL TECNICO: " . $userInput]]
             ];
         } else {
-            //Si ya hay historial, leemos cada mensaje y lo añadimos al array de mensajes
+            //Si ya hay historial, leemos cada mensaje y lo anadimos al array de mensajes
             foreach ($history as $index => $msg) {
                 $content = $msg['text'];
 
-                //Si es el primer mensaje y es del usuario, añadimos el contexto del sistema
+                //Si es el primer mensaje y es del usuario, anadimos el contexto del sistema
                 if ($index === 0 && $msg['role'] === 'user') {
                     $content = "CONTEXTO DEL SISTEMA:\n" . $systemPrompt . "\n\nMENSAJE ANTERIOR: " . $content;
                 }
 
-                //Añadimos el mensaje al array de mensajes
+                //Anadimos el mensaje al array de mensajes
                 $messages[] = [
                     "role" => ($msg['role'] === 'user' ? 'user' : 'model'),
                     "parts" => [["text" => $content]]
                 ];
             }
 
-            //Añadimos la respuesta actual
+            //Anadimos la respuesta actual
             $messages[] = [
                 "role" => "user",
                 "parts" => [["text" => $userInput]]

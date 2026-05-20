@@ -15,7 +15,7 @@ class ProfileService {
      * @return array
      */
     public static function edit(Request $request) {
-        //[Devuelve la vista de perfil con el usuario]
+        //Devuelve la vista de perfil con el usuario
         return [
             'user' => $request->user(),
         ];
@@ -29,7 +29,7 @@ class ProfileService {
     public static function update(DynamicRequestValidator $request) {
         $user = $request->user();
 
-        //[Solo permitimos actualizar si el usuario es administrador]
+        //Solo permitimos actualizar si el usuario es administrador
         if ($user->rol === 'admin') {
             $user->fill($request->validated());
 
@@ -49,15 +49,15 @@ class ProfileService {
      * @return \Illuminate\Http\RedirectResponse
      */
     public static function destroy(DynamicRequestValidator $request) {
-        $user = $request->user(); //[Obtiene el usuario logueado]
+        $user = $request->user(); //Obtiene el usuario logueado
 
-        Auth::logout(); //[Cierra la sesion]
+        Auth::logout(); //Cierra la sesion
 
-        $user->delete(); //[Elimina el usuario]
+        $user->delete(); //Elimina el usuario
 
-        $request->session()->invalidate(); //[Invalida la sesion]
-        $request->session()->regenerateToken(); //[Regenera el token de la sesion]
+        $request->session()->invalidate(); //Invalida la sesion
+        $request->session()->regenerateToken(); //Regenera el token de la sesion
 
-        return Redirect::to('/'); //[Redirige a la pagina principal]
+        return Redirect::to('/'); //Redirige a la pagina principal
     }
 }

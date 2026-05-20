@@ -25,7 +25,7 @@ class GestionService
      */
     public static function inicio()
     {
-        return Modo::all(); //[Obtiene todos los modos de simulacro]
+        return Modo::paginate(6); //Obtiene todos los modos de simulacro
     }
 
     /**
@@ -35,30 +35,30 @@ class GestionService
      */
     public static function ver_simulacros(Request $request)
     {
-        $query = Conversacione::with(['user', 'modo']); //[Carga relaciones]
+        $query = Conversacione::with(['user', 'modo']); //Carga relaciones
 
-        //[Filtro por nombre de técnico]
+        //Filtro por nombre de técnico
         if ($request->filled('nombre_tecnico')) {
             $query->whereHas('user', function ($q) use ($request) {
                 $q->where('name', 'LIKE', '%' . $request->nombre_tecnico . '%');
             });
         }
 
-        //[Filtro por nombre/ID del simulacro (modo)]
+        //Filtro por nombre/ID del simulacro (modo)
         if ($request->filled('nombre_simulacros')) {
             $query->where('modo_id', $request->nombre_simulacros);
         }
 
-        //[Ordenar por notas]
+        //Ordenar por notas
         if ($request->filled('ordenar_notas')) {
             $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
             $query->orderBy('nota', $direccion);
         } else {
-            $query->orderBy('created_at', 'DESC'); //[Por defecto los más recientes]
+            $query->orderBy('created_at', 'DESC'); //Por defecto los más recientes
         }
 
         $conversaciones = $query->get();
-        $modosDistintos = Modo::all(); //[Para el dropdown de filtros]
+        $modosDistintos = Modo::paginate(6); //Para el dropdown de filtros
 
         return compact('conversaciones', 'modosDistintos');
     }
@@ -73,7 +73,7 @@ class GestionService
     {
         $conversacion = $request->conversacion_detalle;
 
-        //[Decodificamos la transcripción según el tipo]
+        //Decodificamos la transcripción según el tipo
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
 
         return [
@@ -90,16 +90,16 @@ class GestionService
      */
     public static function configurar_simulacros(Request $request)
     {
-        $query = Modo::query(); //[Obtiene todos los modos de simulacro]
+        $query = Modo::query(); //Obtiene todos los modos de simulacro
 
-        //[Filtra por dificultad]
+        //Filtra por dificultad
         if ($request->filled('dificultad')) {
             $query->where('dificultad', $request->dificultad);
         }
 
-        //[Obtiene todos los modos de simulacro]
-        $modos = $query->get();
-        $pdfs = Pdf::all(); //[Obtiene todos los PDFs de la tabla pdfs]
+        //Obtiene todos los modos de simulacro paginados
+        $modos = $query->paginate(6)->withQueryString();
+        $pdfs = Pdf::all(); //Obtiene todos los PDFs de la tabla pdfs
 
         return compact('modos', 'pdfs');
     }
@@ -114,50 +114,50 @@ class GestionService
         try {
             $data = $request->only(['nombre', 'descripcion', 'dificultad', 'tipo', 'prompt']);
 
-            //[Si es tipo texto, procesamos el PDF o el texto manual]
+            //Si es tipo texto, procesamos el PDF o el texto manual
             if ($request->tipo === 'texto') {
                 $sourceText = '';
 
-                //[1. Prioridad: PDF de la base de datos]
+                //1. Prioridad: PDF de la base de datos
                 if ($request->filled('pdf_db_id')) {
                     $pdfDb = Pdf::find($request->pdf_db_id);
                     if ($pdfDb) {
                         $sourceText = $pdfDb->contenido;
                     }
                 }
-                //[2. Prioridad: PDF subido por el usuario]
+                //2. Prioridad: PDF subido por el usuario
                 if (empty($sourceText) && $request->hasFile('pdf_file')) {
                     $parser = new Parser();
                     $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
                     $sourceText = $pdf->getText();
                 }
-                //[3. Prioridad: Texto manual]
+                //3. Prioridad: Texto manual
                 if (empty($sourceText) && $request->filled('extra_text')) {
                     $sourceText = $request->extra_text;
                 }
 
-                //[Si tenemos texto de origen y NO tenenos ya un prompt (JSON) generado]
+                //Si tenemos texto de origen y NO tenenos ya un prompt (JSON) generado
                 if (!empty($sourceText) && empty($data['prompt'])) {
-                    //[Llamada a la IA para generar el prompt]
+                    //Llamada a la IA para generar el prompt
                     $promptExamen = PromptService::generarPromptTest([
                         'prompt' => $sourceText,
                         'dificultad' => $request->dificultad,
                         'datos-extras' => $request->datos_extras
                     ]);
 
-                    //[Si no se ha podido generar el prompt]
+                    //Si no se ha podido generar el prompt
                     if (!$promptExamen) {
                         return redirect()->back()->with('error', 'No se ha podido procesar el contenido con la IA.');
                     }
 
-                    $data['prompt'] = $promptExamen; //[Asigna el prompt generado]
+                    $data['prompt'] = $promptExamen; //Asigna el prompt generado
                 }
             }
 
-            Modo::create($data); //[Crea el modo de simulacro]
-            return redirect()->back()->with('success', 'Modo de simulacro creado correctamente.'); //[Redirige a la vista de simulacros]
+            Modo::create($data); //Crea el modo de simulacro
+            return redirect()->back()->with('success', 'Modo de simulacro creado correctamente.'); //Redirige a la vista de simulacros
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Error al crear el modo: ' . $e->getMessage()); //[Redirige a la vista de simulacros con el error]
+            return redirect()->back()->with('error', 'Error al crear el modo: ' . $e->getMessage()); //Redirige a la vista de simulacros con el error
         }
     }
 
@@ -168,12 +168,12 @@ class GestionService
      */
     public static function destroy_modo(Modo $modo)
     {
-        //[Intenta eliminar el modo de simulacro]
+        //Intenta eliminar el modo de simulacro
         try {
-            $modo->delete(); //[Elimina el modo de simulacro]
-            return redirect()->back()->with('success', 'Modo eliminado con éxito.'); //[Redirige a la vista de simulacros]
+            $modo->delete(); //Elimina el modo de simulacro
+            return redirect()->back()->with('success', 'Modo eliminado con éxito.'); //Redirige a la vista de simulacros
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'No se ha podido eliminar el modo.'); //[Redirige a la vista de simulacros con el error]
+            return redirect()->back()->with('error', 'No se ha podido eliminar el modo.'); //Redirige a la vista de simulacros con el error
         }
     }
 
@@ -194,11 +194,11 @@ class GestionService
      */
     public static function generar_prompt(Request $request)
     {
-        $tipo = $request->input('tipo', 'voz'); //[Obtiene el tipo de simulacro]
+        $tipo = $request->input('tipo', 'voz'); //Obtiene el tipo de simulacro
 
         $promptContent = $request->prompt;
 
-        //[Si se proporciona un ID de PDF de la base de datos, usamos su contenido]
+        //Si se proporciona un ID de PDF de la base de datos, usamos su contenido
         if ($request->filled('pdf_db_id')) {
             $pdfDb = Pdf::find($request->pdf_db_id);
             if ($pdfDb) {
@@ -206,7 +206,7 @@ class GestionService
             }
         }
 
-        //[Recopila los datos del prompt]
+        //Recopila los datos del prompt
         $datosPrompt = [
             "nombre" => $request->nombre,
             "descripcion" => $request->descripcion,
@@ -216,14 +216,14 @@ class GestionService
             "datos-extras" => $request->datos_extras,
         ];
 
-        //[Decidimos que servicio usar]
+        //Decidimos que servicio usar
         if ($tipo === 'texto') {
             $prompt = PromptService::generarPromptTest($datosPrompt);
         } else {
             $prompt = PromptService::generarPromptVoz($datosPrompt);
         }
 
-        //[Si la peticion es AJAX, devolvemos el prompt en JSON]
+        //Si la peticion es AJAX, devolvemos el prompt en JSON
         if ($request->ajax() || $request->wantsJson()) {
             if (!$prompt) {
                 return response()->json(['error' => 'No se ha podido generar el prompt.'], 500);
@@ -231,13 +231,13 @@ class GestionService
             return response()->json(['prompt' => $prompt]);
         }
 
-        //[Si no es AJAX, devolvemos la vista con el prompt]
+        //Si no es AJAX, devolvemos la vista con el prompt
         if (!$prompt) {
             return redirect()->back()->with('error', 'No se ha podido generar el prompt.');
         }
 
-        //[Obtiene todos los modos de simulacro y lo cargamos en la vista]
-        $modos = Modo::all();
+        //Obtiene todos los modos de simulacro y lo cargamos en la vista
+        $modos = Modo::paginate(6);
         return view('gestion.configurar_simulacros', compact('prompt', 'modos'));
     }
 
@@ -258,7 +258,7 @@ class GestionService
     public static function store_usuarios(DynamicRequestValidator $request)
     {
         try {
-            //[Crea el usuario]
+            //Crea el usuario
             User::create([
                 'name' => $request->name,
                 'email' => $request->email,
@@ -266,7 +266,7 @@ class GestionService
                 'rol' => $request->rol,
             ]);
 
-            //[Redirige a la vista de crear usuarios con el mensaje de exito]
+            //Redirige a la vista de crear usuarios con el mensaje de exito
             return redirect()->route('gestion.crear_usuarios')->with('success', 'Usuario creado exitosamente');
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Error al crear el usuario: ' . $e->getMessage());
@@ -321,8 +321,8 @@ class GestionService
      */
     public static function buscar_usuarios(Request $request)
     {
-        $buscar = $request->query('buscar'); //[Obtiene el nombre del usuario a buscar]
-        return User::where('name', 'LIKE', "%{$buscar}%")->get(); //[Busca los usuarios por nombre]
+        $buscar = $request->query('buscar'); //Obtiene el nombre del usuario a buscar
+        return User::where('name', 'LIKE', "%{$buscar}%")->get(); //Busca los usuarios por nombre
     }
 
     /**
@@ -331,8 +331,8 @@ class GestionService
      */
     public static function asignarSimulacro()
     {
-        $modos = Modo::all(); //[Obtiene todos los modos de simulacro]
-        $tecnicos = User::where('rol', 'tecnico')->get(); //[Obtiene todos los usuarios con rol de tecnico]
+        $modos = Modo::all(); //Obtiene todos los modos de simulacro
+        $tecnicos = User::where('rol', 'tecnico')->get(); //Obtiene todos los usuarios con rol de tecnico
         return compact('modos', 'tecnicos');
     }
 
@@ -343,9 +343,9 @@ class GestionService
      */
     public static function store_asignacion(DynamicRequestValidator $request)
     {
-        //[Intenta crear la asignación]
+        //Intenta crear la asignación
         try {
-            //[Verificar si el usuario ya tiene este modo asignado]
+            //Verificar si el usuario ya tiene este modo asignado
             $existe = Asignacion::where('user_id', $request->user_id)
                 ->where('modo_id', $request->modo_id)
                 ->exists();
@@ -360,10 +360,10 @@ class GestionService
                 'estado' => 'pendiente',
             ]);
 
-            //[Devuelve la vista de asignar simulacro con el mensaje de exito]
+            //Devuelve la vista de asignar simulacro con el mensaje de exito
             return redirect()->back()->with('success', 'Simulacro asignado correctamente.');
         } catch (Exception $e) {
-            //[Devuelve la vista de asignar simulacro con el mensaje de error]
+            //Devuelve la vista de asignar simulacro con el mensaje de error
             return redirect()->back()->with('error', 'Error al asignar el simulacro: ' . $e->getMessage());
         }
     }
@@ -375,11 +375,11 @@ class GestionService
      */
     public static function realizar_simulacro(Request $request)
     {
-        //[Obtenemos el modo de simulacro mediante el middleware]
+        //Obtenemos el modo de simulacro mediante el middleware
         $modo = $request->modo_simulacro;
 
         $examen = null;
-        //[Si el modo es de tipo texto, limpiamos y decodificamos el JSON del prompt para generar las preguntas]
+        //Si el modo es de tipo texto, limpiamos y decodificamos el JSON del prompt para generar las preguntas
         if ($modo->tipo === 'texto') {
             $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
             $examen = json_decode($json, true);
@@ -398,7 +398,7 @@ class GestionService
      */
     public static function corregir_simulacro(DynamicRequestValidator $request)
     {
-        //[Limpiamos el JSON del examen que viene en un campo oculto del formulario]
+        //Limpiamos el JSON del examen que viene en un campo oculto del formulario
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
 
@@ -410,20 +410,20 @@ class GestionService
         $correctas = 0;
         $total = count($examen['preguntas']);
 
-        //[Comparación de respuestas del usuario con la respuesta_correcta del JSON]
+        //Comparación de respuestas del usuario con la respuesta_correcta del JSON
         foreach ($examen['preguntas'] as $i => $pregunta) {
             if (isset($respuestas[$i]) && $respuestas[$i] == $pregunta['respuesta_correcta']) {
                 $correctas++;
             }
         }
 
-        //[Cálculo de nota sobre 10]
+        //Cálculo de nota sobre 10
         $nota = ($total > 0) ? ($correctas / $total) * 10 : 0;
 
         $modo = $request->modo_simulacro;
         $observaciones = PromptService::evaluarExamen($modo, $examen, $respuestas, $nota);
 
-        //[Registro de la conversación en la BD]
+        //Registro de la conversación en la BD
         Conversacione::create([
             'usuario_id' => Auth::id(),
             'modo_id' => $request->modo_id,
@@ -456,10 +456,10 @@ class GestionService
         $modo = $request->modo_simulacro;
         $history = json_decode($request->history, true) ?? [];
 
-        //[Llamada al servicio de IA para evaluar la conversación de voz]
+        //Llamada al servicio de IA para evaluar la conversación de voz
         $evaluacion = PromptService::evaluarConversacion($modo, $history);
 
-        //[Guardamos la transcripción y el resultado]
+        //Guardamos la transcripción y el resultado
         Conversacione::create([
             'usuario_id' => Auth::id(),
             'modo_id' => $request->modo_id,
@@ -492,13 +492,13 @@ class GestionService
             $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
             $text = $pdf->getText();
 
-            //[Recorte del contenido si es demasiado extenso para la IA]
-            $limite = 25000; //[Limite de palabras]
-            $recortado = false; //[Controlador de recorte]
+            //Recorte del contenido si es demasiado extenso para la IA
+            $limite = 25000; //Limite de palabras
+            $recortado = false; //Controlador de recorte
 
-            //[Si la longitud del pdf es mayor al limite]
+            //Si la longitud del pdf es mayor al limite
             if (mb_strlen($text) > $limite) {
-                $text = mb_substr($text, 0, $limite); //[Se corta el contenido del pdf segun el limite]
+                $text = mb_substr($text, 0, $limite); //Se corta el contenido del pdf segun el limite
                 $recortado = true;
             }
 
