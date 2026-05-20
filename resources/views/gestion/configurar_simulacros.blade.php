@@ -57,9 +57,9 @@
                     <div onclick="openModoModal({{ $modo->id }})" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col transition-all hover:shadow-xl hover:-translate-y-1 group cursor-pointer">
 
                         <!-- Cabecera de la Tarjeta (Modo) -->
-                        <div class="p-6 bg-[#181818] text-white relative">
+                        <div class="p-6 bg-[#181818] text-white relative h-[110px]">
                             <div class="flex justify-between items-start">
-                                <div>
+                                <div class="min-w-0 flex-1 pr-4">
                                     <div class="flex gap-2">
                                         <span class="text-xs font-bold uppercase tracking-widest px-2 py-1 rounded bg-white/10 text-[#08B1A9]">
                                             {{ $modo->dificultad }}
@@ -68,9 +68,9 @@
                                             {{ $modo->tipo }}
                                         </span>
                                     </div>
-                                    <h3 class="text-2xl font-bold mt-2 text-white group-hover:text-[#08B1A9] transition-colors">{{ $modo->nombre }}</h3>
+                                    <h3 class="text-2xl font-bold mt-2 text-white group-hover:text-[#08B1A9] transition-colors truncate" title="{{ $modo->nombre }}">{{ $modo->nombre }}</h3>
                                 </div>
-                                <div class="flex gap-2">
+                                <div class="flex gap-2 flex-shrink-0">
 
                                     <!-- Boton Eliminar -->
                                     <form action="{{ route('gestion.modos.destroy', $modo->id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este modo de simulacro?')">
@@ -86,16 +86,16 @@
 
                         <!-- Cuerpo de la Tarjeta -->
                         <div class="p-6 flex-1 flex flex-col justify-between">
-                            <div class="mb-4">
+                            <div class="mb-4 relative h-[60px]">
                                 <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Descripcion</h4>
-                                <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed italic">
+                                <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed italic line-clamp-2">
                                     "{{ $modo->descripcion }}"
                                 </p>
                             </div>
 
-                            <div class="pt-4 border-t border-gray-50 dark:border-gray-700 mt-auto">
+                            <div class="pt-4 border-t border-gray-50 dark:border-gray-700 mt-auto relative h-[50px]">
                                 <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Prompt configurado:</h4>
-                                <p class="text-xs text-gray-500 line-clamp-2">
+                                <p class="text-xs text-gray-500 truncate">
                                     @if($modo->tipo === 'texto')
                                         @php
                                             $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
@@ -115,6 +115,8 @@
                     </div>
                 @endforelse
             </div>
+
+            <hr class="my-12 border-0 h-px bg-gray-400 dark:bg-gray-500">
 
             <!-- FORMULARIO PARA CREAR NUEVO MODO -->
             @if(Auth::user()->rol === 'admin' || Auth::user()->rol === 'jefe_tecnico')
