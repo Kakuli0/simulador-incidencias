@@ -2,12 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use App\Models\Modo;
-use App\Models\Conversacione;
-use App\Models\Asignacion;
-use App\Services\PromptService;
 use App\Services\TecnicoService;
 use App\Http\Requests\DynamicRequestValidator;
 
