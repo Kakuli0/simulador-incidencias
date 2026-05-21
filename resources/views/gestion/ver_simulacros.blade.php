@@ -51,7 +51,7 @@
             <!-- Tabla de Resultados -->
             <div class="bg-white dark:bg-gray-800 rounded-[24px] overflow-hidden border border-[#E7EAF0] dark:border-gray-700" style="box-shadow: 0 4px 12px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);">
                 <div class="overflow-x-auto p-4">
-                    <table id="simulacrosTableGestion" class="min-w-full divide-y divide-[#E7EAF0] dark:divide-gray-700">
+                    <table id="simulacrosTableGestion" class="min-w-full divide-y divide-[#E7EAF0] dark:divide-gray-700 opacity-0 transition-opacity duration-300">
                         <thead>
                             <tr>
                                 <th class="px-6 py-5 text-left text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] border-b border-[#E7EAF0]">Técnico</th>
@@ -127,7 +127,10 @@
                     url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
                 },
                 responsive: true,
-                searching: true 
+                searching: true,
+                initComplete: function(settings, json) {
+                    document.getElementById('simulacrosTableGestion').classList.remove('opacity-0');
+                }
             });
         });
     </script>
