@@ -120,20 +120,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            let table = new DataTable('#simulacrosTableGestion', {
-                language: {
-                    url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
-                },
-                responsive: true,
-                searching: true,
-                initComplete: function(settings, json) {
-                    document.getElementById('simulacrosTableGestion').classList.remove('opacity-0');
-                }
-            });
-        });
-    </script>
+    <script src="{{ asset('js/datatables-gestion.js') }}"></script>
 
     <!-- Estilos personalizados para adaptar DataTables al tema -->
     <style>

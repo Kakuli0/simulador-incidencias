@@ -107,20 +107,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            let table = new DataTable('#simulacrosTable', {
-                language: {
-                    url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json' // Traduccion al espanol
-                },
-                responsive: true,
-                searching: false,
-                initComplete: function(settings, json) {
-                    document.getElementById('simulacrosTable').classList.remove('opacity-0');
-                }
-            });
-        });
-    </script>
+    <script src="{{ asset('js/datatables-tecnico.js') }}"></script>
 
     <!-- Estilos personalizados para adaptar DataTables al tema -->
     <style>
