@@ -67,8 +67,10 @@ class DynamicRequestValidator extends FormRequest {
             //ASIGNACIONES 
             case 'gestion.store_asignacion':
                 return [
-                    'user_id' => 'required|exists:users,id',
-                    'modo_id' => 'required|exists:modos,id',
+                    'tecnicos' => 'required|array|min:1',
+                    'tecnicos.*' => 'exists:users,id',
+                    'modos' => 'required|array|min:1',
+                    'modos.*' => 'exists:modos,id',
                 ];
 
             //SIMULACIONES (TÉCNICO / GESTIÓN) 

@@ -55,9 +55,6 @@
                                 <tr class="hover:bg-[#F5F6F8] dark:hover:bg-gray-900/30 transition-colors group">
                                     <td class="px-6 py-6">
                                         <div class="flex items-center gap-4">
-                                            <div class="w-10 h-10 rounded-full bg-[#2F80FF]/10 flex items-center justify-center text-[#2F80FF] font-[800] text-[15px]">
-                                                {{ substr($conversacion->user->name, 0, 1) }}
-                                            </div>
                                             <span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">{{ $conversacion->user->name }}</span>
                                         </div>
                                     </td>
@@ -111,42 +108,5 @@
     <script src="{{ asset('js/datatables-gestion.js') }}"></script>
 
     <!-- Estilos personalizados para adaptar DataTables al tema -->
-    <style>
-        .dt-container { padding: 1.5rem 2rem; font-family: 'Montserrat', sans-serif; }
-        .dt-search input { 
-            border: 1px solid #E7EAF0 !important; 
-            border-radius: 14px !important; 
-            padding: 0.75rem 1.25rem !important;
-            outline: none !important;
-            transition: all 0.2s !important;
-            font-size: 14px !important;
-            color: #1E293B !important;
-        }
-        .dt-search input:focus { border-color: #2F80FF !important; box-shadow: 0 0 0 3px rgba(47, 128, 255, 0.15) !important; }
-        .dt-length select {
-            border: 1px solid #E7EAF0 !important;
-            border-radius: 14px !important;
-            padding: 0.5rem 2.5rem 0.5rem 1rem !important;
-            font-size: 14px !important;
-            color: #1E293B !important;
-        }
-        .dt-paging-button.current { 
-            background: #2F80FF !important; 
-            color: white !important; 
-            border: none !important; 
-            border-radius: 12px !important;
-            font-weight: 800 !important;
-            box-shadow: 0 4px 12px rgba(47, 128, 255, 0.3) !important;
-        }
-        .dt-paging-button:hover:not(.current) {
-            background: #F5F6F8 !important;
-            border: none !important;
-            border-radius: 12px !important;
-            color: #1E293B !important;
-        }
-        .dt-paging-button { border: none !important; font-weight: 600 !important; color: #64748B !important; }
-        table.dataTable.no-footer { border-bottom: none !important; }
-        .dt-info { color: #64748B !important; font-size: 13px !important; font-weight: 600 !important; }
-        .dt-search label, .dt-length label { font-size: 13px !important; font-weight: 600 !important; color: #64748B !important; text-transform: uppercase; letter-spacing: 0.5px; }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/datatables.css') }}">
 </x-app-layout>

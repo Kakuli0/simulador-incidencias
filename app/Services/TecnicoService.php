@@ -10,14 +10,16 @@ use App\Models\Asignacion;
 use App\Services\PromptService;
 use App\Http\Requests\DynamicRequestValidator;
 
-class TecnicoService {
+class TecnicoService
+{
 
     /**
      * @author Rafael Osuna
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public static function inicio() {
-        $user = Auth::user(); 
+    public static function inicio()
+    {
+        $user = Auth::user();
         return Asignacion::where('user_id', $user->id)
             ->where('estado', 'pendiente')
             ->with('modo')
@@ -29,21 +31,16 @@ class TecnicoService {
      * @param DynamicRequestValidator $request
      * @return array
      */
-    public static function ver_simulacros(DynamicRequestValidator $request) {
+    public static function ver_simulacros(DynamicRequestValidator $request)
+    {
         $user = Auth::user();
-        
-        $query = Conversacione::with('modo')
-            ->where('usuario_id', $user->id);
+        $query = Conversacione::with('modo')->where('usuario_id', $user->id);
 
-        if ($request->filled('nombre_simulacros')) {
-            $query->where('modo_id', $request->nombre_simulacros);
-        }
-
-        if ($request->filled('ordenar_notas')) {
-            $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
-            $query->orderBy('nota', $direccion);
-        } else {
-            $query->orderBy('created_at', 'DESC');
+        //Filtro por nombre de simulacro
+        if ($request->filled('nombre_simulacro')) {
+            $query->whereHas('modo', function ($q) use ($request) {
+                $q->where('nombre', 'LIKE', '%' . $request->nombre_simulacro . '%');
+            });
         }
 
         $conversacion_user = $query->get();
@@ -57,7 +54,8 @@ class TecnicoService {
      * @param int $id
      * @return array
      */
-    public static function ver_transcripcion(\Illuminate\Http\Request $request, $id) {
+    public static function ver_transcripcion(\Illuminate\Http\Request $request, $id)
+    {
         $conversacion = $request->conversacion_propia;
 
         //Decodificamos la transcripción según el tipo
@@ -75,19 +73,20 @@ class TecnicoService {
      * @param DynamicRequestValidator $request
      * @return array
      */
-    public static function realizar_simulacro(DynamicRequestValidator $request) {
+    public static function realizar_simulacro(DynamicRequestValidator $request)
+    {
         $user = Auth::user();
 
         $asignacion = $request->asignacion_pendiente;
 
         $modo = $request->modo_simulacro;
-        
+
         $examen = null;
         if ($modo->tipo === 'texto') {
             $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
             $examen = json_decode($json, true);
         }
-        
+
         return [
             'modo' => $modo,
             'examen' => $examen
@@ -99,13 +98,14 @@ class TecnicoService {
      * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse|array
      */
-    public static function corregir(DynamicRequestValidator $request) {
+    public static function corregir(DynamicRequestValidator $request)
+    {
         $asignacion = $request->asignacion_pendiente;
 
         $modo = $request->modo_simulacro;
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
-        
+
         if (!$examen || !isset($examen['preguntas'])) {
             return redirect()->back()->with('error', 'Error al procesar el examen.');
         }
@@ -133,7 +133,7 @@ class TecnicoService {
             'nota' => $nota,
             'observacion' => $observaciones
         ]);
-        
+
         $asignacion->estado = 'realizado';
         $asignacion->save();
 
@@ -144,7 +144,7 @@ class TecnicoService {
             'correctas' => $correctas,
             'total' => $total,
             'observaciones' => $observaciones,
-            'respuestas' => $respuestas 
+            'respuestas' => $respuestas
         ];
     }
 
@@ -153,7 +153,8 @@ class TecnicoService {
      * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function finalizar_voz(DynamicRequestValidator $request) {
+    public static function finalizar_voz(DynamicRequestValidator $request)
+    {
         $modo = $request->modo_simulacro;
         $history = json_decode($request->history, true) ?? [];
 

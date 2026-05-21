@@ -323,10 +323,24 @@ class GestionService
      * @author Rafael Angel
      * @return array
      */
-    public static function asignarSimulacro()
+    public static function asignarSimulacro(Request $request)
     {
-        $modos = Modo::all(); //Obtiene todos los modos de simulacro
-        $tecnicos = User::where('rol', 'tecnico')->get(); //Obtiene todos los usuarios con rol de tecnico
+        $modosQuery = Modo::query();
+        if ($request->filled('filtro_simulacro')) {
+            $modosQuery->where('nombre', 'LIKE', '%' . $request->filtro_simulacro . '%');
+        } else {
+            $modosQuery->limit(5);
+        }
+        $modos = $modosQuery->get();
+
+        $tecnicosQuery = User::where('rol', 'tecnico');
+        if ($request->filled('filtro_tecnico')) {
+            $tecnicosQuery->where('name', 'LIKE', '%' . $request->filtro_tecnico . '%');
+        } else {
+            $tecnicosQuery->limit(5);
+        }
+        $tecnicos = $tecnicosQuery->get();
+
         return compact('modos', 'tecnicos');
     }
 
@@ -337,27 +351,43 @@ class GestionService
      */
     public static function store_asignacion(DynamicRequestValidator $request)
     {
-        //Intenta crear la asignación
         try {
-            //Verificar si el usuario ya tiene este modo asignado
-            $existe = Asignacion::where('user_id', $request->user_id)
-                ->where('modo_id', $request->modo_id)
-                ->exists();
+            $userIds = $request->input('tecnicos', []);
+            $modoIds = $request->input('modos', []);
 
-            if ($existe) {
-                return redirect()->back()->with('error', 'El usuario ya tiene asignado este simulacro.');
+            if (empty($userIds) || empty($modoIds)) {
+                return redirect()->back()->with('error', 'Debes seleccionar al menos un simulacro y un técnico.');
             }
 
-            Asignacion::create([
-                'user_id' => $request->user_id,
-                'modo_id' => $request->modo_id,
-                'estado' => 'pendiente',
-            ]);
+            $asignados = 0;
+            $existentes = 0;
 
-            //Devuelve la vista de asignar simulacro con el mensaje de exito
-            return redirect()->back()->with('success', 'Simulacro asignado correctamente.');
+            foreach ($userIds as $userId) {
+                foreach ($modoIds as $modoId) {
+                    $existe = Asignacion::where('user_id', $userId)
+                        ->where('modo_id', $modoId)
+                        ->exists();
+
+                    if (!$existe) {
+                        Asignacion::create([
+                            'user_id' => $userId,
+                            'modo_id' => $modoId,
+                            'estado' => 'pendiente',
+                        ]);
+                        $asignados++;
+                    } else {
+                        $existentes++;
+                    }
+                }
+            }
+
+            $msg = "Se han asignado $asignados simulacros correctamente.";
+            if ($existentes > 0) {
+                $msg .= " ($existentes asignaciones omitidas por estar ya pendientes).";
+            }
+
+            return redirect()->back()->with('success', $msg);
         } catch (Exception $e) {
-            //Devuelve la vista de asignar simulacro con el mensaje de error
             return redirect()->back()->with('error', 'Error al asignar el simulacro: ' . $e->getMessage());
         }
     }

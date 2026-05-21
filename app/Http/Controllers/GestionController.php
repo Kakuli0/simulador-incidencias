@@ -164,9 +164,9 @@ class GestionController extends Controller
      * @return \Illuminate\View\View
      * Asigna un simulacro a un usuario
      */
-    public function asignarSimulacro()
+    public function asignarSimulacro(Request $request)
     {
-        $data = GestionService::asignarSimulacro();
+        $data = GestionService::asignarSimulacro($request);
         return view('gestion.asignarSimulacro', $data);
     }
 

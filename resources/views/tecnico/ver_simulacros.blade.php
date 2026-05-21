@@ -16,22 +16,10 @@
                     <svg class="w-5 h-5 text-[#2F80FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
                     Mis Simulacros
                 </h2>
-                <form action="{{ route('tecnico.ver_simulacros') }}" method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div>
-                        <label for="nombre_simulacros" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2 ml-1">Simulacro</label>
-                        <select name="nombre_simulacros" id="nombreSimulacro" class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all cursor-pointer">
-                            <option value="">Todos los modos</option>
-                            @foreach ($modosDistintos as $modo)
-                                <option value="{{ $modo->id }}" {{ request('nombre_simulacros') == $modo->id ? 'selected' : '' }}>{{ $modo->nombre }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="ordenar_notas" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2 ml-1">Orden de Notas</label>
-                        <select name="ordenar_notas" id="ordenarNotas" class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all cursor-pointer">
-                            <option value="mayorNotas" {{ request('ordenar_notas') == 'mayorNotas' ? 'selected' : '' }}>De mayor a menor</option>
-                            <option value="menorNotas" {{ request('ordenar_notas') == 'menorNotas' ? 'selected' : '' }}>De menor a mayor</option>
-                        </select>
+                <form action="{{ route('tecnico.ver_simulacros') }}" method="GET" class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                    <div class="col-span-2">
+                        <label for="nombre_simulacro" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2 ml-1">Simulacro</label>
+                        <input type="text" name="nombre_simulacro" id="nombreSimulacro" value="{{ request('nombre_simulacro') }}" placeholder="Simulacro..." class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all">
                     </div>
                     <div class="flex items-end gap-3">
                         <button type="submit" class="flex-1 bg-[#2F80FF] text-white py-3 px-6 rounded-[14px] font-[700] uppercase tracking-[.5px] text-[13px] hover:bg-[#2563EB] transition-all shadow-md hover:shadow-lg">
@@ -110,42 +98,5 @@
     <script src="{{ asset('js/datatables-tecnico.js') }}"></script>
 
     <!-- Estilos personalizados para adaptar DataTables al tema -->
-    <style>
-        .dt-container { padding: 1.5rem 2rem; font-family: 'Montserrat', sans-serif; }
-        .dt-search input { 
-            border: 1px solid #E7EAF0 !important; 
-            border-radius: 14px !important; 
-            padding: 0.75rem 1.25rem !important;
-            outline: none !important;
-            transition: all 0.2s !important;
-            font-size: 14px !important;
-            color: #1E293B !important;
-        }
-        .dt-search input:focus { border-color: #2F80FF !important; box-shadow: 0 0 0 3px rgba(47, 128, 255, 0.15) !important; }
-        .dt-length select {
-            border: 1px solid #E7EAF0 !important;
-            border-radius: 14px !important;
-            padding: 0.5rem 2.5rem 0.5rem 1rem !important;
-            font-size: 14px !important;
-            color: #1E293B !important;
-        }
-        .dt-paging-button.current { 
-            background: #2F80FF !important; 
-            color: white !important; 
-            border: none !important; 
-            border-radius: 12px !important;
-            font-weight: 800 !important;
-            box-shadow: 0 4px 12px rgba(47, 128, 255, 0.3) !important;
-        }
-        .dt-paging-button:hover:not(.current) {
-            background: #F5F6F8 !important;
-            border: none !important;
-            border-radius: 12px !important;
-            color: #1E293B !important;
-        }
-        .dt-paging-button { border: none !important; font-weight: 600 !important; color: #64748B !important; }
-        table.dataTable.no-footer { border-bottom: none !important; }
-        .dt-info { color: #64748B !important; font-size: 13px !important; font-weight: 600 !important; }
-        .dt-search label, .dt-length label { font-size: 13px !important; font-weight: 600 !important; color: #64748B !important; text-transform: uppercase; letter-spacing: 0.5px; }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/datatables.css') }}">
 </x-app-layout>
