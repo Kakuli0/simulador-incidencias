@@ -16,26 +16,14 @@
                     <svg class="w-5 h-5 text-[#2F80FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
                     Filtrar resultados
                 </h2>
-                <form action="{{ route('gestion.ver_simulacros') }}" method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <form action="{{ route('gestion.ver_simulacros') }}" method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
                         <label for="nombre_tecnico" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2 ml-1">Técnico</label>
-                        <input type="text" name="nombre_tecnico" id="nombreTecnico" value="{{ request('nombre_tecnico') }}" placeholder="Nombre..." class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all">
+                        <input type="text" name="nombre_tecnico" id="nombreTecnico" value="{{ request('nombre_tecnico') }}" placeholder="Técnico..." class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all">
                     </div>
                     <div>
-                        <label for="nombre_simulacros" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2 ml-1">Simulacro</label>
-                        <select name="nombre_simulacros" id="nombreSimulacro" class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all cursor-pointer">
-                            <option value="">Todos los modos</option>
-                            @foreach ($modosDistintos as $modo)
-                                <option value="{{ $modo->id }}" {{ request('nombre_simulacros') == $modo->id ? 'selected' : '' }}>{{ $modo->nombre }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="ordenar_notas" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2 ml-1">Orden de Notas</label>
-                        <select name="ordenar_notas" id="ordenarNotas" class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all cursor-pointer">
-                            <option value="mayorNotas" {{ request('ordenar_notas') == 'mayorNotas' ? 'selected' : '' }}>De mayor a menor</option>
-                            <option value="menorNotas" {{ request('ordenar_notas') == 'menorNotas' ? 'selected' : '' }}>De menor a mayor</option>
-                        </select>
+                        <label for="nombre_simulacro" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2 ml-1">Simulacro</label>
+                        <input type="text" name="nombre_simulacro" id="nombreSimulacro" value="{{ request('nombre_simulacro') }}" placeholder="Simulacro..." class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all">
                     </div>
                     <div class="flex items-end gap-3">
                         <button type="submit" class="flex-1 bg-[#2F80FF] text-white py-3 px-6 rounded-[14px] font-[700] uppercase tracking-[.5px] text-[13px] hover:bg-[#2563EB] transition-all shadow-md hover:shadow-lg">

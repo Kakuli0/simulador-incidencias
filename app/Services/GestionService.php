@@ -37,28 +37,22 @@ class GestionService
     {
         $query = Conversacione::with(['user', 'modo']); //Carga relaciones
 
-        //Filtro por nombre de técnico
+        //Filtro por nombre de tecnico
         if ($request->filled('nombre_tecnico')) {
             $query->whereHas('user', function ($q) use ($request) {
                 $q->where('name', 'LIKE', '%' . $request->nombre_tecnico . '%');
             });
         }
 
-        //Filtro por nombre/ID del simulacro (modo)
-        if ($request->filled('nombre_simulacros')) {
-            $query->where('modo_id', $request->nombre_simulacros);
-        }
-
-        //Ordenar por notas
-        if ($request->filled('ordenar_notas')) {
-            $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
-            $query->orderBy('nota', $direccion);
-        } else {
-            $query->orderBy('created_at', 'DESC'); //Por defecto los más recientes
+        //Filtro por nombre de simulacro
+        if ($request->filled('nombre_simulacro')) {
+            $query->whereHas('modo', function ($q) use ($request) {
+                $q->where('nombre', 'LIKE', '%' . $request->nombre_simulacro . '%');
+            });
         }
 
         $conversaciones = $query->get();
-        $modosDistintos = Modo::paginate(6); //Para el dropdown de filtros
+        $modosDistintos = Modo::all(); //Para el dropdown de filtros
 
         return compact('conversaciones', 'modosDistintos');
     }
