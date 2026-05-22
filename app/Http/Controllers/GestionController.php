@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Pdf;
 use App\Http\Requests\DynamicRequestValidator;
 use Illuminate\Http\Request;
 use App\Models\Modo;
@@ -222,7 +223,8 @@ class GestionController extends Controller
 
     public function subirPDF()
     {
-        return view('gestion.subirpdf');
+        $pdfs = Pdf::orderBy('created_at', 'desc')->get();
+        return view('gestion.subirpdf', compact('pdfs'));
     }
 
     /**
@@ -234,5 +236,47 @@ class GestionController extends Controller
     public function storePDF(DynamicRequestValidator $request)
     {
         return GestionService::storePDF($request);
+    }
+
+    /**
+     * @author GitHub Copilot
+     * @param DynamicRequestValidator $request
+     * @param Pdf $pdf
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function updatePDF(DynamicRequestValidator $request, Pdf $pdf)
+    {
+        $request->validate([
+            'nombrePDF' => 'required|string|max:255|unique:pdfs,nombre,' . $pdf->id,
+            'pdf_file' => 'nullable|file|mimes:pdf|max:20480',
+        ]);
+
+        $pdf->nombre = $request->nombrePDF;
+
+        if ($request->hasFile('pdf_file')) {
+            $parser = new \Smalot\PdfParser\Parser();
+            $pdfFile = $parser->parseFile($request->file('pdf_file')->getPathname());
+            $text = $pdfFile->getText();
+            $limit = 25000;
+            if (mb_strlen($text) > $limit) {
+                $text = mb_substr($text, 0, $limit);
+            }
+            $pdf->contenido = $text;
+        }
+
+        $pdf->save();
+
+        return redirect()->route('gestion.subirPDF')->with('success', 'PDF actualizado correctamente.');
+    }
+
+    /**
+     * @author GitHub Copilot
+     * @param Pdf $pdf
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function destroyPDF(Pdf $pdf)
+    {
+        $pdf->delete();
+        return redirect()->route('gestion.subirPDF')->with('success', 'PDF eliminado correctamente.');
     }
 }

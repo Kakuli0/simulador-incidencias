@@ -101,6 +101,8 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin', 'modo.si
 //Rutas para subir PDFs
 Route::get('/gestion/subir-pdf', [GestionController::class, 'subirPDF'])->name('gestion.subirPDF');
 Route::post('/gestion/subir-pdf', [GestionController::class, 'storePDF'])->name('gestion.storePDF');
+Route::patch('/gestion/subir-pdf/{pdf}', [GestionController::class, 'updatePDF'])->name('gestion.updatePDF');
+Route::delete('/gestion/subir-pdf/{pdf}', [GestionController::class, 'destroyPDF'])->name('gestion.destroyPDF');
 
 
 require __DIR__.'/auth.php';
