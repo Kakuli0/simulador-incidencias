@@ -21,11 +21,12 @@
         <style>
             body {
                 font-family: 'Montserrat', sans-serif;
+                background-color: #d5f0ef;
             }
         </style>
     </head>
     <body class="antialiased">
-        <div class="min-h-screen bg-[#F5F6F8] dark:bg-gray-900">
+        <div class="min-h-screen bg-[#d5f0ef] dark:bg-gray-900">
             @include('layouts.navigation')
 
             <!-- Page Heading -->

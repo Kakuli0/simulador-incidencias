@@ -6,6 +6,13 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         responsive: true,
         searching: true,
+        columnDefs: [
+            {
+                searchable: false,
+                orderable: false,
+                targets: -1
+            }
+        ],
         initComplete: function (settings, json) {
             document.getElementById('tablaUsuarios').classList.remove('opacity-0');
         }

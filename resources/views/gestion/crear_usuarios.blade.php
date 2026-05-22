@@ -1,6 +1,7 @@
 <x-app-layout>
-    <div class="py-12 ">
-       @if (session('success'))
+    <div class="py-12 bg-[#d5f0ef] dark:bg-gray-900 min-h-screen">
+        <!-- Mensaje de éxito -->
+        @if (session('success'))
             <p
                 x-data="{ show: true }"
                 x-show="show"
@@ -9,9 +10,10 @@
                 class="text-lg font-bold text-green-600 dark:text-green-400 bg-green-300 flex justify-center mb-4"
             >{{ session('success') }}</p>
         @endif
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:justify-center items-center lg:items-start space-y-8 lg:space-y-0 lg:space-x-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg flex justify-center w-full max-w-md">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+
+        <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col lg:grid lg:grid-cols-12 items-start gap-8">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm rounded-[32px] w-full lg:col-span-4">
+                <div class="p-8 text-gray-900 dark:text-gray-100">
                     <header class="mb-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100" id="form-title">
                             {{ __('Añadir Nuevo Usuario') }}
@@ -73,11 +75,19 @@
                     </form>
                 </div>
             </div>
-            <div class="w-full lg:w-[800px]">
+            <div class="w-full lg:col-span-8">
                 <!-- Tabla de Resultados -->
-                <div class="bg-white dark:bg-gray-800 rounded-[24px] overflow-hidden border border-[#E7EAF0] dark:border-gray-700" style="box-shadow: 0 4px 12px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);">
-                    <div class="overflow-x-auto p-4">
-                        <table id="tablaUsuarios" class="min-w-full divide-y divide-[#E7EAF0] dark:divide-gray-700">
+                <div class="bg-white dark:bg-gray-800 rounded-[32px] overflow-hidden border border-[#CBD5E1] dark:border-gray-700 shadow-sm">
+                    <div class="overflow-x-auto p-6">
+                        <header>
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+                                {{ __('Usuarios Registrados') }}
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                                {{ __('A continuación se muestran los usuarios registrados en el sistema.') }}
+                            </p>
+                        </header>
+                        <table id="tablaUsuarios" class="min-w-full divide-y divide-[#E7EAF0] dark:divide-gray-700 opacity-0 transition-opacity duration-300">
                             <thead>
                                 <tr>
                                     <th class="px-6 py-5 text-left text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] border-b border-[#E7EAF0]">Nombre</th>
@@ -87,12 +97,12 @@
                                 </tr>
                             </thead>
                             <tbody id="tabla-usuarios" class="divide-y divide-[#E7EAF0] dark:divide-gray-700 bg-white dark:bg-gray-800">
-                                @foreach ($usuarios as $usuario)
+                                @foreach ($usuarios as $usuario) <!-- Por cada usuario -->
                                 @php
                                     $rol = $usuario->rol;
-                                    if($rol === 'admin') $rol = 'Administrador';
-                                    elseif($rol === 'jefe_tecnico') $rol = 'Jefe Técnico';
-                                    elseif($rol === 'tecnico') $rol = 'Técnico';
+                                    if($rol === 'admin') $rol = 'Administrador'; //En caso del rol sea administrador
+                                    elseif($rol === 'jefe_tecnico') $rol = 'Jefe Técnico'; //En caso del rol sea jefe técnico
+                                    elseif($rol === 'tecnico') $rol = 'Técnico'; //En caso del rol sea técnico
                                 @endphp
                                     <tr id="user-row-{{ $usuario->id }}" class="hover:bg-[#F5F6F8] dark:hover:bg-gray-900/30 transition-colors group">
                                         <td class="px-6 py-6">
@@ -114,7 +124,7 @@
                                                 <button onclick="editUser({{ json_encode($usuario) }})" class="text-[#2F80FF] hover:text-[#1E40AF] transition-colors" title="Editar">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                                 </button>
-                                                @if($usuario->id !== Auth::id())
+                                                @if($usuario->id !== Auth::id()) <!-- Evitar que el usuario pueda eliminarse a sí mismo -->
                                                     <form action="{{ route('gestion.destroy_usuarios', $usuario->id) }}" method="POST" class="inline" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este usuario?')">
                                                         @csrf
                                                         @method('DELETE')
