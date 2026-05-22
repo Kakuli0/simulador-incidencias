@@ -64,6 +64,14 @@ class DynamicRequestValidator extends FormRequest {
                     'pdf_file' => 'required|file|mimes:pdf|max:20480',
                 ];
 
+            case 'gestion.updatePDF':
+                $pdfRoute = $this->route('pdf');
+                $pdfId = $pdfRoute instanceof \App\Models\Pdf ? $pdfRoute->id : $pdfRoute;
+                return [
+                    'nombrePDF' => 'required|string|max:255|unique:pdfs,nombre,' . $pdfId,
+                    'pdf_file' => 'nullable|file|mimes:pdf|max:20480',
+                ];
+
             //ASIGNACIONES 
             case 'gestion.store_asignacion':
                 return [

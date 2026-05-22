@@ -540,4 +540,34 @@ class GestionService
             return redirect()->back()->withInput()->with('error', 'Error al procesar el PDF: ' . $e->getMessage());
         }
     }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param DynamicRequestValidator $request
+     * @param Pdf $pdf
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public static function updatePDF(DynamicRequestValidator $request, Pdf $pdf)
+    {
+        try {
+            $pdf->nombre = $request->nombrePDF;
+
+            if ($request->hasFile('pdf_file')) {
+                $parser = new Parser();
+                $pdfFile = $parser->parseFile($request->file('pdf_file')->getPathname());
+                $text = $pdfFile->getText();
+                $limit = 25000;
+                if (mb_strlen($text) > $limit) {
+                    $text = mb_substr($text, 0, $limit);
+                }
+                $pdf->contenido = $text;
+            }
+
+            $pdf->save();
+
+            return redirect()->route('gestion.subirPDF')->with('success', 'PDF actualizado correctamente.');
+        } catch (Exception $e) {
+            return redirect()->back()->withInput()->with('error', 'Error al actualizar el PDF: ' . $e->getMessage());
+        }
+    }
 }

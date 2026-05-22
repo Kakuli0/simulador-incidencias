@@ -246,27 +246,7 @@ class GestionController extends Controller
      */
     public function updatePDF(DynamicRequestValidator $request, Pdf $pdf)
     {
-        $request->validate([
-            'nombrePDF' => 'required|string|max:255|unique:pdfs,nombre,' . $pdf->id,
-            'pdf_file' => 'nullable|file|mimes:pdf|max:20480',
-        ]);
-
-        $pdf->nombre = $request->nombrePDF;
-
-        if ($request->hasFile('pdf_file')) {
-            $parser = new \Smalot\PdfParser\Parser();
-            $pdfFile = $parser->parseFile($request->file('pdf_file')->getPathname());
-            $text = $pdfFile->getText();
-            $limit = 25000;
-            if (mb_strlen($text) > $limit) {
-                $text = mb_substr($text, 0, $limit);
-            }
-            $pdf->contenido = $text;
-        }
-
-        $pdf->save();
-
-        return redirect()->route('gestion.subirPDF')->with('success', 'PDF actualizado correctamente.');
+        return GestionService::updatePDF($request, $pdf);
     }
 
     /**
