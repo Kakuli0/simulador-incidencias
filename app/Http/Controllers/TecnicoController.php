@@ -29,8 +29,8 @@ class TecnicoController extends Controller {
         return view('tecnico.ver_simulacros', $data);
     }
 
-    public function ver_transcripcion(\Illuminate\Http\Request $request, $id) {
-        $data = TecnicoService::ver_transcripcion($request, $id);
+    public function ver_transcripcion(\Illuminate\Http\Request $request) {
+        $data = TecnicoService::ver_transcripcion($request);
 
         return view('tecnico.ver_transcripcion', $data);
     }

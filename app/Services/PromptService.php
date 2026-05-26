@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Log;
 use Smalot\PdfParser\Parser;
 
 class PromptService {
-
     /**
      * @author Alonso Coronado Alcalde
      * @param array $contents El payload de mensajes para la API

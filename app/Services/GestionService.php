@@ -16,15 +16,13 @@ use App\Models\Pdf;
 use Smalot\PdfParser\Parser;
 use Illuminate\Support\Facades\Auth;
 
-class GestionService
-{
+class GestionService {
 
     /**
      * @author Rafael Osuna
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public static function inicio()
-    {
+    public static function inicio() {
         return Modo::paginate(6); //Obtiene todos los modos de simulacro
     }
 
@@ -33,8 +31,7 @@ class GestionService
      * @param Request $request
      * @return array
      */
-    public static function ver_simulacros(Request $request)
-    {
+    public static function ver_simulacros(Request $request) {
         $query = Conversacione::with(['user', 'modo']); //Carga relaciones
 
         //Filtro por nombre de tecnico
@@ -60,11 +57,9 @@ class GestionService
     /**
      * @author Rafael Osuna
      * @param Request $request
-     * @param int $id
      * @return array
      */
-    public static function ver_transcripcion(Request $request, $id)
-    {
+    public static function ver_transcripcion(Request $request) {
         $conversacion = $request->conversacion_detalle;
 
         //Decodificamos la transcripción según el tipo
@@ -82,8 +77,7 @@ class GestionService
      * @param Request $request
      * @return array
      */
-    public static function configurar_simulacros(Request $request)
-    {
+    public static function configurar_simulacros(Request $request) {
         $query = Modo::query(); //Obtiene todos los modos de simulacro
 
         //Filtra por dificultad
@@ -103,8 +97,7 @@ class GestionService
      * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function store_modo(DynamicRequestValidator $request)
-    {
+    public static function store_modo(DynamicRequestValidator $request) {
         try {
             $data = $request->only(['nombre', 'descripcion', 'dificultad', 'tipo', 'prompt']);
 
@@ -160,8 +153,7 @@ class GestionService
      * @param Modo $modo
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function destroy_modo(Modo $modo)
-    {
+    public static function destroy_modo(Modo $modo) {
         //Intenta eliminar el modo de simulacro
         try {
             $modo->delete(); //Elimina el modo de simulacro
@@ -176,8 +168,7 @@ class GestionService
      * @param Modo $modo
      * @return Modo
      */
-    public static function get_modo(Modo $modo)
-    {
+    public static function get_modo(Modo $modo) {
         return $modo;
     }
 
@@ -186,8 +177,7 @@ class GestionService
      * @param Request $request
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      */
-    public static function generar_prompt(Request $request)
-    {
+    public static function generar_prompt(Request $request) {
         $tipo = $request->input('tipo', 'voz'); //Obtiene el tipo de simulacro
 
         $promptContent = $request->prompt;
@@ -239,8 +229,7 @@ class GestionService
      * @author Alonso Coronado Alcalde
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public static function crear_usuarios()
-    {
+    public static function crear_usuarios() {
         return User::all();
     }
 
@@ -249,8 +238,7 @@ class GestionService
      * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function store_usuarios(DynamicRequestValidator $request)
-    {
+    public static function store_usuarios(DynamicRequestValidator $request) {
         try {
             //Crea el usuario
             User::create([
@@ -273,8 +261,7 @@ class GestionService
      * @param User $user
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function update_usuarios(DynamicRequestValidator $request, User $user)
-    {
+    public static function update_usuarios(DynamicRequestValidator $request, User $user) {
         try {
             $user->name = $request->name;
             $user->email = $request->email;
@@ -297,8 +284,7 @@ class GestionService
      * @param User $user
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function destroy_usuarios(User $user)
-    {
+    public static function destroy_usuarios(User $user) {
         if ($user->id === Auth::id()) {
             return redirect()->back()->with('error', 'No puedes eliminarte a ti mismo.');
         }
@@ -313,21 +299,59 @@ class GestionService
      * @param Request $request
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public static function buscar_usuarios(Request $request)
-    {
+    public static function buscar_usuarios(Request $request) {
         $buscar = $request->query('buscar'); //Obtiene el nombre del usuario a buscar
         return User::where('name', 'LIKE', "%{$buscar}%")->get(); //Busca los usuarios por nombre
     }
 
     /**
-     * @author Rafael Angel
+     * @author Alonso Coronado Alcalde
      * @return array
      */
-    public static function asignarSimulacro(Request $request)
-    {
+    private static function normalizeSearchText(string $text): string {
+        $replacements = [
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+            'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
+            'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u',
+            'À' => 'a', 'È' => 'e', 'Ì' => 'i', 'Ò' => 'o', 'Ù' => 'u',
+            'ä' => 'a', 'ë' => 'e', 'ï' => 'i', 'ö' => 'o', 'ü' => 'u',
+            'Ä' => 'a', 'Ë' => 'e', 'Ï' => 'i', 'Ö' => 'o', 'Ü' => 'u',
+            'ñ' => 'n', 'Ñ' => 'n',
+        ];
+
+        return strtr(mb_strtolower($text, 'UTF-8'), $replacements);
+    }
+
+    private static function accentInsensitiveColumn(string $column): string {
+        $replacements = [
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+            'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
+            'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u',
+            'À' => 'a', 'È' => 'e', 'Ì' => 'i', 'Ò' => 'o', 'Ù' => 'u',
+            'ä' => 'a', 'ë' => 'e', 'ï' => 'i', 'ö' => 'o', 'ü' => 'u',
+            'Ä' => 'a', 'Ë' => 'e', 'Ï' => 'i', 'Ö' => 'o', 'Ü' => 'u',
+            'ñ' => 'n', 'Ñ' => 'n',
+        ];
+
+        $expression = "LOWER({$column})";
+        foreach ($replacements as $accent => $plain) {
+            $expression = "REPLACE({$expression}, '{$accent}', '{$plain}')";
+        }
+
+        return $expression;
+    }
+
+    private static function applyAccentInsensitiveWhere($query, string $column, string $value) {
+        $normalized = self::normalizeSearchText($value);
+        $columnExpression = self::accentInsensitiveColumn($column);
+
+        return $query->whereRaw("{$columnExpression} LIKE ?", ["%{$normalized}%"]);
+    }
+
+    public static function asignarSimulacro(Request $request) {
         $modosQuery = Modo::query();
         if ($request->filled('filtro_simulacro')) {
-            $modosQuery->where('nombre', 'LIKE', '%' . $request->filtro_simulacro . '%');
+            self::applyAccentInsensitiveWhere($modosQuery, 'nombre', $request->filtro_simulacro);
         } else {
             $modosQuery->limit(5);
         }
@@ -335,7 +359,7 @@ class GestionService
 
         $tecnicosQuery = User::where('rol', 'tecnico');
         if ($request->filled('filtro_tecnico')) {
-            $tecnicosQuery->where('name', 'LIKE', '%' . $request->filtro_tecnico . '%');
+            self::applyAccentInsensitiveWhere($tecnicosQuery, 'name', $request->filtro_tecnico);
         } else {
             $tecnicosQuery->limit(5);
         }
@@ -349,8 +373,7 @@ class GestionService
      * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function store_asignacion(DynamicRequestValidator $request)
-    {
+    public static function store_asignacion(DynamicRequestValidator $request) {
         try {
             $userIds = $request->input('tecnicos', []);
             $modoIds = $request->input('modos', []);
@@ -397,8 +420,7 @@ class GestionService
      * @param Request $request
      * @return array
      */
-    public static function realizar_simulacro(Request $request)
-    {
+    public static function realizar_simulacro(Request $request) {
         //Obtenemos el modo de simulacro mediante el middleware
         $modo = $request->modo_simulacro;
 
@@ -420,8 +442,7 @@ class GestionService
      * @param DynamicRequestValidator $request
      * @return array|\Illuminate\Http\RedirectResponse
      */
-    public static function corregir_simulacro(DynamicRequestValidator $request)
-    {
+    public static function corregir_simulacro(DynamicRequestValidator $request) {
         //Limpiamos el JSON del examen que viene en un campo oculto del formulario
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
@@ -475,8 +496,7 @@ class GestionService
      * @param Request $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function finalizar_voz(Request $request)
-    {
+    public static function finalizar_voz(Request $request) {
         $modo = $request->modo_simulacro;
         $history = json_decode($request->history, true) ?? [];
 
@@ -499,8 +519,7 @@ class GestionService
      * @author Rafael Osuna
      * @return array
      */
-    public static function subirPDF()
-    {
+    public static function subirPDF() {
         return [];
     }
 
@@ -509,8 +528,7 @@ class GestionService
      * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function storePDF(DynamicRequestValidator $request)
-    {
+    public static function storePDF(DynamicRequestValidator $request) {
         try {
             $parser = new Parser();
             $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
@@ -547,8 +565,7 @@ class GestionService
      * @param Pdf $pdf
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function updatePDF(DynamicRequestValidator $request, Pdf $pdf)
-    {
+    public static function updatePDF(DynamicRequestValidator $request, Pdf $pdf) {
         try {
             $pdf->nombre = $request->nombrePDF;
 

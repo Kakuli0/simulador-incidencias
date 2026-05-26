@@ -10,15 +10,13 @@ use App\Models\Asignacion;
 use App\Services\PromptService;
 use App\Http\Requests\DynamicRequestValidator;
 
-class TecnicoService
-{
+class TecnicoService {
 
     /**
      * @author Rafael Osuna
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public static function inicio()
-    {
+    public static function inicio() {
         $user = Auth::user();
         return Asignacion::where('user_id', $user->id)
             ->where('estado', 'pendiente')
@@ -31,8 +29,7 @@ class TecnicoService
      * @param DynamicRequestValidator $request
      * @return array
      */
-    public static function ver_simulacros(DynamicRequestValidator $request)
-    {
+    public static function ver_simulacros(DynamicRequestValidator $request) {
         $user = Auth::user();
         $query = Conversacione::with('modo')->where('usuario_id', $user->id);
 
@@ -51,11 +48,9 @@ class TecnicoService
 
     /**
      * @param \Illuminate\Http\Request $request
-     * @param int $id
      * @return array
      */
-    public static function ver_transcripcion(\Illuminate\Http\Request $request, $id)
-    {
+    public static function ver_transcripcion(\Illuminate\Http\Request $request) {
         $conversacion = $request->conversacion_propia;
 
         //Decodificamos la transcripción según el tipo
@@ -73,8 +68,7 @@ class TecnicoService
      * @param DynamicRequestValidator $request
      * @return array
      */
-    public static function realizar_simulacro(DynamicRequestValidator $request)
-    {
+    public static function realizar_simulacro(DynamicRequestValidator $request) {
         $user = Auth::user();
 
         $asignacion = $request->asignacion_pendiente;
@@ -98,8 +92,7 @@ class TecnicoService
      * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse|array
      */
-    public static function corregir(DynamicRequestValidator $request)
-    {
+    public static function corregir(DynamicRequestValidator $request) {
         $asignacion = $request->asignacion_pendiente;
 
         $modo = $request->modo_simulacro;
@@ -153,8 +146,7 @@ class TecnicoService
      * @param DynamicRequestValidator $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public static function finalizar_voz(DynamicRequestValidator $request)
-    {
+    public static function finalizar_voz(DynamicRequestValidator $request) {
         $modo = $request->modo_simulacro;
         $history = json_decode($request->history, true) ?? [];
 
