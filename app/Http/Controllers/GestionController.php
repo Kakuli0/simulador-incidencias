@@ -7,8 +7,10 @@ use App\Models\Pdf;
 use App\Http\Requests\DynamicRequestValidator;
 use Illuminate\Http\Request;
 use App\Models\Modo;
+use Exception;
 
 use App\Services\GestionService;
+use App\Services\PromptService;
 
 class GestionController extends Controller
 {
@@ -49,35 +51,120 @@ class GestionController extends Controller
     /**
      * @author Alonso Coronado Alcalde
      * @param Request $request
-     * @return \Illuminate\View\View
+     * @return \Illuminate\View\View|\Illuminate\Http\JsonResponse
      * Muestra los modos de simulacro activos y permite filtrar por dificultad
      */
     public function configurar_simulacros(Request $request)
     {
         $data = GestionService::configurar_simulacros($request);
+        
+        // Si es AJAX, retorna JSON con HTML de tarjetas y paginación
+        if ($request->wantsJson() || $request->ajax()) {
+            $dificultad = $request->query('dificultad', '');
+            
+            return response()->json([
+                'html' => view('gestion.partials.modos-grid', ['modos' => $data['modos']])->render(),
+                'pagination' => (string) $data['modos']->appends(request()->query())->render()
+            ]);
+        }
+        
         return view('gestion.configurar_simulacros', $data);
     }
 
     /**
      * @author Alonso Coronado Alcalde
-     * @param Request $request
-     * @return \Illuminate\Http\RedirectResponse
+     * @param DynamicRequestValidator $request
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      * Almacena un nuevo modo de simulacro
      */
     public function store_modo(DynamicRequestValidator $request)
     {
-        return GestionService::store_modo($request);
+        try {
+            $data = $request->only(['nombre', 'descripcion', 'dificultad', 'tipo', 'prompt']);
+
+            //Si es tipo texto, procesamos el PDF o el texto manual
+            if ($request->tipo === 'texto') {
+                $sourceText = '';
+
+                //1. Prioridad: PDF de la base de datos
+                if ($request->filled('pdf_db_id')) {
+                    $pdfDb = Pdf::find($request->pdf_db_id);
+                    if ($pdfDb) {
+                        $sourceText = $pdfDb->contenido;
+                    }
+                }
+                //2. Prioridad: PDF subido por el usuario
+                if (empty($sourceText) && $request->hasFile('pdf_file')) {
+                    $parser = new \Smalot\PdfParser\Parser();
+                    $pdf = $parser->parseFile($request->file('pdf_file')->getPathname());
+                    $sourceText = $pdf->getText();
+                }
+                //3. Prioridad: Texto manual
+                if (empty($sourceText) && $request->filled('extra_text')) {
+                    $sourceText = $request->extra_text;
+                }
+
+                //Si tenemos texto de origen y NO tenenos ya un prompt (JSON) generado
+                if (!empty($sourceText) && empty($data['prompt'])) {
+                    //Llamada a la IA para generar el prompt
+                    $promptExamen = PromptService::generarPromptTest([
+                        'prompt' => $sourceText,
+                        'dificultad' => $request->dificultad,
+                        'datos-extras' => $request->datos_extras
+                    ]);
+
+                    //Si no se ha podido generar el prompt
+                    if (!$promptExamen) {
+                        $message = 'No se ha podido procesar el contenido con la IA.';
+                        if ($request->wantsJson() || $request->ajax()) {
+                            return response()->json(['error' => $message], 400);
+                        }
+                        return redirect()->back()->with('error', $message);
+                    }
+
+                    $data['prompt'] = $promptExamen; //Asigna el prompt generado
+                }
+            }
+
+            Modo::create($data); //Crea el modo de simulacro
+            $message = 'Modo de simulacro creado correctamente.';
+            
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => true, 'message' => $message], 201);
+            }
+            return redirect()->back()->with('success', $message);
+        } catch (Exception $e) {
+            $message = 'Error al crear el modo: ' . $e->getMessage();
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['error' => $message], 400);
+            }
+            return redirect()->back()->with('error', $message);
+        }
     }
 
     /**
      * @author Alonso Coronado Alcalde
      * @param Modo $modo
-     * @return \Illuminate\Http\RedirectResponse
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      * Elimina un modo de simulacro
      */
     public function destroy_modo(Modo $modo)
     {
-        return GestionService::destroy_modo($modo);
+        try {
+            $modo->delete();
+            $message = 'Modo eliminado con éxito.';
+            
+            if (request()->wantsJson() || request()->ajax()) {
+                return response()->json(['success' => true, 'message' => $message], 200);
+            }
+            return redirect()->back()->with('success', $message);
+        } catch (Exception $e) {
+            $message = 'No se ha podido eliminar el modo.';
+            if (request()->wantsJson() || request()->ajax()) {
+                return response()->json(['error' => $message], 400);
+            }
+            return redirect()->back()->with('error', $message);
+        }
     }
 
     /**

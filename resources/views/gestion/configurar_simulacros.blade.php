@@ -24,10 +24,10 @@
 
             <!-- Filtro de Modos/Simulacros -->
             <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4 mb-8">
-                <form action="{{ route('gestion.configurar_simulacros') }}" method="GET" class="flex flex-wrap items-center gap-4 w-full">
+                <form id="filter-form" class="flex flex-wrap items-center gap-4 w-full">
                     <div class="flex-1 min-w-[200px]">
                         <label for="dificultad" class="block text-xs font-bold text-gray-500 uppercase mb-1">Filtrar por dificultad</label>
-                        <select name="dificultad" id="dificultad" class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#08B1A9] transition-all">
+                        <select name="dificultad" id="dificultad" onchange="filterByDificultad()" class="w-full border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#08B1A9] transition-all">
                             <option value="">Todas las dificultades</option>
                             <option value="facil" {{ request('dificultad') == 'facil' ? 'selected' : '' }}>Fácil</option>
                             <option value="medio" {{ request('dificultad') == 'medio' ? 'selected' : '' }}>Medio</option>
@@ -35,12 +35,12 @@
                         </select>
                     </div>
                     <div class="flex gap-2 self-end">
-                        <button type="submit" class="bg-[#08B1A9] text-white px-8 py-2.5 rounded-xl font-bold hover:bg-[#068a84] transition-all shadow-md">
+                        <button type="button" onclick="filterByDificultad()" class="bg-[#08B1A9] text-white px-8 py-2.5 rounded-xl font-bold hover:bg-[#068a84] transition-all shadow-md">
                             Filtrar
                         </button>
-                        <a href="{{ route('gestion.configurar_simulacros') }}" class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-8 py-2.5 rounded-xl font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-all">
+                        <button type="button" onclick="clearFilter()" class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-8 py-2.5 rounded-xl font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-all">
                             Limpiar
-                        </a>
+                        </button>
                     </div>
                 </form>
             </div>
@@ -51,73 +51,12 @@
                 Modos de Simulacro Activos
             </h2>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-                <!-- Por cada modo de simulacro, se muestra una tarjeta -->
-                @forelse($modos as $modo)
-                    <div onclick="openModoModal({{ $modo->id }})" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col transition-all hover:shadow-xl hover:-translate-y-1 group cursor-pointer">
-
-                        <!-- Cabecera de la Tarjeta (Modo) -->
-                        <div class="p-6 bg-[#181818] text-white relative h-[110px]">
-                            <div class="flex justify-between items-start">
-                                <div class="min-w-0 flex-1 pr-4">
-                                    <div class="flex gap-2">
-                                        <span class="text-xs font-bold uppercase tracking-widest px-2 py-1 rounded bg-white/10 text-[#08B1A9]">
-                                            {{ $modo->dificultad }}
-                                        </span>
-                                        <span class="text-xs font-bold uppercase tracking-widest px-2 py-1 rounded bg-white/20 text-white/80">
-                                            {{ $modo->tipo }}
-                                        </span>
-                                    </div>
-                                    <h3 class="text-2xl font-bold mt-2 text-white group-hover:text-[#08B1A9] transition-colors truncate" title="{{ $modo->nombre }}">{{ $modo->nombre }}</h3>
-                                </div>
-                                <div class="flex gap-2 flex-shrink-0">
-
-                                    <!-- Boton Eliminar -->
-                                    <form action="{{ route('gestion.modos.destroy', $modo->id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este modo de simulacro?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-gray-400 hover:text-red-500 transition-colors" title="Eliminar modo">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Cuerpo de la Tarjeta -->
-                        <div class="p-6 flex-1 flex flex-col justify-between">
-                            <div class="mb-4 relative h-[60px]">
-                                <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Descripcion</h4>
-                                <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed italic line-clamp-2">
-                                    "{{ $modo->descripcion }}"
-                                </p>
-                            </div>
-
-                            <div class="pt-4 border-t border-gray-50 dark:border-gray-700 mt-auto relative h-[50px]">
-                                <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Prompt configurado:</h4>
-                                <p class="text-xs text-gray-500 truncate">
-                                    @if($modo->tipo === 'texto')
-                                        @php
-                                            $json = preg_replace('/^```json|```$/m', '', $modo->prompt);
-                                            $data = json_decode($json, true);
-                                        @endphp
-                                        {{ $data['preguntas'][0]['pregunta'] ?? 'Sin preguntas configuradas' }}
-                                    @else
-                                        {{ $modo->prompt }}
-                                    @endif
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-span-full bg-white dark:bg-gray-800 rounded-2xl p-12 text-center border-2 border-dashed border-gray-200 dark:border-gray-700">
-                        <p class="text-gray-400 text-lg italic">No hay modos de simulacro configurados todavía.</p>
-                    </div>
-                @endforelse
+            <div id="modos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                @include('gestion.partials.modos-grid', ['modos' => $modos])
             </div>
 
             <!-- Paginacion de los modos de simulacro -->
-            <div class="flex justify-center mt-8">
+            <div id="pagination-container" class="flex justify-center mt-8">
                 {{ $modos->links() }}
             </div>
 
@@ -134,8 +73,7 @@
                     </h2>
                     
                     <!-- Formulario para crear un nuevo modo de simulacro -->
-                    <form id="configModoForm" action="{{ route('gestion.modos.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        @csrf
+                    <form id="configModoForm" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <!-- Columna Izquierda: Datos del Modo -->
                         <div class="space-y-6">
                             <div>
@@ -314,7 +252,7 @@
                                 </button>
 
                                 <!-- Botón para guardar el modo de simulacro -->
-                                <button type="submit"
+                                <button type="button" onclick="saveNewModo()"
                                         class="w-full bg-[#181818] text-white font-bold py-5 rounded-2xl hover:bg-[#08B1A9] transform hover:scale-[1.02] transition-all shadow-xl flex items-center justify-center gap-3">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     Guardar Nuevo Modo de Simulacro

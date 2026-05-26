@@ -4,6 +4,191 @@ setTimeout(() => {
     if (msg) msg.style.display = 'none';
 }, 4000);
 
+// Carga la paginación de modos via AJAX
+async function loadModosPage(page, dificultad) {
+    const container = document.getElementById('modos-container');
+    const paginationContainer = document.getElementById('pagination-container');
+    
+    // Si no se proporciona dificultad, usamos la del filtro actual
+    if (dificultad === undefined) {
+        dificultad = new URLSearchParams(window.location.search).get('dificultad') || '';
+    }
+    
+    try {
+        const response = await fetch(`/gestion/configurar_simulacros?page=${page}&dificultad=${dificultad}`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        });
+        
+        if (!response.ok) throw new Error('Error al cargar los modos');
+        const data = await response.json();
+        
+        // Actualizar container de modos
+        container.innerHTML = data.html;
+        
+        // Actualizar paginación
+        if (typeof data.pagination === 'string') {
+            paginationContainer.innerHTML = data.pagination;
+        } else {
+            console.error('Pagination data is not a string:', data.pagination);
+        }
+        
+        // Actualizar URL del navegador sin recargar
+        const newUrl = `/gestion/configurar_simulacros?page=${page}${dificultad ? '&dificultad=' + encodeURIComponent(dificultad) : ''}`;
+        window.history.pushState({ page, dificultad }, '', newUrl);
+        
+        // Re-adjuntar event listeners a los links de paginación
+        attachPaginationListeners();
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al cargar los simulacros');
+    }
+}
+
+// Adjunta event listeners a los links de paginación
+function attachPaginationListeners() {
+    document.querySelectorAll('#pagination-container a[href*="?page="]').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const url = new URL(link.href);
+            const page = url.searchParams.get('page');
+            const dificultad = new URLSearchParams(window.location.search).get('dificultad') || '';
+            if (page) loadModosPage(page, dificultad);
+        });
+    });
+}
+
+// Elimina un modo de simulacro via AJAX
+async function deleteModo(event, modoId) {
+    event.stopPropagation(); // Prevenir que se abra el modal
+    
+    if (!confirm('¿Estás seguro de que quieres eliminar este modo de simulacro?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/gestion/configurar_simulacros/${modoId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (!response.ok) throw new Error('Error al eliminar');
+        
+        // Recargar la lista de modos
+        const dificultad = document.getElementById('dificultad')?.value || '';
+        await loadModosPage(1, dificultad);
+        
+        // Mostrar notificación de éxito
+        showFlashMessage('Modo eliminado correctamente.', 'success');
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al eliminar el modo');
+    }
+}
+
+// Guarda un nuevo modo de simulacro via AJAX
+async function saveNewModo() {
+    const form = document.getElementById('configModoForm');
+    const loadingModal = document.getElementById('loadingModal');
+    const title = loadingModal.querySelector('h3');
+    const desc = loadingModal.querySelector('p');
+    
+    // Validar campos requeridos
+    if (!form.checkValidity()) {
+        alert('Por favor, rellena todos los campos requeridos.');
+        return;
+    }
+    
+    // Mostrar modal de carga
+    if (loadingModal) {
+        if (title) title.innerText = 'Guardando Simulacro';
+        if (desc) desc.innerText = 'Se está guardando tu simulacro, por favor espera...';
+        loadingModal.classList.remove('hidden');
+        loadingModal.classList.add('flex');
+    }
+    
+    try {
+        const formData = new FormData(form);
+        
+        const response = await fetch('/gestion/configurar_simulacros', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || ''
+            },
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Error al guardar el modo');
+        }
+        
+        // Limpiar formulario
+        form.reset();
+        toggleFormType('voz');
+        
+        // Recargar la lista de modos
+        const dificultad = document.getElementById('dificultad')?.value || '';
+        await loadModosPage(1, dificultad);
+        
+        // Mostrar notificación de éxito
+        showFlashMessage('Modo de simulacro creado correctamente.', 'success');
+    } catch (error) {
+        console.error('Error:', error);
+        showFlashMessage(error.message || 'Error al guardar el modo', 'error');
+    } finally {
+        if (loadingModal) {
+            loadingModal.classList.add('hidden');
+            loadingModal.classList.remove('flex');
+        }
+    }
+}
+
+// Muestra un mensaje flash temporal
+function showFlashMessage(message, type) {
+    const container = document.querySelector('.max-w-7xl.mx-auto');
+    const flashDiv = document.createElement('div');
+    flashDiv.id = 'flash-message';
+    flashDiv.className = type === 'success' 
+        ? 'mb-6 p-4 bg-emerald-100 border border-emerald-400 text-emerald-800 rounded-lg text-center shadow-sm'
+        : 'mb-6 p-4 bg-red-100 border border-red-400 text-red-800 rounded-lg text-center shadow-sm';
+    flashDiv.innerText = message;
+    
+    const existingFlash = document.getElementById('flash-message');
+    if (existingFlash) existingFlash.remove();
+    
+    container.insertBefore(flashDiv, container.firstChild);
+    
+    setTimeout(() => {
+        flashDiv.style.display = 'none';
+    }, 4000);
+}
+
+// Filtra los modos por dificultad via AJAX
+async function filterByDificultad() {
+    const dificultad = document.getElementById('dificultad').value;
+    await loadModosPage(1, dificultad);
+}
+
+// Limpia el filtro y carga todos los modos
+async function clearFilter() {
+    document.getElementById('dificultad').value = '';
+    await loadModosPage(1, '');
+}
+
+//Cierra el mensaje flash despues de 4 segundos
+setTimeout(() => {
+    const msg = document.getElementById('flash-message');
+    if (msg) msg.style.display = 'none';
+}, 4000);
+
 //Cambia la visibilidad de los campos segun sea un simulacro de voz o texto
 function toggleFormType(tipo) {
     const promptSection = document.getElementById('prompt_section');
@@ -239,31 +424,10 @@ function closeModoModal() {
 //Al cargar la pagina, muestra el formulario correspondiente al tipo de simulacro
 document.addEventListener('DOMContentLoaded', () => {
     const radioTipo = document.querySelector('input[name="tipo"]:checked');
-    const form = document.getElementById('configModoForm');
 
-    // Muestra el modal de carga al guardar el simulacro
-    if (form) {
-        form.addEventListener('submit', (e) => {
-            const loadingModal = document.getElementById('loadingModal');
-            const title = loadingModal.querySelector('h3');
-            const desc = loadingModal.querySelector('p');
-
-            // Solo mostramos el modal si el formulario pasa la validación nativa de HTML5
-            if (form.checkValidity()) {
-                if (loadingModal) {
-                    if (title) title.innerText = 'Generando Simulacro';
-                    if (desc) desc.innerText = 'Se está diseñando tu simulacro, por favor espera...';
-                    
-                    loadingModal.classList.remove('hidden');
-                    loadingModal.classList.add('flex');
-                }
-            } else {
-                // Si no es válido, el navegador mostrará sus propios mensajes de error
-                // y nosotros no mostramos el modal.
-            }
-        });
-    }
+    // Interceptar los links de paginación
+    attachPaginationListeners();
 
     //Muestra el formulario correspondiente al tipo de simulacro
-    if (radioTipo) toggleFormType(radioTipo.value); 
+    if (radioTipo) toggleFormType(radioTipo.value);
 });
