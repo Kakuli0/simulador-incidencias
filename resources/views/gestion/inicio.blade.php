@@ -10,11 +10,20 @@
                 Selecciona un modo para continuar
             </p>
         </div>
-        <div class="w-full max-w-lg flex flex-col gap-5">
+        <div x-data="{ hoverOpen: false, x: 0, y: 0, selectedModo: null, setHover(dataset) { this.selectedModo = { id: parseInt(dataset.modoId), nombre: dataset.modoNombre, dificultad: dataset.modoDificultad, tipo: dataset.modoTipo }; this.hoverOpen = true; }, clearHover() { this.hoverOpen = false; this.selectedModo = null; } }" class="w-full max-w-lg flex flex-col gap-5">
             @forelse ($modos as $modo)
-                <a href="{{route('gestion.realizar_simulacro', ['modo_id' => $modo->id])}}" class="group relative w-full bg-white text-[#1E293B] font-[800] text-[16px] uppercase tracking-[.5px] py-6 px-8 rounded-[24px] border border-[#E7EAF0] transition-all duration-300 hover:border-[#2F80FF] flex items-center justify-between" style="box-shadow: 0 4px 12px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);">
+                <a href="{{ route('gestion.realizar_simulacro', ['modo_id' => $modo->id]) }}"
+                   data-modo-id="{{ $modo->id }}"
+                   data-modo-nombre="{{ $modo->nombre }}"
+                   data-modo-dificultad="{{ $modo->dificultad }}"
+                   data-modo-tipo="{{ $modo->tipo }}"
+                   @mouseenter="setHover($event.currentTarget.dataset)"
+                   @mouseleave="clearHover()"
+                   @mousemove="x = $event.clientX; y = $event.clientY"
+                   class="group relative w-full bg-white text-[#1E293B] font-[800] text-[16px] uppercase tracking-[.5px] py-6 px-8 rounded-[24px] border border-[#E7EAF0] transition-all duration-300 hover:border-[#2F80FF] flex items-center justify-between"
+                   style="box-shadow: 0 4px 12px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);">
                     <div class="flex items-center gap-4 z-10">
-                        <div class="w-12 h-12 rounded-[14px] bg-[#2F80FF]/10 flex items-center justify-center text-[#2F80FF] group-hover:bg-[#2F80FF] group-hover:text-white transition-colors">
+                        <div class="w-12 h-12 rounded-[14px] bg-[#2F80FF]/10 flex items-center justify-center text-[#2F80FF] transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </div>
                         <span>{{ $modo->nombre }}</span>
@@ -31,6 +40,9 @@
                     <p class="text-[#64748B] font-[600] text-[14px]">No hay modos de simulacro creados todavía.</p>
                 </div>
             @endforelse
+
+            <!-- Cuadro blanco: parcial reutilizable -->
+            @include('partials.cursor-box')
         </div>
     </main>
 </x-app-layout>

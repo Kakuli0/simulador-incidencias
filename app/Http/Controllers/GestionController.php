@@ -63,7 +63,7 @@ class GestionController extends Controller
             $dificultad = $request->query('dificultad', '');
             
             return response()->json([
-                'html' => view('gestion.partials.modos-grid', ['modos' => $data['modos']])->render(),
+                'html' => view('partials.modos-grid', ['modos' => $data['modos']])->render(),
                 'pagination' => (string) $data['modos']->appends(request()->query())->render()
             ]);
         }

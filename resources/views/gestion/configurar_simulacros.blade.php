@@ -52,7 +52,7 @@
             </h2>
             
             <div id="modos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-                @include('gestion.partials.modos-grid', ['modos' => $modos])
+                @include('partials.modos-grid', ['modos' => $modos])
             </div>
 
             <!-- Paginacion de los modos de simulacro -->
