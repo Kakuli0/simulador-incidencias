@@ -24,6 +24,67 @@ class TecnicoController extends Controller {
      * Muestra la vista de simulacros con las conversaciones realizadas.
      */
     public function ver_simulacros(DynamicRequestValidator $request) {
+        if ($request->ajax()) {
+            $user = \Illuminate\Support\Facades\Auth::user();
+            $query = \App\Models\Conversacione::with('modo')->where('usuario_id', $user->id);
+
+            //Filtro por nombre de simulacro
+            if ($request->filled('nombre_simulacro')) {
+                $query->whereHas('modo', function ($q) use ($request) {
+                    $q->where('nombre', 'LIKE', '%' . $request->nombre_simulacro . '%');
+                });
+            }
+
+            return \Yajra\DataTables\Facades\DataTables::of($query)
+                ->addColumn('simulacro', function($row) {
+                    $url = route('tecnico.transcripcion_mostrar', $row->id);
+                    $tipo = strtoupper($row->modo->tipo);
+                    return '
+                        <a href="'.$url.'" class="text-[15px] font-[700] text-[#1E293B] hover:text-[#2F80FF] transition-colors flex items-center gap-2">
+                            '.$row->modo->nombre.'
+                            <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-[#2F80FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                        <span class="text-[12px] font-[600] text-[#64748B] block mt-1 uppercase tracking-[.5px]">'.$tipo.'</span>
+                    ';
+                })
+                ->addColumn('dificultad', function($row) {
+                    $colorClass = '';
+                    if ($row->modo->dificultad === 'facil') $colorClass = 'bg-[#16A34A]/10 text-[#16A34A]';
+                    if ($row->modo->dificultad === 'medio') $colorClass = 'bg-[#F4B400]/10 text-[#F4B400]';
+                    if ($row->modo->dificultad === 'dificil') $colorClass = 'bg-[#EF4444]/10 text-[#EF4444]';
+                    
+                    return '<span class="px-4 py-1.5 rounded-full text-[11px] font-[800] uppercase tracking-wider '.$colorClass.'">' . $row->modo->dificultad . '</span>';
+                })
+                ->addColumn('nota', function($row) {
+                    $notaFormat = number_format($row->nota, 1);
+                    $textClass = $row->nota >= 5 ? 'text-[#1E293B] dark:text-gray-200' : 'text-[#EF4444]';
+                    $bgClass = $row->nota >= 5 ? 'bg-[#2F80FF]' : 'bg-[#EF4444]';
+                    $width = $row->nota * 10;
+                    
+                    return '
+                        <div class="flex items-center gap-3">
+                            <span class="text-[20px] font-[800] '.$textClass.'">'.$notaFormat.'</span>
+                            <div class="w-16 h-2 bg-[#E7EAF0] dark:bg-gray-700 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full '.$bgClass.'" style="width: '.$width.'%"></div>
+                            </div>
+                        </div>
+                    ';
+                })
+                ->addColumn('observacion', function($row) {
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">"' . \Illuminate\Support\Str::limit($row->observacion, 40) . '"</span>';
+                })
+                ->addColumn('fecha', function($row) {
+                    return '
+                        <div class="text-[14px] font-[600] text-[#1E293B] dark:text-gray-200">
+                            ' . $row->created_at->format('d/m/Y') . '
+                            <span class="block text-[12px] font-[500] text-[#64748B] mt-0.5">' . $row->created_at->format('H:i') . '</span>
+                        </div>
+                    ';
+                })
+                ->rawColumns(['simulacro', 'dificultad', 'nota', 'observacion', 'fecha'])
+                ->make(true);
+        }
+
         $data = TecnicoService::ver_simulacros($request);
 
         return view('tecnico.ver_simulacros', $data);

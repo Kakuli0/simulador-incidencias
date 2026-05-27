@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
 
 class GestionService {
     //Mapeo de acentos para búsquedas insensibles a acentos
-    private const ACCENT_MAPPING = [
+    private const acentos = [
         'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
         'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
         'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u',
@@ -41,24 +41,11 @@ class GestionService {
      * @return array
      */
     public static function ver_simulacros(Request $request) {
-        $query = Conversacione::with(['user', 'modo']); //Carga relaciones
-
-        //Filtro por nombre de tecnico
-        if ($request->filled('nombre_tecnico')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('name', 'LIKE', '%' . $request->nombre_tecnico . '%');
-            });
-        }
-
-        //Filtro por nombre de simulacro
-        if ($request->filled('nombre_simulacro')) {
-            $query->whereHas('modo', function ($q) use ($request) {
-                $q->where('nombre', 'LIKE', '%' . $request->nombre_simulacro . '%');
-            });
-        }
-
-        $conversaciones = $query->get();
-        $modosDistintos = Modo::all(); //Para el dropdown de filtros
+        //Solo necesitamos los modos distintos para el select del filtro (si se usara en la vista)
+        $modosDistintos = Modo::all(); 
+        
+        //Devolvemos una colección vacía para no congelar la página al cargar la vista
+        $conversaciones = collect();
 
         return compact('conversaciones', 'modosDistintos');
     }
@@ -320,7 +307,7 @@ class GestionService {
      * Normaliza un texto removiendo acentos y convirtiéndolo a minúsculas
      */
     private static function normalizarTexto(string $text): string {
-        return strtr(mb_strtolower($text, 'UTF-8'), self::ACCENT_MAPPING);
+        return strtr(mb_strtolower($text, 'UTF-8'), self::acentos);
     }
 
     /**
@@ -331,7 +318,7 @@ class GestionService {
      */
     private static function columnaInsensibleAcentos(string $column): string {
         $expression = "LOWER({$column})";
-        foreach (self::ACCENT_MAPPING as $accent => $plain) {
+        foreach (self::acentos as $accent => $plain) {
             $expression = "REPLACE({$expression}, '{$accent}', '{$plain}')";
         }
 

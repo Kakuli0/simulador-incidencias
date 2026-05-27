@@ -6,12 +6,13 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         responsive: true,
         searching: true,
-        columnDefs: [
-            {
-                searchable: false,
-                orderable: false,
-                targets: -1
-            }
+        serverSide: true,
+        ajax: window.location.href,
+        columns: [
+            { data: 'name', name: 'name' },
+            { data: 'email', name: 'email' },
+            { data: 'rol', name: 'rol' },
+            { data: 'acciones', name: 'acciones', orderable: false, searchable: false }
         ],
         initComplete: function (settings, json) {
             document.getElementById('tablaUsuarios').classList.remove('opacity-0');

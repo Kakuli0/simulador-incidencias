@@ -69,47 +69,20 @@
                         </div>
                     </div>
 
-                    @if(isset($pdfs) && $pdfs->count())
-                        <div class="overflow-x-auto">
-                            <table id="tablaPDFs" class="min-w-full divide-y divide-[#E7EAF0] dark:divide-gray-700 opacity-0 transition-opacity duration-300">
-                                <thead>
-                                    <tr>
-                                        <th class="px-6 py-4 text-left text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] border-b border-[#E7EAF0]">Nombre</th>
-                                        <th class="px-6 py-4 text-left text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] border-b border-[#E7EAF0]">Contenido</th>
-                                        <th class="px-6 py-4 text-left text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] border-b border-[#E7EAF0]">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-[#E7EAF0] dark:divide-gray-700 bg-white dark:bg-gray-800">
-                                    @foreach($pdfs as $pdf)
-                                        <tr class="hover:bg-[#F5F6F8] dark:hover:bg-gray-900/30 transition-colors">
-                                            <td class="px-6 py-5 align-top">
-                                                <span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">{{ $pdf->nombre }}</span>
-                                            </td>
-                                            <td class="px-6 py-5 align-top">
-                                                <span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">{{ \Illuminate\Support\Str::limit($pdf->contenido, 120) }}</span>
-                                            </td>
-                                            <td class="px-6 py-5 align-top">
-                                                <div class="flex gap-3">
-                                                    <button type="button" onclick='editPdf({!! json_encode(['id' => $pdf->id, 'nombre' => $pdf->nombre]) !!})' class="text-[#2F80FF] hover:text-[#1E40AF] transition-colors" title="Editar">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                                    </button>
-                                                    <form action="{{ route('gestion.destroyPDF', $pdf->id) }}" method="POST" class="inline" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este PDF?')">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="text-[#EF4444] hover:text-[#DC2626] transition-colors" title="Eliminar">
-                                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                                        </button>
-                                                    </form>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @else
-                        <p class="text-gray-500">No hay PDFs guardados aún.</p>
-                    @endif
+                    <div class="overflow-x-auto">
+                        <table id="tablaPDFs" class="min-w-full divide-y divide-[#E7EAF0] dark:divide-gray-700 opacity-0 transition-opacity duration-300">
+                            <thead>
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] border-b border-[#E7EAF0]">Nombre</th>
+                                    <th class="px-6 py-4 text-left text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] border-b border-[#E7EAF0]">Contenido</th>
+                                    <th class="px-6 py-4 text-left text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] border-b border-[#E7EAF0]">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#E7EAF0] dark:divide-gray-700 bg-white dark:bg-gray-800">
+                                <!-- DataTables server-side inyectará las filas aquí -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

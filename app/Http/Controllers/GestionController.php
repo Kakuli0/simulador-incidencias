@@ -30,6 +30,76 @@ class GestionController extends Controller {
      * Muestra todos los simulacros realizados con opción a filtrar.
      */
     public function ver_simulacros(Request $request) {
+        if ($request->ajax()) {
+            $query = \App\Models\Conversacione::with(['user', 'modo']);
+
+            //Filtro por nombre de tecnico
+            if ($request->filled('nombre_tecnico')) {
+                $query->whereHas('user', function ($q) use ($request) {
+                    $q->where('name', 'LIKE', '%' . $request->nombre_tecnico . '%');
+                });
+            }
+
+            //Filtro por nombre de simulacro
+            if ($request->filled('nombre_simulacro')) {
+                $query->whereHas('modo', function ($q) use ($request) {
+                    $q->where('nombre', 'LIKE', '%' . $request->nombre_simulacro . '%');
+                });
+            }
+
+            return \Yajra\DataTables\Facades\DataTables::of($query)
+                ->addColumn('tecnico', function($row) {
+                    return '<div class="flex items-center gap-4"><span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . $row->user->name . '</span></div>';
+                })
+                ->addColumn('simulacro', function($row) {
+                    $url = route('gestion.transcripcion_mostrar', $row->id);
+                    $tipo = strtoupper($row->modo->tipo);
+                    return '
+                        <a href="'.$url.'" class="text-[15px] font-[700] text-[#1E293B] hover:text-[#2F80FF] transition-colors flex items-center gap-2">
+                            '.$row->modo->nombre.'
+                            <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-[#2F80FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                        <span class="text-[12px] font-[600] text-[#64748B] block mt-1 uppercase tracking-[.5px]">'.$tipo.'</span>
+                    ';
+                })
+                ->addColumn('dificultad', function($row) {
+                    $colorClass = '';
+                    if ($row->modo->dificultad === 'facil') $colorClass = 'bg-[#16A34A]/10 text-[#16A34A]';
+                    if ($row->modo->dificultad === 'medio') $colorClass = 'bg-[#F4B400]/10 text-[#F4B400]';
+                    if ($row->modo->dificultad === 'dificil') $colorClass = 'bg-[#EF4444]/10 text-[#EF4444]';
+                    
+                    return '<span class="px-4 py-1.5 rounded-full text-[11px] font-[800] uppercase tracking-wider '.$colorClass.'">' . $row->modo->dificultad . '</span>';
+                })
+                ->addColumn('nota', function($row) {
+                    $notaFormat = number_format($row->nota, 1);
+                    $textClass = $row->nota >= 5 ? 'text-[#1E293B] dark:text-gray-200' : 'text-[#EF4444]';
+                    $bgClass = $row->nota >= 5 ? 'bg-[#2F80FF]' : 'bg-[#EF4444]';
+                    $width = $row->nota * 10;
+                    
+                    return '
+                        <div class="flex items-center gap-3">
+                            <span class="text-[20px] font-[800] '.$textClass.'">'.$notaFormat.'</span>
+                            <div class="w-16 h-2 bg-[#E7EAF0] dark:bg-gray-700 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full '.$bgClass.'" style="width: '.$width.'%"></div>
+                            </div>
+                        </div>
+                    ';
+                })
+                ->addColumn('observacion', function($row) {
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">"' . \Illuminate\Support\Str::limit($row->observacion, 40) . '"</span>';
+                })
+                ->addColumn('fecha', function($row) {
+                    return '
+                        <div class="text-[14px] font-[600] text-[#1E293B] dark:text-gray-200">
+                            ' . $row->created_at->format('d/m/Y') . '
+                            <span class="block text-[12px] font-[500] text-[#64748B] mt-0.5">' . $row->created_at->format('H:i') . '</span>
+                        </div>
+                    ';
+                })
+                ->rawColumns(['tecnico', 'simulacro', 'dificultad', 'nota', 'observacion', 'fecha'])
+                ->make(true);
+        }
+
         $data = GestionService::ver_simulacros($request);
         return view('gestion.ver_simulacros', $data);
     }
@@ -187,8 +257,54 @@ class GestionController extends Controller {
      * @return \Illuminate\View\View
      * Muestra la vista de crear usuarios
      */
-    public function crear_usuarios() {
-        $usuarios = GestionService::crear_usuarios();
+    public function crear_usuarios(Request $request) {
+        if ($request->ajax()) {
+            $query = \App\Models\User::query();
+            
+            return \Yajra\DataTables\Facades\DataTables::of($query)
+                ->addColumn('name', function($row) {
+                    return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . $row->name . '</span>';
+                })
+                ->addColumn('email', function($row) {
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">' . $row->email . '</span>';
+                })
+                ->addColumn('rol', function($row) {
+                    $rolMap = [
+                        'admin' => 'Administrador',
+                        'jefe_tecnico' => 'Jefe Técnico',
+                        'tecnico' => 'Técnico'
+                    ];
+                    $rolDisplay = $rolMap[$row->rol] ?? $row->rol;
+                    
+                    $colorClass = '';
+                    if ($rolDisplay === 'Técnico') $colorClass = 'bg-[#2F80FF]/10 text-[#2F80FF]';
+                    if ($rolDisplay === 'Jefe Técnico') $colorClass = 'bg-[#9333EA]/10 text-[#9333EA]';
+                    if ($rolDisplay === 'Administrador') $colorClass = 'bg-[#EF4444]/10 text-[#EF4444]';
+                    
+                    return '<span class="px-4 py-1.5 rounded-full text-[11px] font-[800] uppercase tracking-wider '.$colorClass.'">' . $rolDisplay . '</span>';
+                })
+                ->addColumn('acciones', function($row) {
+                    $jsonUser = htmlspecialchars(json_encode($row), ENT_QUOTES, 'UTF-8');
+                    
+                    $html = '<div class="flex gap-3">';
+                    $html .= '<button onclick="editUser('.$jsonUser.')" class="text-[#2F80FF] hover:text-[#1E40AF] transition-colors" title="Editar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></button>';
+                    
+                    if ($row->id !== \Illuminate\Support\Facades\Auth::id()) {
+                        $html .= '<form action="'.route('gestion.destroy_usuarios', $row->id).'" method="POST" class="inline" onsubmit="return confirm(\'¿Estás seguro de que quieres eliminar este usuario?\')">';
+                        $html .= csrf_field();
+                        $html .= method_field('DELETE');
+                        $html .= '<button type="submit" class="text-[#EF4444] hover:text-[#DC2626] transition-colors" title="Eliminar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>';
+                        $html .= '</form>';
+                    }
+                    $html .= '</div>';
+                    
+                    return $html;
+                })
+                ->rawColumns(['name', 'email', 'rol', 'acciones'])
+                ->make(true);
+        }
+
+        $usuarios = collect(); // Para la vista inicial devolvemos empty collection
         return view('gestion.crear_usuarios', compact('usuarios'));
     }
 
@@ -290,8 +406,36 @@ class GestionController extends Controller {
         return GestionService::finalizar_voz($request);
     }
 
-    public function subirPDF() {
-        $pdfs = Pdf::orderBy('created_at', 'desc')->get();
+    public function subirPDF(Request $request) {
+        if ($request->ajax()) {
+            $query = \App\Models\Pdf::query();
+
+            return \Yajra\DataTables\Facades\DataTables::of($query)
+                ->addColumn('nombre', function($row) {
+                    return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . $row->nombre . '</span>';
+                })
+                ->addColumn('contenido', function($row) {
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">' . \Illuminate\Support\Str::limit($row->contenido, 120) . '</span>';
+                })
+                ->addColumn('acciones', function($row) {
+                    $jsonPdf = htmlspecialchars(json_encode(['id' => $row->id, 'nombre' => $row->nombre]), ENT_QUOTES, 'UTF-8');
+                    $html = '<div class="flex gap-3">';
+                    $html .= '<button type="button" onclick="editPdf('.$jsonPdf.')" class="text-[#2F80FF] hover:text-[#1E40AF] transition-colors" title="Editar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></button>';
+                    
+                    $html .= '<form action="'.route('gestion.destroyPDF', $row->id).'" method="POST" class="inline" onsubmit="return confirm(\'¿Estás seguro de que quieres eliminar este PDF?\')">';
+                    $html .= csrf_field();
+                    $html .= method_field('DELETE');
+                    $html .= '<button type="submit" class="text-[#EF4444] hover:text-[#DC2626] transition-colors" title="Eliminar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>';
+                    $html .= '</form>';
+                    $html .= '</div>';
+                    
+                    return $html;
+                })
+                ->rawColumns(['nombre', 'contenido', 'acciones'])
+                ->make(true);
+        }
+
+        $pdfs = collect();
         return view('gestion.subirpdf', compact('pdfs'));
     }
 

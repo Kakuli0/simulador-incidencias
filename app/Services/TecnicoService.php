@@ -30,18 +30,8 @@ class TecnicoService {
      * @return array
      */
     public static function ver_simulacros(DynamicRequestValidator $request) {
-        $user = Auth::user();
-        $query = Conversacione::with('modo')->where('usuario_id', $user->id);
-
-        //Filtro por nombre de simulacro
-        if ($request->filled('nombre_simulacro')) {
-            $query->whereHas('modo', function ($q) use ($request) {
-                $q->where('nombre', 'LIKE', '%' . $request->nombre_simulacro . '%');
-            });
-        }
-
-        $conversacion_user = $query->get();
         $modosDistintos = Modo::all();
+        $conversacion_user = collect();
 
         return compact('conversacion_user', 'modosDistintos');
     }

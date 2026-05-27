@@ -6,6 +6,15 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         responsive: true,
         searching: false,
+        serverSide: true,
+        ajax: window.location.href,
+        columns: [
+            { data: 'simulacro', name: 'modo.nombre' },
+            { data: 'dificultad', name: 'modo.dificultad' },
+            { data: 'nota', name: 'nota' },
+            { data: 'observacion', name: 'observacion' },
+            { data: 'fecha', name: 'created_at' }
+        ],
         initComplete: function (settings, json) {
             document.getElementById('simulacrosTable').classList.remove('opacity-0');
         }

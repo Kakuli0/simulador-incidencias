@@ -46,44 +46,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#E7EAF0] dark:divide-gray-700 bg-white dark:bg-gray-800">
-                            @foreach ($conversacion_user as $conversacion)
-                                <tr class="hover:bg-[#F5F6F8] dark:hover:bg-gray-900/30 transition-colors group">
-                                    <td class="px-6 py-6">
-                                        <a href="{{ route('transcripcion.mostrar', $conversacion->id) }}" class="text-[15px] font-[700] text-[#1E293B] hover:text-[#2F80FF] transition-colors flex items-center gap-2">
-                                            {{ $conversacion->modo->nombre }}
-                                            <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-[#2F80FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                                        </a>
-                                        <span class="text-[12px] font-[600] text-[#64748B] block mt-1 uppercase tracking-[.5px]">{{ strtoupper($conversacion->modo->tipo) }}</span>
-                                    </td>
-                                    <td class="px-6 py-6">
-                                        <span class="px-4 py-1.5 rounded-full text-[11px] font-[800] uppercase tracking-wider 
-                                            {{ $conversacion->modo->dificultad === 'facil' ? 'bg-[#16A34A]/10 text-[#16A34A]' : '' }}
-                                            {{ $conversacion->modo->dificultad === 'medio' ? 'bg-[#F4B400]/10 text-[#F4B400]' : '' }}
-                                            {{ $conversacion->modo->dificultad === 'dificil' ? 'bg-[#EF4444]/10 text-[#EF4444]' : '' }}">
-                                            {{ $conversacion->modo->dificultad }}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-6">
-                                        <div class="flex items-center gap-3">
-                                            <span class="text-[20px] font-[800] {{ $conversacion->nota >= 5 ? 'text-[#1E293B] dark:text-gray-200' : 'text-[#EF4444]' }}">
-                                                {{ number_format($conversacion->nota, 1) }}
-                                            </span>
-                                            <div class="w-16 h-2 bg-[#E7EAF0] dark:bg-gray-700 rounded-full overflow-hidden">
-                                                <div class="h-full rounded-full {{ $conversacion->nota >= 5 ? 'bg-[#2F80FF]' : 'bg-[#EF4444]' }}" style="width: {{ $conversacion->nota * 10 }}%"></div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-6">
-                                        <span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">"{{ Str::limit($conversacion->observacion, 40) }}"</span>
-                                    </td>
-                                    <td class="px-6 py-6">
-                                        <div class="text-[14px] font-[600] text-[#1E293B] dark:text-gray-200">
-                                            {{ $conversacion->created_at->format('d/m/Y') }}
-                                            <span class="block text-[12px] font-[500] text-[#64748B] mt-0.5">{{ $conversacion->created_at->format('H:i') }}</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
+                            <!-- DataTables server-side inyectará las filas aquí -->
                         </tbody>
                     </table>
                 </div>

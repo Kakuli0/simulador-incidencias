@@ -13,12 +13,12 @@ document.addEventListener('DOMContentLoaded', function () {
         responsive: true,
         searching: true,
         ordering: true,
-        columnDefs: [
-            {
-                searchable: false,
-                orderable: false,
-                targets: -1
-            }
+        serverSide: true,
+        ajax: window.location.href,
+        columns: [
+            { data: 'nombre', name: 'nombre' },
+            { data: 'contenido', name: 'contenido' },
+            { data: 'acciones', name: 'acciones', orderable: false, searchable: false }
         ],
         initComplete: function () {
             table.classList.remove('opacity-0');
