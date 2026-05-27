@@ -17,6 +17,15 @@ use Smalot\PdfParser\Parser;
 use Illuminate\Support\Facades\Auth;
 
 class GestionService {
+    //Mapeo de acentos para búsquedas insensibles a acentos
+    private const ACCENT_MAPPING = [
+        'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+        'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
+        'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u',
+        'À' => 'a', 'È' => 'e', 'Ì' => 'i', 'Ò' => 'o', 'Ù' => 'u',
+        'ä' => 'a', 'ë' => 'e', 'ï' => 'i', 'ö' => 'o', 'ü' => 'u',
+        'Ä' => 'a', 'Ë' => 'e', 'Ï' => 'i', 'Ö' => 'o', 'Ü' => 'u',
+    ];
 
     /**
      * @author Rafael Osuna
@@ -306,44 +315,40 @@ class GestionService {
 
     /**
      * @author Alonso Coronado Alcalde
-     * @return array
+     * @param string $text
+     * @return string
+     * Normaliza un texto removiendo acentos y convirtiéndolo a minúsculas
      */
-    private static function normalizeSearchText(string $text): string {
-        $replacements = [
-            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
-            'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
-            'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u',
-            'À' => 'a', 'È' => 'e', 'Ì' => 'i', 'Ò' => 'o', 'Ù' => 'u',
-            'ä' => 'a', 'ë' => 'e', 'ï' => 'i', 'ö' => 'o', 'ü' => 'u',
-            'Ä' => 'a', 'Ë' => 'e', 'Ï' => 'i', 'Ö' => 'o', 'Ü' => 'u',
-            'ñ' => 'n', 'Ñ' => 'n',
-        ];
-
-        return strtr(mb_strtolower($text, 'UTF-8'), $replacements);
+    private static function normalizarTexto(string $text): string {
+        return strtr(mb_strtolower($text, 'UTF-8'), self::ACCENT_MAPPING);
     }
 
-    private static function accentInsensitiveColumn(string $column): string {
-        $replacements = [
-            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
-            'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
-            'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u',
-            'À' => 'a', 'È' => 'e', 'Ì' => 'i', 'Ò' => 'o', 'Ù' => 'u',
-            'ä' => 'a', 'ë' => 'e', 'ï' => 'i', 'ö' => 'o', 'ü' => 'u',
-            'Ä' => 'a', 'Ë' => 'e', 'Ï' => 'i', 'Ö' => 'o', 'Ü' => 'u',
-            'ñ' => 'n', 'Ñ' => 'n',
-        ];
-
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param string $column
+     * @return string
+     * Genera una expresión SQL para comparaciones insensibles a acentos
+     */
+    private static function columnaInsensibleAcentos(string $column): string {
         $expression = "LOWER({$column})";
-        foreach ($replacements as $accent => $plain) {
+        foreach (self::ACCENT_MAPPING as $accent => $plain) {
             $expression = "REPLACE({$expression}, '{$accent}', '{$plain}')";
         }
 
         return $expression;
     }
 
-    private static function applyAccentInsensitiveWhere($query, string $column, string $value) {
-        $normalized = self::normalizeSearchText($value);
-        $columnExpression = self::accentInsensitiveColumn($column);
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param $query
+     * @param string $column
+     * @param string $value
+     * @return mixed
+     * Aplica un where insensible a acentos a una query
+     */
+    private static function aplicarBusquedaInsensibleAcentos($query, string $column, string $value) {
+        $normalized = self::normalizarTexto($value);
+        $columnExpression = self::columnaInsensibleAcentos($column);
 
         return $query->whereRaw("{$columnExpression} LIKE ?", ["%{$normalized}%"]);
     }
@@ -351,7 +356,7 @@ class GestionService {
     public static function asignarSimulacro(Request $request) {
         $modosQuery = Modo::query();
         if ($request->filled('filtro_simulacro')) {
-            self::applyAccentInsensitiveWhere($modosQuery, 'nombre', $request->filtro_simulacro);
+            self::aplicarBusquedaInsensibleAcentos($modosQuery, 'nombre', $request->filtro_simulacro);
         } else {
             $modosQuery->limit(5);
         }
@@ -359,7 +364,7 @@ class GestionService {
 
         $tecnicosQuery = User::where('rol', 'tecnico');
         if ($request->filled('filtro_tecnico')) {
-            self::applyAccentInsensitiveWhere($tecnicosQuery, 'name', $request->filtro_tecnico);
+            self::aplicarBusquedaInsensibleAcentos($tecnicosQuery, 'name', $request->filtro_tecnico);
         } else {
             $tecnicosQuery->limit(5);
         }
