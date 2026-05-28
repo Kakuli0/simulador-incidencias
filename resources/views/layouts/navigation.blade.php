@@ -1,6 +1,6 @@
-<nav x-data="{ open: false }" class="bg-[#2a2a2a] shadow-[0_10px_30px_rgba(0,0,0,0.5)] sticky top-2 z-50 mt-4 mx-4 rounded-2xl border border-white/5">
+<nav x-data="{ open: false }" class="bg-[#2a2a2a] shadow-[0_10px_30px_rgba(0,0,0,0.5)] sticky top-2 z-50 mt-4 mx-2 rounded-2xl border border-white/5">
     <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="relative flex items-center justify-between h-16">
 
             <!-- Logo (izquierda) -->
@@ -60,6 +60,10 @@
                     </div>
 
                     @if(Auth::user()->rol === 'admin')
+                        <a href="{{ route('gestion.dashboard') }}"
+                            class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.dashboard') ? 'border-[#08B1A9] text-white' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
+                            {{ __('Dashboard') }}
+                        </a>
                         <a href="{{ route('gestion.crear_usuarios') }}"
                             class="px-4 py-2 border-b-2 {{ request()->routeIs('gestion.crear_usuarios') ? 'border-[#08B1A9] text-white' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5 hover:border-[#08B1A9]' }} font-semibold rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 text-xs uppercase tracking-wider">
                             {{ __('Usuarios') }}
@@ -173,6 +177,9 @@
                 </div>
 
                 @if(Auth::user()->rol === 'admin')
+                    <x-responsive-nav-link :href="route('gestion.dashboard')" :active="request()->routeIs('gestion.dashboard')">
+                        {{ __('Dashboard') }}
+                    </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('gestion.crear_usuarios')" :active="request()->routeIs('gestion.crear_usuarios')">
                         {{ __('Gestionar usuarios') }}
                     </x-responsive-nav-link>

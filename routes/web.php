@@ -61,6 +61,11 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->
     Route::patch('/update_usuarios/{user}', [GestionController::class, 'update_usuarios'])->name('gestion.update_usuarios'); //Ruta para actualizar los usuarios
     Route::delete('/destroy_usuarios/{user}', [GestionController::class, 'destroy_usuarios'])->name('gestion.destroy_usuarios'); //Ruta para eliminar los usuarios
     Route::get('/buscar_usuarios', [GestionController::class, 'buscar_usuarios'])->name('gestion.buscar_usuarios'); //Ruta para buscar usuarios
+
+    //Dashboard
+    Route::get('/dashboard', [GestionController::class, 'mostrar_dashboard'])->name('gestion.dashboard'); //Ruta para mostrar el dashboard
+    
+    Route::get('/usuarios', [GestionController::class, 'ver_usuario_especifico'])->name('gestion.ver_usuario_especifico'); //Ruta para ver/buscar usuarios
 });
 
 //Grupo para Técnico (Gestión)

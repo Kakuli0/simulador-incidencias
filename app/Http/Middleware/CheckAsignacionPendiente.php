@@ -41,10 +41,8 @@ class CheckAsignacionPendiente
         }
 
         // Compartimos los objetos con el request
-        $request->merge([
-            'asignacion_pendiente' => $asignacion,
-            'modo_simulacro' => $modo
-        ]);
+        $request->attributes->set('asignacion_pendiente', $asignacion);
+        $request->attributes->set('modo_simulacro', $modo);
 
         return $next($request);
     }

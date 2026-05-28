@@ -46,7 +46,7 @@ class User extends Authenticatable {
 
     //Un usuario tiene muchas conversaciones
     public function conversaciones() {
-        return $this->hasMany(Conversacione::class);
+        return $this->hasMany(Conversacione::class, 'usuario_id');
     }
     /**
      * @author Alonso Coronado Alcalde
