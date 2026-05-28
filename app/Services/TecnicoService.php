@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use App\Models\Modo;
 use App\Models\Conversacione;
 use App\Models\Asignacion;
@@ -40,7 +41,7 @@ class TecnicoService {
      * @param \Illuminate\Http\Request $request
      * @return array
      */
-    public static function ver_transcripcion(\Illuminate\Http\Request $request) {
+    public static function ver_transcripcion(Request $request) {
         $conversacion = $request->conversacion_propia;
 
         //Decodificamos la transcripción según el tipo

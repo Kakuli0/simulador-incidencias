@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Smalot\PdfParser\Parser;
+use Exception;
 
 class PromptService {
     /**
@@ -45,7 +46,7 @@ class PromptService {
 
             Log::info("Intentando modelo de respaldo ({$modeloBackup}) debido a error de servidor...");
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::warning("Excepción en Gemini {$modeloPrincipal}: " . $e->getMessage() . ". Intentando respaldo...");
         }
 
@@ -63,7 +64,7 @@ class PromptService {
                 } else {
                     Log::error("El modelo de respaldo ({$modeloBackup}) también falló. Status: " . $responseBackup->status());
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 Log::error("Fallo total: El modelo de respaldo también lanzó una excepción: " . $e->getMessage());
             }
         }
@@ -201,7 +202,7 @@ class PromptService {
                 $parser = new Parser();
                 $pdf = $parser->parseFile($pdfPath);
                 $instrucciones = substr($pdf->getText(), 0, 150000);
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 Log::error("Error al procesar el PDF de instrucciones: " . $e->getMessage());
             }
         }

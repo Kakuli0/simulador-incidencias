@@ -4,6 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Services\TecnicoService;
 use App\Http\Requests\DynamicRequestValidator;
+use App\Models\Conversacione;
+use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Yajra\DataTables\Facades\DataTables;
 
 class TecnicoController extends Controller {
     /**
@@ -25,8 +31,8 @@ class TecnicoController extends Controller {
      */
     public function ver_simulacros(DynamicRequestValidator $request) {
         if ($request->ajax()) {
-            $user = \Illuminate\Support\Facades\Auth::user();
-            $query = \App\Models\Conversacione::with('modo')->where('usuario_id', $user->id);
+            $user = Auth::user();
+            $query = Conversacione::with('modo')->where('usuario_id', $user->id);
 
             //Filtro por nombre de simulacro
             if ($request->filled('nombre_simulacro')) {
@@ -35,7 +41,7 @@ class TecnicoController extends Controller {
                 });
             }
 
-            return \Yajra\DataTables\Facades\DataTables::of($query)
+            return DataTables::of($query)
                 ->addColumn('simulacro', function($row) {
                     $url = route('tecnico.transcripcion_mostrar', $row->id);
                     $tipo = strtoupper($row->modo->tipo);
@@ -71,7 +77,7 @@ class TecnicoController extends Controller {
                     ';
                 })
                 ->addColumn('observacion', function($row) {
-                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">"' . \Illuminate\Support\Str::limit($row->observacion, 40) . '"</span>';
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">"' . Str::limit($row->observacion, 40) . '"</span>';
                 })
                 ->addColumn('fecha', function($row) {
                     return '
@@ -90,7 +96,7 @@ class TecnicoController extends Controller {
         return view('tecnico.ver_simulacros', $data);
     }
 
-    public function ver_transcripcion(\Illuminate\Http\Request $request) {
+    public function ver_transcripcion(Request $request) {
         $data = TecnicoService::ver_transcripcion($request);
 
         return view('tecnico.ver_transcripcion', $data);
@@ -117,7 +123,7 @@ class TecnicoController extends Controller {
     public function corregir(DynamicRequestValidator $request) {
         $resultado = TecnicoService::corregir($request);
 
-        if ($resultado instanceof \Illuminate\Http\RedirectResponse) {
+        if ($resultado instanceof RedirectResponse) {
             return $resultado;
         }
 

@@ -15,6 +15,7 @@ use Exception;
 use App\Models\Pdf;
 use Smalot\PdfParser\Parser;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class GestionService {
     //Mapeo de acentos para búsquedas insensibles a acentos
@@ -70,11 +71,30 @@ class GestionService {
      * @return array
      */
     public static function ver_simulacros(Request $request) {
-        //Solo necesitamos los modos distintos para el select del filtro (si se usara en la vista)
-        $modosDistintos = Modo::all(); 
-        
-        //Devolvemos una colección vacía para no congelar la página al cargar la vista
-        $conversaciones = collect();
+        $query = Conversacione::with(['user', 'modo']);
+
+        //Filtro por nombre de tecnico
+        if ($request->filled('nombre_tecnico')) {
+            $query->whereHas('user', function ($q) use ($request) {
+                $q->where('name', 'LIKE', '%' . $request->nombre_tecnico . '%');
+            });
+        }
+
+        //Filtro por nombre/ID del simulacro (modo)
+        if ($request->filled('nombre_simulacros')) {
+            $query->where('modo_id', $request->nombre_simulacros);
+        }
+
+        //Ordenar por notas
+        if ($request->filled('ordenar_notas')) {
+            $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
+            $query->orderBy('nota', $direccion);
+        } else {
+            $query->orderBy('created_at', 'DESC'); //Por defecto los más recientes
+        }
+
+        $conversaciones = $query->get();
+        $modosDistintos = Modo::all(); //Para el dropdown de filtros
 
         return compact('conversaciones', 'modosDistintos');
     }
@@ -396,43 +416,27 @@ class GestionService {
      * @return \Illuminate\Http\RedirectResponse
      */
     public static function store_asignacion(DynamicRequestValidator $request) {
+        //Intenta crear la asignación
         try {
-            $userIds = $request->input('tecnicos', []);
-            $modoIds = $request->input('modos', []);
+            // Verificar si el usuario ya tiene este modo asignado
+            $existe = Asignacion::where('user_id', $request->user_id)
+                ->where('modo_id', $request->modo_id)
+                ->exists();
 
-            if (empty($userIds) || empty($modoIds)) {
-                return redirect()->back()->with('error', 'Debes seleccionar al menos un simulacro y un técnico.');
+            if ($existe) {
+                return redirect()->back()->with('error', 'El usuario ya tiene asignado este simulacro.');
             }
 
-            $asignados = 0;
-            $existentes = 0;
+            Asignacion::create([
+                'user_id' => $request->user_id,
+                'modo_id' => $request->modo_id,
+                'estado' => 'pendiente',
+            ]);
 
-            foreach ($userIds as $userId) {
-                foreach ($modoIds as $modoId) {
-                    $existe = Asignacion::where('user_id', $userId)
-                        ->where('modo_id', $modoId)
-                        ->exists();
-
-                    if (!$existe) {
-                        Asignacion::create([
-                            'user_id' => $userId,
-                            'modo_id' => $modoId,
-                            'estado' => 'pendiente',
-                        ]);
-                        $asignados++;
-                    } else {
-                        $existentes++;
-                    }
-                }
-            }
-
-            $msg = "Se han asignado $asignados simulacros correctamente.";
-            if ($existentes > 0) {
-                $msg .= " ($existentes asignaciones omitidas por estar ya pendientes).";
-            }
-
-            return redirect()->back()->with('success', $msg);
+            //Devuelve la vista de asignar simulacro con el mensaje de exito
+            return redirect()->back()->with('success', 'Simulacro asignado correctamente.');
         } catch (Exception $e) {
+            //Devuelve la vista de asignar simulacro con el mensaje de error
             return redirect()->back()->with('error', 'Error al asignar el simulacro: ' . $e->getMessage());
         }
     }
@@ -600,5 +604,108 @@ class GestionService {
         } catch (Exception $e) {
             return redirect()->back()->withInput()->with('error', 'Error al actualizar el PDF: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return array
+     */
+    public static function mostrar_dashboard() {
+        $fecha_actual = Carbon::now()->startOfDay(); //Fecha actual
+
+        $total_usuarios = User::count();
+        $total_simulacros_hoy = Conversacione::where('created_at', '>=', $fecha_actual)->count();
+        $total_simulacros = Conversacione::count();
+        $total_modos = Modo::count();
+        $total_pdfs = Pdf::count();
+
+        //Datos para el grafico simulacros por modo (Top 10)
+        $simulacros_por_modo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
+            ->select('modos.nombre', DB::raw('COUNT(*) as total'), DB::raw('ROUND(AVG(nota), 1) as nota_media'))
+            ->groupBy('modos.nombre')
+            ->orderByDesc('total')
+            
+            ->limit(10)
+            ->get();
+
+        $chart_labels = $simulacros_por_modo->pluck('nombre')->toArray();
+        $chart_totales = $simulacros_por_modo->pluck('total')->toArray();
+        $chart_notas = $simulacros_por_modo->pluck('nota_media')->toArray();
+
+        //Datos para el grafico voz vs texto
+        $por_tipo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
+            ->select('modos.tipo', DB::raw('COUNT(*) as total'))
+            ->groupBy('modos.tipo')
+            ->pluck('total', 'modos.tipo'); 
+
+        $chart_tipo = [
+            'voz' => $por_tipo['voz'] ?? 0,
+            'texto' => $por_tipo['texto'] ?? 0,
+        ];
+
+        //Ranking de top tecnicos
+        $top_tecnicos = User::where('rol', 'tecnico')
+            ->withCount('conversaciones')
+            ->withAvg('conversaciones', 'nota')
+            ->having('conversaciones_count', '>', 0)
+            ->orderByDesc('conversaciones_avg_nota')
+            ->limit(5)
+            ->get();
+
+        //Distribucion de notas
+        $distribucion_notas = [
+            'Insuficiente (<5)' => Conversacione::where('nota', '<', 5)->count(),
+            'Suficiente (5-7)' => Conversacione::whereBetween('nota', [5, 6.99])->count(),
+            'Notable (7-9)' => Conversacione::whereBetween('nota', [7, 8.99])->count(),
+            'Sobresaliente (≥9)' => Conversacione::where('nota', '>=', 9)->count(),
+        ];
+
+        //Evolucion global de la nota media de los ultimos 12 meses
+        $evolucion_global = Conversacione::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mes, AVG(nota) as nota_media")
+            ->groupBy('mes')
+            ->orderBy('mes')
+            ->limit(12)
+            ->get();
+        
+        $evolucion_labels = $evolucion_global->pluck('mes')->map(function($m) {
+            return Carbon::createFromFormat('Y-m', $m)->translatedFormat('M Y');
+        })->toArray();
+        $evolucion_notas = $evolucion_global->pluck('nota_media')->map(fn($n) => round($n, 2))->toArray();
+
+        return compact(
+            'total_usuarios',
+            'total_simulacros_hoy',
+            'total_simulacros',
+            'total_modos',
+            'total_pdfs',
+            'chart_labels',
+            'chart_totales',
+            'chart_notas',
+            'chart_tipo',
+            'top_tecnicos',
+            'distribucion_notas',
+            'evolucion_labels',
+            'evolucion_notas'
+        );
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return array
+     */
+    public static function ver_usuario_especifico(Request $request) {
+        $query = User::withCount('conversaciones') //nº de simulacros realizados
+                     ->withAvg('conversaciones', 'nota'); //nota media
+
+        //Filtro por nombre exacto si se ha enviado
+        if ($request->filled('nombre')) {
+            $query->where('name', $request->nombre);
+        }
+
+        $usuarios = $query->orderBy('name')->get();
+        $busqueda = $request->nombre ?? '';
+
+        return compact('usuarios', 'busqueda');
     }
 }

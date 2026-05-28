@@ -12,9 +12,9 @@ document.addEventListener('DOMContentLoaded', function () {
             { data: 'tecnico', name: 'user.name' },
             { data: 'simulacro', name: 'modo.nombre' },
             { data: 'dificultad', name: 'modo.dificultad' },
-            { data: 'nota', name: 'nota' },
-            { data: 'observacion', name: 'observacion' },
-            { data: 'fecha', name: 'created_at' }
+            { data: 'nota', name: 'conversaciones.nota' },
+            { data: 'observacion', name: 'conversaciones.observacion' },
+            { data: 'fecha', name: 'conversaciones.created_at' }
         ],
         initComplete: function (settings, json) {
             document.getElementById('simulacrosTableGestion').classList.remove('opacity-0');

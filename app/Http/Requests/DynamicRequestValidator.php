@@ -6,6 +6,7 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Pdf;
 
 class DynamicRequestValidator extends FormRequest {
     /**
@@ -66,7 +67,7 @@ class DynamicRequestValidator extends FormRequest {
 
             case 'gestion.updatePDF':
                 $pdfRoute = $this->route('pdf');
-                $pdfId = $pdfRoute instanceof \App\Models\Pdf ? $pdfRoute->id : $pdfRoute;
+                $pdfId = $pdfRoute instanceof Pdf ? $pdfRoute->id : $pdfRoute;
                 return [
                     'nombrePDF' => 'required|string|max:255|unique:pdfs,nombre,' . $pdfId,
                     'pdf_file' => 'nullable|file|mimes:pdf|max:20480',
