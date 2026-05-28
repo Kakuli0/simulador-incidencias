@@ -19,8 +19,8 @@ class GestionController extends Controller {
      * Muestra la página de inicio de la gestión de simulacros.
      */
     public function inicio() {
-        $modos = GestionService::inicio();
-        return view('gestion.inicio', compact('modos'));
+        $data = GestionService::inicio();
+        return view('gestion.inicio', $data);
     }
 
     /**

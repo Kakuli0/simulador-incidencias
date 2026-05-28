@@ -32,7 +32,36 @@ class GestionService {
      * @return \Illuminate\Database\Eloquent\Collection
      */
     public static function inicio() {
-        return Modo::paginate(6); //Obtiene todos los modos de simulacro
+        $modos = Modo::paginate(6); //Obtiene todos los modos de simulacro
+
+        //Calcula la distribución de calificaciones agrupada por modo
+        $conversaciones = Conversacione::all(['nota', 'modo_id']);
+        $total = $conversaciones->count();
+
+        $estadisticas = [
+            'sobresaliente' => 0, //9 - 10
+            'notable'       => 0, //7 - 8.99
+            'suficiente'    => 0, //5 - 6.99
+            'suspendido'    => 0, //0 - 4.99
+        ];
+
+        $estadisticasPorModo = [];
+
+        foreach ($conversaciones as $c) {
+            $mid = $c->modo_id;
+
+            if (!isset($estadisticasPorModo[$mid])) {
+                $estadisticasPorModo[$mid] = ['sobresaliente' => 0, 'notable' => 0, 'suficiente' => 0, 'suspendido' => 0, 'total' => 0];
+            }
+            $estadisticasPorModo[$mid]['total']++;
+
+            if ($c->nota >= 9)       { $estadisticas['sobresaliente']++; $estadisticasPorModo[$mid]['sobresaliente']++; }
+            elseif ($c->nota >= 7)   { $estadisticas['notable']++;       $estadisticasPorModo[$mid]['notable']++; }
+            elseif ($c->nota >= 5)   { $estadisticas['suficiente']++;    $estadisticasPorModo[$mid]['suficiente']++; }
+            else                     { $estadisticas['suspendido']++;    $estadisticasPorModo[$mid]['suspendido']++; }
+        }
+
+        return compact('modos', 'estadisticas', 'total', 'estadisticasPorModo');
     }
 
     /**
@@ -360,6 +389,7 @@ class GestionService {
         return compact('modos', 'tecnicos');
     }
 
+    
     /**
      * @author Rafael Angel
      * @param DynamicRequestValidator $request
@@ -505,14 +535,6 @@ class GestionService {
         ]);
 
         return redirect()->route('gestion.inicio')->with('success', 'Simulacro de voz finalizado y evaluado correctamente.');
-    }
-
-    /**
-     * @author Rafael Osuna
-     * @return array
-     */
-    public static function subirPDF() {
-        return [];
     }
 
     /**
