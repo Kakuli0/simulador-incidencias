@@ -1,0 +1,200 @@
+/* Dashboard PDF - informe exportado */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: DejaVu Sans, sans-serif;
+  font-size: 11px;
+  color: #1f2937;
+  line-height: 1.4;
+}
+
+.pdf-header {
+  border-bottom: 3px solid #08B1A9;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+
+.pdf-header h1 {
+  font-size: 18px;
+  color: #08B1A9;
+  margin-bottom: 4px;
+}
+
+.pdf-header p {
+  font-size: 10px;
+  color: #6b7280;
+}
+
+.pdf-kpis {
+  width: 100%;
+  margin-bottom: 20px;
+  border-collapse: collapse;
+}
+
+.pdf-kpis td {
+  width: 20%;
+  text-align: center;
+  padding: 10px 6px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.pdf-kpis .label {
+  font-size: 8px;
+  text-transform: uppercase;
+  color: #9ca3af;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.pdf-kpis .value {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.pdf-kpis .value--blue { color: #3b82f6; }
+.pdf-kpis .value--green { color: #22c55e; }
+.pdf-kpis .value--purple { color: #a855f7; }
+.pdf-kpis .value--orange { color: #f97316; }
+.pdf-kpis .value--indigo { color: #6366f1; }
+
+.pdf-section {
+  margin-bottom: 18px;
+  page-break-inside: avoid;
+}
+
+.pdf-section-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: #374151;
+  border-left: 4px solid #08B1A9;
+  padding-left: 8px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.pdf-section-title--inline {
+  border: none;
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+table.pdf-data {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+
+table.pdf-data th,
+table.pdf-data td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+table.pdf-data th {
+  background: #08B1A9;
+  color: #fff;
+  font-size: 10px;
+}
+
+table.pdf-data tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+table.pdf-data--compact {
+  font-size: 9px;
+}
+
+table.pdf-data--compact th,
+table.pdf-data--compact td {
+  padding: 4px 6px;
+}
+
+.pdf-charts-row {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.pdf-charts-row td {
+  width: 50%;
+  vertical-align: top;
+  padding: 4px;
+}
+
+.pdf-chart-box {
+  border: 1px solid #e5e7eb;
+  padding: 8px;
+  background: #fff;
+}
+
+.pdf-chart-box img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 160px;
+  margin: 0 auto 8px;
+}
+
+.pdf-chart-numbers {
+  margin-top: 6px;
+}
+
+.pdf-stats-inline {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 9px;
+}
+
+.pdf-stats-inline td {
+  padding: 3px 6px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.pdf-stats-inline .num {
+  font-weight: bold;
+  text-align: right;
+  color: #08B1A9;
+}
+
+.pdf-two-cols {
+  width: 100%;
+}
+
+.pdf-two-cols td {
+  width: 48%;
+  vertical-align: top;
+  padding-right: 2%;
+}
+
+.pdf-summary-box {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.pdf-summary-box table {
+  width: 100%;
+  font-size: 10px;
+}
+
+.pdf-summary-box td {
+  padding: 3px 8px;
+}
+
+.pdf-summary-box .label { color: #6b7280; }
+.pdf-summary-box .value { font-weight: bold; text-align: right; }
+
+.pdf-footer {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 9px;
+  color: #9ca3af;
+  text-align: center;
+}

@@ -16,7 +16,7 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        // Si el usuario es técnico o jefe técnico, no puede editar su nombre ni correo
+        //Si el usuario es técnico o jefe técnico, no puede editar su nombre ni correo
         if (in_array($this->user()->rol, ['tecnico', 'jefe_tecnico'])) {
             return [];
         }

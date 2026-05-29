@@ -23,12 +23,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Evitar problemas con el cambio de hora al generar fechas aleatorias
+        //Evitar problemas con el cambio de hora al generar fechas aleatorias
         DB::statement('SET time_zone = "+00:00"');
         
-        // 1. CREACIÓN DE USUARIOS
+        //1. CREACIÓN DE USUARIOS
         
-        // Administradores (10)
+        //Administradores (10)
         for ($i = 1; $i <= 10; $i++) {
             User::factory()->create([
                 'name' => "Administrador $i",
@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Jefes Técnicos (50)
+        //Jefes Técnicos (50)
         for ($i = 1; $i <= 50; $i++) {
             User::factory()->create([
                 'name' => "Jefe Técnico $i",
@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Técnicos (500)
+        //Técnicos (500)
         for ($i = 1; $i <= 500; $i++) {
             User::factory()->create([
                 'name' => "Técnico $i",
@@ -58,7 +58,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 2. CREACIÓN DE MODOS (50 simulacros)
+        //2. CREACIÓN DE MODOS (50 simulacros)
         $dificultades = ['facil', 'medio', 'dificil'];
         $temas = [
             'Fibra Óptica', 'Configuración Router', 'Atención al Cliente', 
@@ -88,7 +88,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 3. CREACIÓN DE PDFS (10)
+        //3. CREACIÓN DE PDFS (10)
         for ($i = 1; $i <= 10; $i++) {
             Pdf::create([
                 'nombre' => "Manual Técnico v$i - Gestión de Redes",
@@ -96,19 +96,19 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 4. CREACIÓN DE ACTIVIDAD MASIVA
+        //4. CREACIÓN DE ACTIVIDAD MASIVA
         $allModos = Modo::all();
         $tecnicos = User::where('rol', 'tecnico')->get();
         $otrosUsuarios = User::whereIn('rol', ['admin', 'jefe_tecnico'])->get();
 
-        // Generar unos 2000-3000 simulacros en total
+        //Generar unos 2000-3000 simulacros en total
         foreach ($tecnicos as $tecnico) {
-            // Cada técnico hace entre 3 y 8 simulacros
+            //Cada técnico hace entre 3 y 8 simulacros
             $numSimulacros = rand(3, 8);
             $modosElegidos = $allModos->random($numSimulacros);
             
             foreach ($modosElegidos as $modo) {
-                // Distribuimos en los últimos 12 meses para llenar el gráfico de evolución
+                //Distribuimos en los últimos 12 meses para llenar el gráfico de evolución
                 $randomDate = Carbon::now()->subDays(rand(0, 365))->subMinutes(rand(0, 1440));
 
                 $asignacion = Asignacion::create([
@@ -119,13 +119,13 @@ class DatabaseSeeder extends Seeder
                     'updated_at' => $randomDate,
                 ]);
 
-                // 90% de probabilidad de tener conversación
+                //90% de probabilidad de tener conversación
                 if (rand(1, 100) <= 90) {
                     Conversacione::create([
                         'usuario_id' => $tecnico->id,
                         'modo_id' => $modo->id,
                         'transcripcion' => "Transcripción simulada masiva...",
-                        'nota' => rand(20, 100) / 10, // Notas variadas de 2.0 a 10.0
+                        'nota' => rand(20, 100) / 10, //Notas variadas de 2.0 a 10.0
                         'observacion' => "Resultado del entrenamiento técnico.",
                         'created_at' => $randomDate->copy()->addMinutes(rand(10, 45)),
                         'updated_at' => $randomDate->copy()->addMinutes(rand(10, 45)),
@@ -136,7 +136,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // Actividad extra para otros usuarios
+        //Actividad extra para otros usuarios
         foreach ($otrosUsuarios as $usuario) {
             $num = rand(1, 5);
             $modos = $allModos->random($num);

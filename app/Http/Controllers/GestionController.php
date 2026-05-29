@@ -14,6 +14,7 @@ use Smalot\PdfParser\Parser;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use App\Services\GestionService;
+use App\Services\DashboardExportService;
 use App\Services\PromptService;
 use App\Models\Conversacione;
 use Illuminate\Http\RedirectResponse;
@@ -108,9 +109,9 @@ class GestionController extends Controller {
      * Muestra la transcripción de un simulacro.
      */
     public function ver_transcripcion(Request $request, $id) {
-        $conversacion = $request->conversacion_detalle;
+        $conversacion = $request->attributes->get('conversacion_detalle');
 
-        // Decodificamos la transcripción según el tipo
+        //Decodificamos la transcripción según el tipo
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
 
         return view('gestion.ver_transcripcion', [
@@ -129,7 +130,7 @@ class GestionController extends Controller {
     public function configurar_simulacros(Request $request) {
         $data = GestionService::configurar_simulacros($request);
         
-        // Si es AJAX, retorna JSON con HTML de tarjetas y paginación
+        //Si es AJAX, retorna JSON con HTML de tarjetas y paginación
         if ($request->wantsJson() || $request->ajax()) {
             $dificultad = $request->query('dificultad', '');
             
@@ -309,7 +310,7 @@ class GestionController extends Controller {
                 ->make(true);
         }
 
-        $usuarios = collect(); // Para la vista inicial devolvemos empty collection
+        $usuarios = collect(); //Para la vista inicial devolvemos empty collection
         return view('gestion.crear_usuarios', compact('usuarios'));
     }
 
@@ -486,6 +487,36 @@ class GestionController extends Controller {
     public function mostrar_dashboard() {
         $data = GestionService::mostrar_dashboard();
         return view('gestion.dashboard', $data);
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Symfony\Component\HttpFoundation\StreamedResponse
+     * Exporta los datos del dashboard a Excel
+     */
+    public function exportar_dashboard_excel() {
+        $data = GestionService::mostrar_dashboard();
+        return DashboardExportService::exportarExcel($data);
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     * Exporta el dashboard a PDF incluyendo capturas de los gráficos
+     */
+    public function exportar_dashboard_pdf(Request $request) {
+        $data = GestionService::mostrar_dashboard();
+
+        $chartImages = [];
+        foreach (['modos', 'tipo', 'distribucion', 'evolucion'] as $key) {
+            $valor = $request->input('chart_' . $key);
+            if ($valor && str_starts_with($valor, 'data:image')) {
+                $chartImages[$key] = $valor;
+            }
+        }
+
+        return DashboardExportService::exportarPdf($data, $chartImages);
     }
 
     /**

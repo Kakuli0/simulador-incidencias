@@ -64,6 +64,8 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->
 
     //Dashboard
     Route::get('/dashboard', [GestionController::class, 'mostrar_dashboard'])->name('gestion.dashboard'); //Ruta para mostrar el dashboard
+    Route::get('/dashboard/export/excel', [GestionController::class, 'exportar_dashboard_excel'])->name('gestion.dashboard.export.excel');
+    Route::post('/dashboard/export/pdf', [GestionController::class, 'exportar_dashboard_pdf'])->name('gestion.dashboard.export.pdf');
     
     Route::get('/usuarios', [GestionController::class, 'ver_usuario_especifico'])->name('gestion.ver_usuario_especifico'); //Ruta para ver/buscar usuarios
 });
@@ -112,7 +114,7 @@ Route::delete('/gestion/subir-pdf/{pdf}', [GestionController::class, 'destroyPDF
 
 require __DIR__.'/auth.php';
 
-// Ruta Fallback para capturar cualquier URL no definida y mostrar la página 404 personalizada
+//Ruta Fallback para capturar cualquier URL no definida y mostrar la página 404 personalizada
 Route::fallback(function () {
     return response()->view('errors.404', [], 404);
 });

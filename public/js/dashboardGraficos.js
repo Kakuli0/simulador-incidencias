@@ -1,22 +1,24 @@
 document.addEventListener('DOMContentLoaded', function () {
+    const datos = window.datosDashboard || {};
+
     //Grafico: Top 10 Modos
     const ctxModos = document.getElementById('graficoModos');
-    if (ctxModos) {
+    if (ctxModos && datos.labels) {
         new Chart(ctxModos.getContext('2d'), {
             type: 'bar',
             data: {
-                labels: window.datosDashboard.labels,
+                labels: datos.labels,
                 datasets: [
                     {
                         label: 'Simulacros realizados',
-                        data: window.datosDashboard.totales,
+                        data: datos.totales,
                         backgroundColor: '#93C5FD',
                         order: 1
                     },
                     {
                         label: 'Nota media',
                         type: 'line',
-                        data: window.datosDashboard.notas,
+                        data: datos.notas,
                         borderColor: '#22C55E',
                         backgroundColor: 'transparent',
                         pointBackgroundColor: '#22C55E',
@@ -39,13 +41,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     //Grafico: Voz vs Texto
     const ctxTipo = document.getElementById('graficoTipo');
-    if (ctxTipo) {
+    if (ctxTipo && datos.tipo) {
         new Chart(ctxTipo.getContext('2d'), {
             type: 'pie',
             data: {
                 labels: ['Voz', 'Texto'],
                 datasets: [{
-                    data: [window.datosDashboard.tipo.voz, window.datosDashboard.tipo.texto],
+                    data: [datos.tipo.voz, datos.tipo.texto],
                     backgroundColor: ['#6366F1', '#F59E0B'],
                     borderWidth: 1
                 }]
@@ -60,14 +62,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     //Grafico: Distribucion de Calificaciones
     const ctxDist = document.getElementById('graficoDistribucion');
-    if (ctxDist) {
+    if (ctxDist && datos.distribucion) {
         new Chart(ctxDist.getContext('2d'), {
             type: 'bar',
             data: {
-                labels: window.datosDashboard.distribucion.labels,
+                labels: datos.distribucion.labels,
                 datasets: [{
-                    label: 'Cantidad de Técnicos',
-                    data: window.datosDashboard.distribucion.data,
+                    label: 'Cantidad',
+                    data: datos.distribucion.data,
                     backgroundColor: ['#EF4444', '#FBBF24', '#3B82F6', '#10B981'],
                     borderRadius: 8
                 }]
@@ -85,14 +87,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     //Grafico: Evolucion Global
     const ctxEvol = document.getElementById('graficoEvolucion');
-    if (ctxEvol) {
+    if (ctxEvol && datos.evolucion) {
         new Chart(ctxEvol.getContext('2d'), {
             type: 'line',
             data: {
-                labels: window.datosDashboard.evolucion.labels,
+                labels: datos.evolucion.labels,
                 datasets: [{
                     label: 'Nota Media Global',
-                    data: window.datosDashboard.evolucion.data,
+                    data: datos.evolucion.data,
                     borderColor: '#EC4899',
                     backgroundColor: 'rgba(236, 72, 153, 0.1)',
                     fill: true,

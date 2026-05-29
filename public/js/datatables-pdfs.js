@@ -1,4 +1,4 @@
-// Inicialización de DataTables para la vista de PDFs guardados
+//Inicialización de DataTables para la vista de PDFs guardados
 
 document.addEventListener('DOMContentLoaded', function () {
     const table = document.getElementById('tablaPDFs');

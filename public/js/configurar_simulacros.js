@@ -4,12 +4,12 @@ setTimeout(() => {
     if (msg) msg.style.display = 'none';
 }, 4000);
 
-// Carga la paginación de modos via AJAX
+//Carga la paginación de modos via AJAX
 async function loadModosPage(page, dificultad) {
     const container = document.getElementById('modos-container');
     const paginationContainer = document.getElementById('pagination-container');
     
-    // Si no se proporciona dificultad, usamos la del filtro actual
+    //Si no se proporciona dificultad, usamos la del filtro actual
     if (dificultad === undefined) {
         dificultad = new URLSearchParams(window.location.search).get('dificultad') || '';
     }
@@ -25,21 +25,21 @@ async function loadModosPage(page, dificultad) {
         if (!response.ok) throw new Error('Error al cargar los modos');
         const data = await response.json();
         
-        // Actualizar container de modos
+        //Actualizar container de modos
         container.innerHTML = data.html;
         
-        // Actualizar paginación
+        //Actualizar paginación
         if (typeof data.pagination === 'string') {
             paginationContainer.innerHTML = data.pagination;
         } else {
             console.error('Pagination data is not a string:', data.pagination);
         }
         
-        // Actualizar URL del navegador sin recargar
+        //Actualizar URL del navegador sin recargar
         const newUrl = `/gestion/configurar_simulacros?page=${page}${dificultad ? '&dificultad=' + encodeURIComponent(dificultad) : ''}`;
         window.history.pushState({ page, dificultad }, '', newUrl);
         
-        // Re-adjuntar event listeners a los links de paginación
+        //Re-adjuntar event listeners a los links de paginación
         attachPaginationListeners();
     } catch (error) {
         console.error('Error:', error);
@@ -47,7 +47,7 @@ async function loadModosPage(page, dificultad) {
     }
 }
 
-// Adjunta event listeners a los links de paginación
+//Adjunta event listeners a los links de paginación
 function attachPaginationListeners() {
     document.querySelectorAll('#pagination-container a[href*="?page="]').forEach(link => {
         link.addEventListener('click', (e) => {
@@ -60,9 +60,9 @@ function attachPaginationListeners() {
     });
 }
 
-// Elimina un modo de simulacro via AJAX
+//Elimina un modo de simulacro via AJAX
 async function deleteModo(event, modoId) {
-    event.stopPropagation(); // Prevenir que se abra el modal
+    event.stopPropagation(); //Prevenir que se abra el modal
     
     if (!confirm('¿Estás seguro de que quieres eliminar este modo de simulacro?')) {
         return;
@@ -80,11 +80,11 @@ async function deleteModo(event, modoId) {
         
         if (!response.ok) throw new Error('Error al eliminar');
         
-        // Recargar la lista de modos
+        //Recargar la lista de modos
         const dificultad = document.getElementById('dificultad')?.value || '';
         await loadModosPage(1, dificultad);
         
-        // Mostrar notificación de éxito
+        //Mostrar notificación de éxito
         showFlashMessage('Modo eliminado correctamente.', 'success');
     } catch (error) {
         console.error('Error:', error);
@@ -92,20 +92,20 @@ async function deleteModo(event, modoId) {
     }
 }
 
-// Guarda un nuevo modo de simulacro via AJAX
+//Guarda un nuevo modo de simulacro via AJAX
 async function saveNewModo() {
     const form = document.getElementById('configModoForm');
     const loadingModal = document.getElementById('loadingModal');
     const title = loadingModal.querySelector('h3');
     const desc = loadingModal.querySelector('p');
     
-    // Validar campos requeridos
+    //Validar campos requeridos
     if (!form.checkValidity()) {
         alert('Por favor, rellena todos los campos requeridos.');
         return;
     }
     
-    // Mostrar modal de carga
+    //Mostrar modal de carga
     if (loadingModal) {
         if (title) title.innerText = 'Guardando Simulacro';
         if (desc) desc.innerText = 'Se está guardando tu simulacro, por favor espera...';
@@ -130,15 +130,15 @@ async function saveNewModo() {
             throw new Error(error.error || 'Error al guardar el modo');
         }
         
-        // Limpiar formulario
+        //Limpiar formulario
         form.reset();
         toggleFormType('voz');
         
-        // Recargar la lista de modos
+        //Recargar la lista de modos
         const dificultad = document.getElementById('dificultad')?.value || '';
         await loadModosPage(1, dificultad);
         
-        // Mostrar notificación de éxito
+        //Mostrar notificación de éxito
         showFlashMessage('Modo de simulacro creado correctamente.', 'success');
     } catch (error) {
         console.error('Error:', error);
@@ -151,7 +151,7 @@ async function saveNewModo() {
     }
 }
 
-// Muestra un mensaje flash temporal
+//Muestra un mensaje flash temporal
 function showFlashMessage(message, type) {
     const container = document.querySelector('.max-w-7xl.mx-auto');
     const flashDiv = document.createElement('div');
@@ -171,13 +171,13 @@ function showFlashMessage(message, type) {
     }, 4000);
 }
 
-// Filtra los modos por dificultad via AJAX
+//Filtra los modos por dificultad via AJAX
 async function filterByDificultad() {
     const dificultad = document.getElementById('dificultad').value;
     await loadModosPage(1, dificultad);
 }
 
-// Limpia el filtro y carga todos los modos
+//Limpia el filtro y carga todos los modos
 async function clearFilter() {
     document.getElementById('dificultad').value = '';
     await loadModosPage(1, '');
@@ -211,7 +211,7 @@ function toggleFormType(tipo) {
         promptTextarea.required = true;
     } else { //Si el tipo es texto, muestra las opciones de texto y los datos extras
         promptSection.classList.add('hidden');
-        generateBtn.classList.add('hidden'); // Ocultamos el botón de generar para texto
+        generateBtn.classList.add('hidden'); //Ocultamos el botón de generar para texto
         textoOptions.classList.remove('hidden');
         textoOptions.classList.add('flex', 'flex-col');
         infoText.classList.remove('hidden');
@@ -219,24 +219,24 @@ function toggleFormType(tipo) {
         if (tematicaSection) tematicaSection.classList.add('hidden');
         promptTextarea.required = false;
         
-        // Al cambiar a texto, nos aseguramos de que se vea la fuente seleccionada por defecto
+        //Al cambiar a texto, nos aseguramos de que se vea la fuente seleccionada por defecto
         const fuenteSeleccionada = document.querySelector('input[name="fuente_contenido"]:checked');
         if (fuenteSeleccionada) toggleContentSource(fuenteSeleccionada.value);
     }
 }
 
-// Cambia la visibilidad de las secciones de origen de contenido para el simulacro de texto
+//Cambia la visibilidad de las secciones de origen de contenido para el simulacro de texto
 function toggleContentSource(fuente) {
     const pdfDbSection = document.getElementById('pdf_database_section');
     const pdfPropioSection = document.getElementById('pdf_propio_section');
     const textSection = document.getElementById('text_section');
 
-    // Ocultamos todas
+    //Ocultamos todas
     pdfDbSection.classList.add('hidden');
     pdfPropioSection.classList.add('hidden');
     textSection.classList.add('hidden');
 
-    // Mostramos la seleccionada
+    //Mostramos la seleccionada
     if (fuente === 'sistema') {
         pdfDbSection.classList.remove('hidden');
     } else if (fuente === 'propio') {
@@ -425,7 +425,7 @@ function closeModoModal() {
 document.addEventListener('DOMContentLoaded', () => {
     const radioTipo = document.querySelector('input[name="tipo"]:checked');
 
-    // Interceptar los links de paginación
+    //Interceptar los links de paginación
     attachPaginationListeners();
 
     //Muestra el formulario correspondiente al tipo de simulacro

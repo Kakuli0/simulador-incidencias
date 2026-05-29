@@ -23,7 +23,7 @@ class CheckAsignacionPendiente
         $modoId = $request->modo_id;
 
         if (!$modoId) {
-            return $next($request);
+            return redirect()->route('tecnico.inicio')->with('error', 'Debes seleccionar un simulacro para continuar.');
         }
 
         $modo = Modo::find($modoId);
@@ -40,7 +40,7 @@ class CheckAsignacionPendiente
             return redirect()->route('tecnico.inicio')->with('error', 'No tienes una asignación pendiente para este simulacro.');
         }
 
-        // Compartimos los objetos con el request
+        //Compartimos los objetos con el request
         $request->attributes->set('asignacion_pendiente', $asignacion);
         $request->attributes->set('modo_simulacro', $modo);
 

@@ -42,7 +42,7 @@ class TecnicoService {
      * @return array
      */
     public static function ver_transcripcion(Request $request) {
-        $conversacion = $request->conversacion_propia;
+        $conversacion = $request->attributes->get('conversacion_propia');
 
         //Decodificamos la transcripción según el tipo
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
@@ -62,9 +62,8 @@ class TecnicoService {
     public static function realizar_simulacro(DynamicRequestValidator $request) {
         $user = Auth::user();
 
-        $asignacion = $request->asignacion_pendiente;
-
-        $modo = $request->modo_simulacro;
+        $asignacion = $request->attributes->get('asignacion_pendiente');
+        $modo = $request->attributes->get('modo_simulacro');
 
         $examen = null;
         if ($modo->tipo === 'texto') {
@@ -84,9 +83,8 @@ class TecnicoService {
      * @return \Illuminate\Http\RedirectResponse|array
      */
     public static function corregir(DynamicRequestValidator $request) {
-        $asignacion = $request->asignacion_pendiente;
-
-        $modo = $request->modo_simulacro;
+        $asignacion = $request->attributes->get('asignacion_pendiente');
+        $modo = $request->attributes->get('modo_simulacro');
         $json = preg_replace('/^```json|```$/m', '', $request->examen);
         $examen = json_decode($json, true);
 
@@ -138,10 +136,10 @@ class TecnicoService {
      * @return \Illuminate\Http\RedirectResponse
      */
     public static function finalizar_voz(DynamicRequestValidator $request) {
-        $modo = $request->modo_simulacro;
+        $modo = $request->attributes->get('modo_simulacro');
         $history = json_decode($request->history, true) ?? [];
 
-        $asignacion = $request->asignacion_pendiente;
+        $asignacion = $request->attributes->get('asignacion_pendiente');
 
         $evaluacion = PromptService::evaluarConversacion($modo, $history);
 

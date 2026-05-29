@@ -105,7 +105,7 @@ class GestionService {
      * @return array
      */
     public static function ver_transcripcion(Request $request) {
-        $conversacion = $request->conversacion_detalle;
+        $conversacion = $request->attributes->get('conversacion_detalle');
 
         //Decodificamos la transcripción según el tipo
         $datos_transcripcion = json_decode($conversacion->transcripcion, true);
@@ -418,7 +418,7 @@ class GestionService {
     public static function store_asignacion(DynamicRequestValidator $request) {
         //Intenta crear la asignación
         try {
-            // Verificar si el usuario ya tiene este modo asignado
+            //Verificar si el usuario ya tiene este modo asignado
             $existe = Asignacion::where('user_id', $request->user_id)
                 ->where('modo_id', $request->modo_id)
                 ->exists();
@@ -448,7 +448,7 @@ class GestionService {
      */
     public static function realizar_simulacro(Request $request) {
         //Obtenemos el modo de simulacro mediante el middleware
-        $modo = $request->modo_simulacro;
+        $modo = $request->attributes->get('modo_simulacro');
 
         $examen = null;
         //Si el modo es de tipo texto, limpiamos y decodificamos el JSON del prompt para generar las preguntas
@@ -491,7 +491,7 @@ class GestionService {
         //Cálculo de nota sobre 10
         $nota = ($total > 0) ? ($correctas / $total) * 10 : 0;
 
-        $modo = $request->modo_simulacro;
+        $modo = $request->attributes->get('modo_simulacro');
         $observaciones = PromptService::evaluarExamen($modo, $examen, $respuestas, $nota);
 
         //Registro de la conversación en la BD
@@ -523,7 +523,7 @@ class GestionService {
      * @return \Illuminate\Http\RedirectResponse
      */
     public static function finalizar_voz(Request $request) {
-        $modo = $request->modo_simulacro;
+        $modo = $request->attributes->get('modo_simulacro');
         $history = json_decode($request->history, true) ?? [];
 
         //Llamada al servicio de IA para evaluar la conversación de voz
@@ -672,6 +672,21 @@ class GestionService {
         })->toArray();
         $evolucion_notas = $evolucion_global->pluck('nota_media')->map(fn($n) => round($n, 2))->toArray();
 
+        $dashboard_chart_data = [
+            'labels' => $chart_labels,
+            'totales' => $chart_totales,
+            'notas' => $chart_notas,
+            'tipo' => $chart_tipo,
+            'distribucion' => [
+                'labels' => array_keys($distribucion_notas),
+                'data' => array_values($distribucion_notas),
+            ],
+            'evolucion' => [
+                'labels' => $evolucion_labels,
+                'data' => $evolucion_notas,
+            ],
+        ];
+
         return compact(
             'total_usuarios',
             'total_simulacros_hoy',
@@ -685,7 +700,8 @@ class GestionService {
             'top_tecnicos',
             'distribucion_notas',
             'evolucion_labels',
-            'evolucion_notas'
+            'evolucion_notas',
+            'dashboard_chart_data'
         );
     }
 

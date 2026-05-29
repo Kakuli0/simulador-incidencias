@@ -21,7 +21,7 @@ class GetModoSimulacro
         $modoId = $request->modo_id;
 
         if (!$modoId) {
-            return $next($request);
+            return redirect()->route('gestion.inicio')->with('error', 'Debes seleccionar un simulacro para continuar.');
         }
 
         $modo = Modo::find($modoId);
