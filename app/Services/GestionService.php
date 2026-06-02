@@ -33,7 +33,7 @@ class GestionService {
      * @return \Illuminate\Database\Eloquent\Collection
      */
     public static function inicio() {
-        $modos = Modo::paginate(6); //Obtiene todos los modos de simulacro
+        $modos = Modo::all(); //Obtiene todos los modos de simulacro
 
         //Calcula la distribución de calificaciones agrupada por modo
         $conversaciones = Conversacione::all(['nota', 'modo_id']);

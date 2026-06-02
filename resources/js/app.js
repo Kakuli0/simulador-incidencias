@@ -1,4 +1,5 @@
 import './bootstrap';
+import './gestion/inicio';
 
 import Alpine from 'alpinejs';
 
