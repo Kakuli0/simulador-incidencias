@@ -4,7 +4,7 @@ import json
 from vosk import Model, KaldiRecognizer
 
 #Carga el modelo Vosk
-model = Model("model_large")
+model = Model("model")
 
 async def speech_to_text(websocket):
     #KaldiRecognizer es el reconocedor de voz

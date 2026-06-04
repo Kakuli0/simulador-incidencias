@@ -73,7 +73,7 @@
                                             {{ $mensaje['role'] === 'user' ? 'Tú' : 'Cliente' }}
                                         </div>
                                     </div>
-                                    <div class="message-content leading-relaxed">{{ $mensaje['text'] }}</div>
+                                    <div class="message-content leading-relaxed">{!! preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', e($mensaje['text'])) !!}</div>
                                 </div>
                             </div>
                         @endforeach

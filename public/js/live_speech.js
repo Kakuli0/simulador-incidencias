@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let audioSource = null;
     let processorNode = null;
     let stream = null;
+    let isProcessing = false;
 
     //Configuracion de Vosk
     //El sistema detecta si la conexion es https o http y establece el protocolo correspondiente
@@ -42,6 +43,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //Manejo de eventos del cuadro de texto y boton de enviar
     if (sendTextBtn && textInput) {
+        // Elimina los emojis mientras el usuario escribe o pega texto
+        textInput.addEventListener('input', (e) => {
+            const cleanedValue = e.target.value.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '');
+            if (e.target.value !== cleanedValue) {
+                e.target.value = cleanedValue;
+            }
+        });
+
         sendTextBtn.addEventListener('click', submitTextMessage);
         textInput.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
@@ -81,13 +90,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 //Si hay texto parcial (mientras hablas)
                 if (data.type === 'partial') {
+                    if (isProcessing) return; //Ignora si está esperando a la IA
                     liveTranscript.innerText = data.text + "..."; //Texto en tiempo real (mientras hablas)
                 } else if (data.type === 'final' && data.text.trim()) { //Frase terminada
+                    if (isProcessing) return; //No procesa si ya esta esperando a la IA
+                    
                     try {
                         const cleanedText = formatTranscript(data.text);
                         console.log("Vosk Final (Cleaned):", cleanedText);
                         liveTranscript.innerText = ""; //Limpiar texto parcial inmediatamente
                         
+                        isProcessing = true; //Bloquea nuevos mensajes
+                        toggleInputs(false); //Deshabilita el input de texto
+
                         //AGREGAR AL CHAT
                         console.log("Agregando mensaje al chat...");
                         addMessageToChat('user', cleanedText);
@@ -133,10 +148,9 @@ document.addEventListener('DOMContentLoaded', () => {
         //Usamos un buffer de 4096 frames
         processorNode = audioContext.createScriptProcessor(4096, 1, 1);
         
-        //Procesamiento del audio
         processorNode.onaudioprocess = (event) => {
-            //Si no estamos grabando o el socket no esta abierto, no hacemos nada
-            if (!isRecording || socket.readyState !== WebSocket.OPEN) return;
+            //Si no estamos grabando, el socket no esta abierto, o estamos esperando a la IA, no hacemos nada
+            if (!isRecording || socket.readyState !== WebSocket.OPEN || isProcessing) return;
 
             const inputData = event.inputBuffer.getChannelData(0);
             
@@ -213,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (bubble) {
                 //El texto está en el último div de la burbuja según nuestra nueva estructura
                 const textElement = bubble.lastElementChild;
-                const content = textElement ? textElement.innerText : '';
+                const content = textElement ? (textElement.getAttribute('data-original-text') || textElement.innerText) : '';
                 history.push({ role, text: content });
             }
         });
@@ -246,6 +260,9 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error("Error al obtener respuesta de IA:", error);
             addMessageToChat('assistant', "⚠️ [ERROR DE CONEXIÓN] Parece que hay un problema de red. Por favor, verifica tu conexión e inténtalo de nuevo.");
         } finally {
+            isProcessing = false; //Libera el bloqueo
+            toggleInputs(true); //Habilita el input de texto
+
             if (isRecording) {
                 statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> EN VIVO';
             }
@@ -323,13 +340,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function submitTextMessage() {
-        const message = textInput?.value.trim();
-        if (!message) return;
+        if (isProcessing) return; //No permite enviar si esta procesando
+        
+        // Obtenemos el texto y nos aseguramos por segunda vez de que no hay emojis
+        let message = textInput?.value.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim();
+        if (!message) {
+            textInput.value = ''; // Limpia si solo puso espacios o emojis
+            return;
+        }
+
+        isProcessing = true; //Bloquea nuevos mensajes
+        toggleInputs(false); //Deshabilita el input de texto
 
         addMessageToChat('user', message);
         textInput.value = '';
-        textInput.focus();
         getAIResponse(message);
+    }
+
+    /**
+     * @author Antigravity
+     * @description Activa o desactiva los inputs de texto
+     */
+    function toggleInputs(enabled) {
+        if (textInput) {
+            textInput.disabled = !enabled;
+            if (enabled) textInput.focus();
+        }
+        if (sendTextBtn) {
+            sendTextBtn.disabled = !enabled;
+            if (!enabled) {
+                sendTextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                sendTextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
     }
 
     /**
@@ -339,6 +383,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function addMessageToChat(role, text) {
         //Si el texto esta vacio, no hace nada
         if (!text.trim()) return;
+
+        //Formatea el texto entre ** para que se vea en negrita si es un mensaje de la IA
+        let formattedText = text;
+        if (role === 'assistant') {
+            formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
 
         const messageDiv = document.createElement('div');
         messageDiv.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-up mb-4`;
@@ -350,11 +400,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-tl-none border border-gray-100 dark:border-gray-600'
         }`;
 
+        //Guarda el texto original en un data-attribute para poder recuperarlo completo si hace falta
         bubble.innerHTML = `
             <div class="flex items-center justify-between gap-4">
                 <div class="text-[10px] uppercase font-bold opacity-60 mb-1">${role === 'user' ? 'Tú' : 'Cliente'}</div>
             </div>
-            <div class="message-content">${text}</div>
+            <div class="message-content" data-original-text="${text.replace(/"/g, '&quot;')}">${formattedText}</div>
         `;
 
         messageDiv.appendChild(bubble);

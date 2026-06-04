@@ -99,7 +99,8 @@
                             chatHistory.querySelectorAll('.flex').forEach(msg => {
                                 //Determinamos el rol según la clase de alineación (derecha=user, izquierda=assistant)
                                 const role = msg.classList.contains('justify-end') ? 'user' : 'assistant';
-                                const text = msg.innerText.replace(/^(Tú|Cliente)\n/, '');
+                                const contentEl = msg.querySelector('.message-content');
+                                const text = contentEl ? (contentEl.getAttribute('data-original-text') || contentEl.innerText) : msg.innerText.replace(/^(Tú|Cliente)\n/, '');
                                 history.push({ role, text });
                             });
                             //Guardamos el JSON resultante en el campo oculto
