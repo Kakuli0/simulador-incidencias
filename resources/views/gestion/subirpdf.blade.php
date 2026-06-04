@@ -70,6 +70,15 @@
                     </div>
 
                     <div class="overflow-x-auto">
+                        <div class="mb-6 grid gap-4 lg:grid-cols-2">
+                            <div>
+                                <label for="tablaPDFsFilter" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2">Buscar PDFs</label>
+                                <input id="tablaPDFsFilter" type="search" value="{{ request('filter', request('search.value')) }}" placeholder="Buscar por nombre o contenido..." class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all">
+                            </div>
+                            <div class="flex items-end">
+                                <button id="tablaPDFsClearFilters" type="button" class="w-full inline-flex justify-center rounded-[14px] border border-[#E7EAF0] bg-white dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 px-4 py-3 text-[14px] font-[600] hover:border-[#2F80FF] hover:text-[#2F80FF] transition-all">Limpiar filtro</button>
+                            </div>
+                        </div>
                         <table id="tablaPDFs" class="min-w-full divide-y divide-[#E7EAF0] dark:divide-gray-700 opacity-0 transition-opacity duration-300">
                             <thead>
                                 <tr>

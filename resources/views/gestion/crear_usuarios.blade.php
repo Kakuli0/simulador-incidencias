@@ -87,6 +87,24 @@
                                 {{ __('A continuación se muestran los usuarios registrados en el sistema.') }}
                             </p>
                         </header>
+                        <div class="mt-6 mb-6 grid gap-4 xl:grid-cols-3">
+                            <div>
+                                <label for="tablaUsuariosFilter" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2">Buscar usuarios</label>
+                                <input id="tablaUsuariosFilter" type="search" value="{{ request('filter', request('search.value')) }}" placeholder="Buscar por nombre, email o rol..." class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all">
+                            </div>
+                            <div>
+                                <label for="tablaUsuariosRolFilter" class="block text-[13px] font-[600] text-[#64748B] uppercase tracking-[.5px] mb-2">Filtrar por rol</label>
+                                <select id="tablaUsuariosRolFilter" class="w-full border border-[#E7EAF0] dark:border-gray-700 dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 rounded-[14px] px-4 py-3 text-[14px] focus:ring-2 focus:ring-[#2F80FF] outline-none transition-all">
+                                    <option value=""{{ request('rol') === null ? ' selected' : '' }}>Todos los roles</option>
+                                    <option value="admin"{{ request('rol') === 'admin' ? ' selected' : '' }}>Administrador</option>
+                                    <option value="jefe_tecnico"{{ request('rol') === 'jefe_tecnico' ? ' selected' : '' }}>Jefe Técnico</option>
+                                    <option value="tecnico"{{ request('rol') === 'tecnico' ? ' selected' : '' }}>Técnico</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button id="tablaUsuariosClearFilters" type="button" class="w-full inline-flex justify-center rounded-[14px] border border-[#E7EAF0] bg-white dark:bg-gray-900 text-[#1E293B] dark:text-gray-200 px-4 py-3 text-[14px] font-[600] hover:border-[#2F80FF] hover:text-[#2F80FF] transition-all">Limpiar filtros</button>
+                            </div>
+                        </div>
                         <table id="tablaUsuarios" class="min-w-full divide-y divide-[#E7EAF0] dark:divide-gray-700 opacity-0 transition-opacity duration-300">
                             <thead>
                                 <tr>

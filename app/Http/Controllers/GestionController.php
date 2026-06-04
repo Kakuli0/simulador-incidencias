@@ -69,13 +69,27 @@ class GestionController extends Controller {
             }
 
             return DataTables::of($query)
+                ->orderColumn('tecnico', function ($query, $order) {
+                    $query->orderBy(User::select('name')->whereColumn('users.id', 'conversaciones.usuario_id'), $order);
+                })
+                ->orderColumn('simulacro', function ($query, $order) {
+                    $query->orderBy(Modo::select('nombre')->whereColumn('modos.id', 'conversaciones.modo_id'), $order);
+                })
+                ->orderColumn('dificultad', function ($query, $order) {
+                    $query->orderBy(Modo::select('dificultad')->whereColumn('modos.id', 'conversaciones.modo_id'), $order);
+                })
+                ->orderColumn('nota', 'conversaciones.nota $1')
+                ->orderColumn('observacion', 'conversaciones.observacion $1')
+                ->orderColumn('fecha', 'conversaciones.created_at $1')
+                ->setRowId('id')
                 ->addColumn('tecnico', function ($row) {
                     return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . e($row->user?->name ?? 'N/A') . '</span>';
                 })
                 ->addColumn('simulacro', function ($row) {
                     $url = route('gestion.transcripcion_mostrar', $row->id);
-                    $nombre = e($row->modo?->nombre ?? 'Sin simulacro');
-                    return '<a href="' . $url . '" class="text-[15px] font-[700] text-[#1E293B] hover:text-[#2F80FF] transition-colors">' . $nombre . '</a>';
+                    $nombre = $row->modo?->nombre ?? 'Sin simulacro';
+                    $truncated = strlen($nombre) > 50 ? substr($nombre, 0, 50) . '...' : $nombre;
+                    return '<a href="' . $url . '" class="text-[15px] font-[700] text-[#1E293B] hover:text-[#2F80FF] transition-colors" title="' . e($nombre) . '">' . e($truncated) . '</a>';
                 })
                 ->addColumn('dificultad', function ($row) {
                     $dificultad = $row->modo?->dificultad ?? 'N/A';
@@ -89,7 +103,9 @@ class GestionController extends Controller {
                     return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . number_format((float) $row->nota, 1) . '</span>';
                 })
                 ->addColumn('observacion', function ($row) {
-                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">' . e($row->observacion ?? '') . '</span>';
+                    $obs = $row->observacion ?? '';
+                    $truncated = strlen($obs) > 100 ? substr($obs, 0, 100) . '...' : $obs;
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400" title="' . e($obs) . '">' . e($truncated) . '</span>';
                 })
                 ->addColumn('fecha', function ($row) {
                     return '<span class="text-[14px] font-[600] text-[#1E293B] dark:text-gray-200">' . $row->created_at->format('d/m/Y H:i') . '</span>';
@@ -266,7 +282,21 @@ class GestionController extends Controller {
     public function crear_usuarios(Request $request) {
         if ($request->ajax()) {
             $query = User::query();
-            
+            $filter = trim((string) ($request->input('filter') ?? $request->input('search.value')));
+            $rol = $request->input('rol');
+
+            if (!empty($rol)) {
+                $query->where('rol', $rol);
+            }
+
+            if (!empty($filter)) {
+                $query->where(function ($subQuery) use ($filter) {
+                    $subQuery->where('name', 'like', "%{$filter}%")
+                        ->orWhere('email', 'like', "%{$filter}%")
+                        ->orWhere('rol', 'like', "%{$filter}%");
+                });
+            }
+
             return DataTables::of($query)
                 ->addColumn('name', function($row) {
                     return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . $row->name . '</span>';
@@ -418,6 +448,14 @@ class GestionController extends Controller {
     public function subirPDF(Request $request) {
         if ($request->ajax()) {
             $query = Pdf::query();
+            $filter = trim((string) ($request->input('filter') ?? $request->input('search.value')));
+
+            if (!empty($filter)) {
+                $query->where(function ($subQuery) use ($filter) {
+                    $subQuery->where('nombre', 'like', "%{$filter}%")
+                        ->orWhere('contenido', 'like', "%{$filter}%");
+                });
+            }
 
             return DataTables::of($query)
                 ->addColumn('nombre', function ($row) {

@@ -389,6 +389,12 @@ class GestionService {
         return $query->whereRaw("{$columnExpression} LIKE ?", ["%{$normalized}%"]);
     }
 
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return array
+     * Prepara los datos necesarios para la vista de asignar simulacro, aplicando filtros de búsqueda insensibles a acentos para técnicos y simulacros
+     */
     public static function asignarSimulacro(Request $request) {
         $modosQuery = Modo::query();
         if ($request->filled('filtro_simulacro')) {

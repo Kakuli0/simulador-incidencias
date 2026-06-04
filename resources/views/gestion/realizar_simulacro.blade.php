@@ -57,7 +57,18 @@
                         </button>
                         <p id="record-text" class="text-sm font-bold text-[#08B1A9] uppercase tracking-wider">Pulsar para hablar</p>
                     </div>
-                
+
+                    <div class="mt-8 mb-6 max-w-3xl mx-auto w-full">
+                        <div class="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-5 border border-gray-200 dark:border-gray-700">
+                            <label for="text-input" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Escribe tu mensaje</label>
+                            <div class="flex gap-3 items-center">
+                                <input id="text-input" type="text" placeholder="Escribe aquí y pulsa Enviar" class="flex-1 rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#08B1A9]" />
+                                <button id="send-text-btn" type="button" class="bg-[#08B1A9] hover:bg-[#06817b] text-white font-bold px-6 py-3 rounded-full shadow-lg transition-all">Enviar</button>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Puedes escribir tu intervención en lugar de hablar. También se añade al historial de la conversación.</p>
+                        </div>
+                    </div>
+
                     <div class="mt-12 flex justify-center border-t border-gray-100 dark:border-gray-700 pt-8 w-full">
                         <form id="finalizar-voz-form" action="{{ route('gestion.finalizar_voz') }}" method="POST">
                             @csrf

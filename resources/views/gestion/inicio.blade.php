@@ -31,12 +31,19 @@
                         </div>
                         <span>{{ $modo->nombre }}</span>
                     </div>
-                    <span class="text-[11px] font-[800] px-4 py-2 rounded-full uppercase tracking-widest
-                        {{ $modo->dificultad === 'facil' ? 'bg-[#16A34A]/10 text-[#16A34A]' : '' }}
-                        {{ $modo->dificultad === 'medio' ? 'bg-[#F4B400]/10 text-[#F4B400]' : '' }}
-                        {{ $modo->dificultad === 'dificil' ? 'bg-[#EF4444]/10 text-[#EF4444]' : '' }}">
-                        {{ $modo->dificultad }}
-                    </span>
+                    <div class="flex flex-col items-end gap-2">
+                        <span class="text-[11px] font-[800] px-4 py-2 rounded-full uppercase tracking-widest
+                            {{ $modo->dificultad === 'facil' ? 'bg-[#16A34A]/10 text-[#16A34A]' : '' }}
+                            {{ $modo->dificultad === 'medio' ? 'bg-[#F4B400]/10 text-[#F4B400]' : '' }}
+                            {{ $modo->dificultad === 'dificil' ? 'bg-[#EF4444]/10 text-[#EF4444]' : '' }}">
+                            {{ $modo->dificultad }}
+                        </span>
+                        <span class="text-[11px] font-[800] px-4 py-2 rounded-full uppercase tracking-widest
+                            {{ $modo->tipo === 'voz' ? 'bg-[#2F80FF]/10 text-[#2F80FF]' : '' }}
+                            {{ $modo->tipo === 'texto' ? 'bg-[#10B981]/10 text-[#10B981]' : '' }}">
+                            {{ $modo->tipo }}
+                        </span>
+                    </div>
                 </a>
             @empty
                 <div class="bg-white dark:bg-gray-800 rounded-[24px] p-8 text-center border-2 border-dashed border-[#E7EAF0] dark:border-gray-700 w-full" style="box-shadow: 0 4px 12px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);">

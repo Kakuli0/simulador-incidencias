@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\TecnicoService;
 use App\Http\Requests\DynamicRequestValidator;
 use App\Models\Conversacione;
+use App\Models\Modo;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -41,16 +42,34 @@ class TecnicoController extends Controller {
                 });
             }
 
+            //Ordenar por notas
+            if ($request->filled('ordenar_notas')) {
+                $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
+                $query->orderBy('conversaciones.nota', $direccion);
+            } else {
+                $query->orderBy('conversaciones.created_at', 'DESC');
+            }
+
             return DataTables::of($query)
+                ->orderColumn('simulacro', function ($query, $order) {
+                    $query->orderBy(Modo::select('nombre')->whereColumn('modos.id', 'conversaciones.modo_id'), $order);
+                })
+                ->orderColumn('dificultad', function ($query, $order) {
+                    $query->orderBy(Modo::select('dificultad')->whereColumn('modos.id', 'conversaciones.modo_id'), $order);
+                })
+                ->orderColumn('nota', 'conversaciones.nota $1')
+                ->orderColumn('observacion', 'conversaciones.observacion $1')
+                ->orderColumn('fecha', 'conversaciones.created_at $1')
+                ->setRowId('id')
                 ->addColumn('simulacro', function($row) {
-                    $url = route('tecnico.transcripcion_mostrar', $row->id);
-                    $tipo = strtoupper($row->modo->tipo);
+                    $url = route('transcripcion.mostrar', $row->id);
+                    $nombre = $row->modo->nombre;
+                    $truncated = strlen($nombre) > 50 ? substr($nombre, 0, 50) . '...' : $nombre;
                     return '
-                        <a href="'.$url.'" class="text-[15px] font-[700] text-[#1E293B] hover:text-[#2F80FF] transition-colors flex items-center gap-2">
-                            '.$row->modo->nombre.'
+                        <a href="'.$url.'" class="text-[15px] font-[700] text-[#1E293B] hover:text-[#2F80FF] transition-colors flex items-center gap-2" title="'.e($nombre).'">
+                            '.e($truncated).'
                             <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-[#2F80FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                         </a>
-                        <span class="text-[12px] font-[600] text-[#64748B] block mt-1 uppercase tracking-[.5px]">'.$tipo.'</span>
                     ';
                 })
                 ->addColumn('dificultad', function($row) {
@@ -77,7 +96,9 @@ class TecnicoController extends Controller {
                     ';
                 })
                 ->addColumn('observacion', function($row) {
-                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">"' . Str::limit($row->observacion, 40) . '"</span>';
+                    $obs = $row->observacion ?? '';
+                    $truncated = strlen($obs) > 100 ? substr($obs, 0, 100) . '...' : $obs;
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400" title="' . e($obs) . '">"' . e($truncated) . '"</span>';
                 })
                 ->addColumn('fecha', function($row) {
                     return '

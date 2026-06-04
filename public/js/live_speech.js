@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const liveTranscript = document.getElementById('live-transcript');
     const statusIndicator = document.getElementById('status-indicator');
     const chatHistory = document.getElementById('chat-history');
+    const textInput = document.getElementById('text-input');
+    const sendTextBtn = document.getElementById('send-text-btn');
     const modoId = document.getElementById('modo-id')?.value;
 
     //Variables de Estado 
@@ -37,6 +39,17 @@ document.addEventListener('DOMContentLoaded', () => {
             stopStreaming();
         }
     });
+
+    //Manejo de eventos del cuadro de texto y boton de enviar
+    if (sendTextBtn && textInput) {
+        sendTextBtn.addEventListener('click', submitTextMessage);
+        textInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                submitTextMessage();
+            }
+        });
+    }
 
     /**
      * @author Alonso Coronado Alcalde
@@ -187,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     async function getAIResponse(text) {
         const formData = new FormData(); //Formulario para enviar los datos
-        formData.append('text', text); //Texto transcrito
+        formData.append('text', text); //Texto transcrito o escrito
         formData.append('modo_id', modoId); //ID del modo
 
         const history = []; //Historial de la conversacion
@@ -307,6 +320,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 liveTranscript.innerText = "Tu intervención aparecerá aquí...";
             }
         }
+    }
+
+    function submitTextMessage() {
+        const message = textInput?.value.trim();
+        if (!message) return;
+
+        addMessageToChat('user', message);
+        textInput.value = '';
+        textInput.focus();
+        getAIResponse(message);
     }
 
     /**
