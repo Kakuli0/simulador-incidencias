@@ -66,6 +66,7 @@ class TwoFactorService {
         //Comprueba si el secreto es correcto
         if (Google2FA::verifyKey($secret, $request->one_time_password)) {
             $user->google2fa_secret = $secret; //Guarda el secreto en el usuario
+            $user->two_factor_setup_completed = true; //Marca que el usuario ya completó el setup de 2FA
             $user->save(); //Guarda el usuario
             session()->forget('google2fa_secret'); //Elimina el secreto de la sesion
             

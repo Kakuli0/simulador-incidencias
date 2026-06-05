@@ -34,7 +34,8 @@ class DatabaseSeeder extends Seeder
                 'name' => "Administrador $i",
                 'email' => "admin$i@example.com",
                 'password' => Hash::make('admin123'),
-                'rol' => 'admin'
+                'rol' => 'admin',
+                'two_factor_setup_completed' => true //Usuarios del seeder no necesitan configurar 2FA
             ]);
         }
 
@@ -44,7 +45,8 @@ class DatabaseSeeder extends Seeder
                 'name' => "Jefe Técnico $i",
                 'email' => "jefe$i@example.com",
                 'password' => Hash::make('jefe123'),
-                'rol' => 'jefe_tecnico'
+                'rol' => 'jefe_tecnico',
+                'two_factor_setup_completed' => true //Usuarios del seeder no necesitan configurar 2FA
             ]);
         }
 
@@ -54,7 +56,8 @@ class DatabaseSeeder extends Seeder
                 'name' => "Técnico $i",
                 'email' => "tecnico$i@example.com",
                 'password' => Hash::make('tecnico123'),
-                'rol' => 'tecnico'
+                'rol' => 'tecnico',
+                'two_factor_setup_completed' => true //Usuarios del seeder no necesitan configurar 2FA
             ]);
         }
 

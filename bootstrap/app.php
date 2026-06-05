@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             '2fa' => \PragmaRX\Google2FALaravel\Middleware::class,
+            'enforce_2fa_setup' => \App\Http\Middleware\Enforce2FaSetup::class,
             'rol' => \App\Http\Middleware\ComprobarRol::class,
             'asignacion.pendiente' => \App\Http\Middleware\CheckAsignacionPendiente::class,
             'conversacion.propia' => \App\Http\Middleware\CheckConversacionPropia::class,

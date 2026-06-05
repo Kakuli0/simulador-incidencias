@@ -21,6 +21,7 @@ class User extends Authenticatable {
         'password',
         'rol',
         'google2fa_secret',
+        'two_factor_setup_completed',
     ];
 
     /**

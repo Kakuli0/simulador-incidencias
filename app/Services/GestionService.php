@@ -84,13 +84,69 @@ class GestionService {
         if ($request->filled('nombre_simulacros')) {
             $query->where('modo_id', $request->nombre_simulacros);
         }
+        if ($request->filled('nombre_simulacro')) {
+            $query->whereHas('modo', function ($q) use ($request) {
+                $q->where('nombre', 'LIKE', '%' . $request->nombre_simulacro . '%');
+            });
+        }
 
         //Ordenar por notas
         if ($request->filled('ordenar_notas')) {
             $direccion = $request->ordenar_notas === 'mayorNotas' ? 'DESC' : 'ASC';
-            $query->orderBy('nota', $direccion);
+            $query->orderBy('conversaciones.nota', $direccion);
         } else {
-            $query->orderBy('created_at', 'DESC'); //Por defecto los más recientes
+            $query->orderBy('conversaciones.created_at', 'DESC'); //Por defecto los más recientes
+        }
+
+        if ($request->ajax()) {
+            return \Yajra\DataTables\Facades\DataTables::of($query)
+                ->orderColumn('tecnico', function ($query, $order) {
+                    $query->orderBy(User::select('name')->whereColumn('users.id', 'conversaciones.usuario_id'), $order);
+                })
+                ->orderColumn('simulacro', function ($query, $order) {
+                    $query->orderBy(Modo::select('nombre')->whereColumn('modos.id', 'conversaciones.modo_id'), $order);
+                })
+                ->orderColumn('dificultad', function ($query, $order) {
+                    $query->orderBy(Modo::select('dificultad')->whereColumn('modos.id', 'conversaciones.modo_id'), $order);
+                })
+                ->orderColumn('nota', 'conversaciones.nota $1')
+                ->orderColumn('observacion', 'conversaciones.observacion $1')
+                ->orderColumn('fecha', 'conversaciones.created_at $1')
+                ->setRowId('id')
+                ->setRowAttr([
+                    'data-url' => function($row) {
+                        return route('gestion.transcripcion_mostrar', $row->id);
+                    }
+                ])
+                ->addColumn('tecnico', function ($row) {
+                    return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . e($row->user?->name ?? 'N/A') . '</span>';
+                })
+                ->addColumn('simulacro', function ($row) {
+                    $nombre = $row->modo?->nombre ?? 'Sin simulacro';
+                    $truncated = strlen($nombre) > 50 ? substr($nombre, 0, 50) . '...' : $nombre;
+                    return '<span class="text-[15px] font-[700] text-[#1E293B] group-hover:text-[#2F80FF] transition-colors" title="' . e($nombre) . '">' . e($truncated) . '</span>';
+                })
+                ->addColumn('dificultad', function ($row) {
+                    $dificultad = $row->modo?->dificultad ?? 'N/A';
+                    $colorClass = '';
+                    if ($dificultad === 'facil') $colorClass = 'bg-[#16A34A]/10 text-[#16A34A]';
+                    if ($dificultad === 'medio') $colorClass = 'bg-[#F4B400]/10 text-[#F4B400]';
+                    if ($dificultad === 'dificil') $colorClass = 'bg-[#EF4444]/10 text-[#EF4444]';
+                    return '<span class="px-4 py-1.5 rounded-full text-[11px] font-[800] uppercase tracking-wider ' . $colorClass . '">' . e($dificultad) . '</span>';
+                })
+                ->addColumn('nota', function ($row) {
+                    return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . number_format((float) $row->nota, 1) . '</span>';
+                })
+                ->addColumn('observacion', function ($row) {
+                    $obs = $row->observacion ?? '';
+                    $truncated = strlen($obs) > 100 ? substr($obs, 0, 100) . '...' : $obs;
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400" title="' . e($obs) . '">' . e($truncated) . '</span>';
+                })
+                ->addColumn('fecha', function ($row) {
+                    return '<span class="text-[14px] font-[600] text-[#1E293B] dark:text-gray-200">' . $row->created_at->format('d/m/Y H:i') . '</span>';
+                })
+                ->rawColumns(['tecnico', 'simulacro', 'dificultad', 'nota', 'observacion', 'fecha'])
+                ->make(true);
         }
 
         $conversaciones = $query->get();

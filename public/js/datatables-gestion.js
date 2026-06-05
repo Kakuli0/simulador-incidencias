@@ -37,6 +37,15 @@ document.addEventListener('DOMContentLoaded', function () {
             { data: 'observacion', name: 'conversaciones.observacion' },
             { data: 'fecha', name: 'conversaciones.created_at' }
         ],
+        createdRow: function (row, data, dataIndex) {
+            row.classList.add('cursor-pointer', 'hover:bg-[#F8FAFC]', 'dark:hover:bg-gray-700', 'transition-colors', 'group');
+            row.addEventListener('click', function () {
+                var url = row.getAttribute('data-url');
+                if (url) {
+                    window.location.href = url;
+                }
+            });
+        },
         initComplete: function (settings, json) {
             document.getElementById('simulacrosTableGestion').classList.remove('opacity-0');
         }

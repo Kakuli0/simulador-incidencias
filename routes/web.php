@@ -29,10 +29,10 @@ Route::get('/dashboard', function () {
     }
     //Si no, redirige a la ruta home del usuario
     return redirect()->route($home);
-})->middleware(['auth', 'verified', '2fa'])->name('dashboard');
+})->middleware(['auth', 'verified', '2fa', 'enforce_2fa_setup'])->name('dashboard');
 
 //Grupo para Jefe Técnico y Admin (Gestión)
-Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix('gestion')->group(function () {
+Route::middleware(['auth', 'verified', '2fa', 'enforce_2fa_setup', 'rol:jefe_tecnico,admin'])->prefix('gestion')->group(function () {
     Route::get('/inicio', [GestionController::class, 'inicio'])->name('gestion.inicio'); //Ruta para mostrar el inicio de gestion
     Route::get('/ver_simulacros', [GestionController::class, 'ver_simulacros'])->name('gestion.ver_simulacros'); //Ruta para mostrar los simulacros
     Route::get('/simulacros_transcripcion/{id}', [GestionController::class, 'ver_transcripcion'])->name('gestion.transcripcion_mostrar')->middleware('conversacion.detalle'); //Ruta para mostrar la transcripcion de un simulacro
@@ -55,7 +55,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin'])->prefix
 Route::post('/speech', [SpeechController::class, 'transcribe'])->name('speech.transcribe');
 
 //Grupo para Admin (Gestión)
-Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->group(function () {
+Route::middleware(['auth', 'verified', '2fa', 'enforce_2fa_setup', 'rol:admin'])->prefix('gestion')->group(function () {
     Route::get('/crear_usuarios', [GestionController::class, 'crear_usuarios'])->name('gestion.crear_usuarios'); //Ruta para crear usuarios
     Route::post('/store_usuarios', [GestionController::class, 'store_usuarios'])->name('gestion.store_usuarios'); //Ruta para guardar los usuarios
     Route::patch('/update_usuarios/{user}', [GestionController::class, 'update_usuarios'])->name('gestion.update_usuarios'); //Ruta para actualizar los usuarios
@@ -71,7 +71,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:admin'])->prefix('gestion')->
 });
 
 //Grupo para Técnico (Gestión)
-Route::middleware(['auth', 'verified', '2fa', 'rol:tecnico'])->prefix('tecnico')->group(function () {
+Route::middleware(['auth', 'verified', '2fa', 'enforce_2fa_setup', 'rol:tecnico'])->prefix('tecnico')->group(function () {
     Route::get('/inicio', [TecnicoController::class, 'inicio'])->name('tecnico.inicio');
     Route::get('/ver_simulacros', [TecnicoController::class, 'ver_simulacros'])->name('tecnico.ver_simulacros');
     Route::get('/realizar_simulacro', [TecnicoController::class, 'realizar_simulacro'])->name('tecnico.realizar_simulacro')->middleware('asignacion.pendiente');
@@ -81,7 +81,7 @@ Route::middleware(['auth', 'verified', '2fa', 'rol:tecnico'])->prefix('tecnico')
 });
 
 //Grupo para todos los usuarios autenticados
-Route::middleware(['auth', '2fa'])->group(function () {
+Route::middleware(['auth', '2fa', 'enforce_2fa_setup'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit'); //Ruta para mostrar el perfil
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update'); //Ruta para actualizar el perfil
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy'); //Ruta para eliminar el perfil
@@ -99,7 +99,7 @@ Route::middleware(['auth', 'throttle:3,1'])->group(function () {
 });
 
 //Rutas para realizar simulacros en gestion
-Route::middleware(['auth', 'verified', '2fa', 'rol:jefe_tecnico,admin', 'modo.simulacro'])->group(function () {
+Route::middleware(['auth', 'verified', '2fa', 'enforce_2fa_setup', 'rol:jefe_tecnico,admin', 'modo.simulacro'])->group(function () {
     Route::get('/gestion/realizar-simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');
     Route::post('/gestion/corregir', [GestionController::class, 'corregir_simulacro'])->name('gestion.corregir_simulacro');
     Route::post('/gestion/finalizar-voz', [GestionController::class, 'finalizar_voz'])->name('gestion.finalizar_voz');
