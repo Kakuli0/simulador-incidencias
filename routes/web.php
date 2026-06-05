@@ -15,7 +15,7 @@ Route::get('/dashboard', function () {
     /** @var \App\Models\User $user */
     //Obtiene el usuario logueado
     $user = Auth::user();
-    
+
     //Si no hay usuario logueado, redirige a la pantalla de login
     if (!$user) {
         return redirect()->route('login');
@@ -36,14 +36,12 @@ Route::middleware(['auth', 'verified', '2fa', 'enforce_2fa_setup', 'rol:jefe_tec
     Route::get('/inicio', [GestionController::class, 'inicio'])->name('gestion.inicio'); //Ruta para mostrar el inicio de gestion
     Route::get('/ver_simulacros', [GestionController::class, 'ver_simulacros'])->name('gestion.ver_simulacros'); //Ruta para mostrar los simulacros
     Route::get('/simulacros_transcripcion/{id}', [GestionController::class, 'ver_transcripcion'])->name('gestion.transcripcion_mostrar')->middleware('conversacion.detalle'); //Ruta para mostrar la transcripcion de un simulacro
-    
+
     //Configurar simulacros
     Route::get('/configurar_simulacros', [GestionController::class, 'configurar_simulacros'])->name('gestion.configurar_simulacros'); //Ruta para configurar los simulacros
     Route::post('/configurar_simulacros', [GestionController::class, 'store_modo'])->name('gestion.modos.store'); //Ruta para guardar los modos
     Route::get('/modos/{modo}', [GestionController::class, 'get_modo'])->name('gestion.modos.show'); //Ruta para obtener los modos
     Route::delete('/configurar_simulacros/{modo}', [GestionController::class, 'destroy_modo'])->name('gestion.modos.destroy'); //Ruta para eliminar los modos
-
-    Route::get('/realizar_simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro')->middleware('modo.simulacro');//no se esta usando no?
 
     Route::get('/generar_prompt', [GestionController::class, 'generar_prompt'])->name('gestion.generar_prompt'); //Ruta para generar el prompt
 
@@ -66,8 +64,14 @@ Route::middleware(['auth', 'verified', '2fa', 'enforce_2fa_setup', 'rol:admin'])
     Route::get('/dashboard', [GestionController::class, 'mostrar_dashboard'])->name('gestion.dashboard'); //Ruta para mostrar el dashboard
     Route::get('/dashboard/export/excel', [GestionController::class, 'exportar_dashboard_excel'])->name('gestion.dashboard.export.excel');
     Route::post('/dashboard/export/pdf', [GestionController::class, 'exportar_dashboard_pdf'])->name('gestion.dashboard.export.pdf');
-    
+
     Route::get('/usuarios', [GestionController::class, 'ver_usuario_especifico'])->name('gestion.ver_usuario_especifico'); //Ruta para ver/buscar usuarios
+
+    //Objetivos del dashboard (solo admin)
+    Route::get('/objetivos', [GestionController::class, 'mostrar_objetivos'])->name('gestion.objetivos'); //Ruta para gestionar objetivos
+    Route::post('/objetivos', [GestionController::class, 'store_objetivo'])->name('gestion.objetivos.store'); //Ruta para crear un objetivo
+    Route::patch('/objetivos/{objetivo}', [GestionController::class, 'update_objetivo'])->name('gestion.objetivos.update'); //Ruta para actualizar un objetivo
+    Route::delete('/objetivos/{objetivo}', [GestionController::class, 'destroy_objetivo'])->name('gestion.objetivos.destroy'); //Ruta para eliminar un objetivo
 });
 
 //Grupo para Técnico (Gestión)
@@ -98,7 +102,7 @@ Route::middleware(['auth', 'throttle:3,1'])->group(function () {
     Route::post('/2fa', [\App\Http\Controllers\TwoFactorController::class, 'verifyPost'])->name('2fa.verify'); //Ruta para verificar la autenticacion en dos pasos
 });
 
-//Rutas para realizar simulacros en gestion
+//Rutas para realizar simulacros en gestion (con middleware modo.simulacro)
 Route::middleware(['auth', 'verified', '2fa', 'enforce_2fa_setup', 'rol:jefe_tecnico,admin', 'modo.simulacro'])->group(function () {
     Route::get('/gestion/realizar-simulacro', [GestionController::class, 'realizar_simulacro'])->name('gestion.realizar_simulacro');
     Route::post('/gestion/corregir', [GestionController::class, 'corregir_simulacro'])->name('gestion.corregir_simulacro');

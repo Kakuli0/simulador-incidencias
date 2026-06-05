@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Services\PromptService;
 use App\Models\Modo;
 use App\Models\Asignacion;
+use App\Models\Objetivo;
 use Illuminate\Support\Facades\DB;
 use Exception;
 use App\Models\Pdf;
@@ -671,22 +672,45 @@ class GestionService {
     /**
      * @author Alonso Coronado Alcalde
      * @return array
+     * Prepara todos los datos necesarios para el dashboard
      */
     public static function mostrar_dashboard() {
-        $fecha_actual = Carbon::now()->startOfDay(); //Fecha actual
+        $ahora = Carbon::now();
+        $mesActual = $ahora->month;
+        $anioActual = $ahora->year;
+        $inicioMes = $ahora->copy()->startOfMonth();
+        $finMes = $ahora->copy()->endOfMonth();
 
-        $total_usuarios = User::count();
-        $total_simulacros_hoy = Conversacione::where('created_at', '>=', $fecha_actual)->count();
-        $total_simulacros = Conversacione::count();
-        $total_modos = Modo::count();
-        $total_pdfs = Pdf::count();
+        //KPI 1: Simulacros realizados este mes
+        $simulacros_este_mes = Conversacione::whereBetween('created_at', [$inicioMes, $finMes])->count();
+
+        //KPI 2: Nota media global (sobre 10)
+        $nota_media_global = round((float) Conversacione::avg('nota') ?? 0, 1);
+
+        //KPI 3: Tasa de aprobados (nota >= 5)
+        $total_conv = Conversacione::count();
+        $aprobados = Conversacione::where('nota', '>=', 5)->count();
+        $tasa_aprobados = $total_conv > 0 ? round(($aprobados / $total_conv) * 100, 1) : 0;
+
+        //KPI 4: Tecnicos activos este mes (al menos 1 simulacro)
+        $tecnicos_activos = Conversacione::whereBetween('created_at', [$inicioMes, $finMes])
+            ->distinct('usuario_id')
+            ->count('usuario_id');
+
+        //KPI 5: Asignaciones pendientes
+        $asignaciones_pendientes = Asignacion::where('estado', 'pendiente')->count();
+
+        //Objetivos del mes actual para las barras de progreso
+        $objetivos_mes = Objetivo::where('mes', $mesActual)
+            ->where('anio', $anioActual)
+            ->get()
+            ->keyBy('nombre'); //Indexados por nombre para acceso rápido en la vista
 
         //Datos para el grafico simulacros por modo (Top 10)
         $simulacros_por_modo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
             ->select('modos.nombre', DB::raw('COUNT(*) as total'), DB::raw('ROUND(AVG(nota), 1) as nota_media'))
             ->groupBy('modos.nombre')
             ->orderByDesc('total')
-            
             ->limit(10)
             ->get();
 
@@ -698,7 +722,7 @@ class GestionService {
         $por_tipo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
             ->select('modos.tipo', DB::raw('COUNT(*) as total'))
             ->groupBy('modos.tipo')
-            ->pluck('total', 'modos.tipo'); 
+            ->pluck('total', 'modos.tipo');
 
         $chart_tipo = [
             'voz' => $por_tipo['voz'] ?? 0,
@@ -722,13 +746,25 @@ class GestionService {
             'Sobresaliente (≥9)' => Conversacione::where('nota', '>=', 9)->count(),
         ];
 
+        //Datos para el grafico de simulacros por dificultad
+        $por_dificultad = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
+            ->select('modos.dificultad', DB::raw('COUNT(*) as total'))
+            ->groupBy('modos.dificultad')
+            ->pluck('total', 'modos.dificultad');
+
+        $chart_dificultad = [
+            'facil'   => $por_dificultad['facil'] ?? 0,
+            'medio'   => $por_dificultad['medio'] ?? 0,
+            'dificil' => $por_dificultad['dificil'] ?? 0,
+        ];
+
         //Evolucion global de la nota media de los ultimos 12 meses
         $evolucion_global = Conversacione::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mes, AVG(nota) as nota_media")
             ->groupBy('mes')
             ->orderBy('mes')
             ->limit(12)
             ->get();
-        
+
         $evolucion_labels = $evolucion_global->pluck('mes')->map(function($m) {
             return Carbon::createFromFormat('Y-m', $m)->translatedFormat('M Y');
         })->toArray();
@@ -739,6 +775,7 @@ class GestionService {
             'totales' => $chart_totales,
             'notas' => $chart_notas,
             'tipo' => $chart_tipo,
+            'dificultad' => $chart_dificultad,
             'distribucion' => [
                 'labels' => array_keys($distribucion_notas),
                 'data' => array_values($distribucion_notas),
@@ -750,21 +787,103 @@ class GestionService {
         ];
 
         return compact(
-            'total_usuarios',
-            'total_simulacros_hoy',
-            'total_simulacros',
-            'total_modos',
-            'total_pdfs',
+            'simulacros_este_mes',
+            'nota_media_global',
+            'tasa_aprobados',
+            'tecnicos_activos',
+            'asignaciones_pendientes',
+            'objetivos_mes',
             'chart_labels',
             'chart_totales',
             'chart_notas',
             'chart_tipo',
+            'chart_dificultad',
             'top_tecnicos',
             'distribucion_notas',
             'evolucion_labels',
             'evolucion_notas',
             'dashboard_chart_data'
         );
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return array
+     * Devuelve todos los objetivos agrupados/ordenados para la vista de gestión
+     */
+    public static function mostrar_objetivos(Request $request): array {
+        $query = Objetivo::orderBy('anio', 'desc')->orderBy('mes', 'desc');
+
+        //Filtro por mes y año si se envía
+        if ($request->filled('mes')) {
+            $query->where('mes', $request->mes);
+        }
+        if ($request->filled('anio')) {
+            $query->where('anio', $request->anio);
+        }
+
+        $objetivos = $query->get();
+        $anios = Objetivo::distinct()->orderBy('anio', 'desc')->pluck('anio'); //Para el selector de año
+
+        return compact('objetivos', 'anios');
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     * Almacena un nuevo objetivo
+     */
+    public static function store_objetivo(Request $request) {
+        try {
+            Objetivo::create([
+                'nombre'   => $request->nombre,
+                'objetivo' => $request->objetivo,
+                'valor'    => $request->valor ?? 0,
+                'mes'      => $request->mes,
+                'anio'     => $request->anio,
+            ]);
+            return redirect()->back()->with('success', 'Objetivo creado correctamente.');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Error al crear el objetivo: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @param Objetivo $objetivo
+     * @return \Illuminate\Http\RedirectResponse
+     * Actualiza un objetivo existente
+     */
+    public static function update_objetivo(Request $request, Objetivo $objetivo) {
+        try {
+            $objetivo->update([
+                'nombre'   => $request->nombre,
+                'objetivo' => $request->objetivo,
+                'valor'    => $request->valor ?? 0,
+                'mes'      => $request->mes,
+                'anio'     => $request->anio,
+            ]);
+            return redirect()->back()->with('success', 'Objetivo actualizado correctamente.');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Error al actualizar el objetivo: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Objetivo $objetivo
+     * @return \Illuminate\Http\RedirectResponse
+     * Elimina un objetivo
+     */
+    public static function destroy_objetivo(Objetivo $objetivo) {
+        try {
+            $objetivo->delete();
+            return redirect()->back()->with('success', 'Objetivo eliminado correctamente.');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Error al eliminar el objetivo: ' . $e->getMessage());
+        }
     }
 
     /**

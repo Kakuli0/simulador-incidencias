@@ -60,11 +60,11 @@ class DashboardExportService {
         //Resumen KPIs
         $row = self::escribirTituloSeccion($sheet, $row, 'Resumen');
         $kpis = [
-            ['Simulacros hoy', $data['total_simulacros_hoy']],
-            ['Total usuarios', $data['total_usuarios']],
-            ['Simulacros totales', $data['total_simulacros']],
-            ['Modos', $data['total_modos']],
-            ['Manuales PDF', $data['total_pdfs']],
+            ['Simulacros este mes', $data['simulacros_este_mes']],
+            ['Nota media global', $data['nota_media_global']],
+            ['Tasa de aprobados (%)', $data['tasa_aprobados']],
+            ['Técnicos activos este mes', $data['tecnicos_activos']],
+            ['Asignaciones pendientes', $data['asignaciones_pendientes']],
         ];
         foreach ($kpis as [$label, $valor]) {
             $sheet->setCellValue("A{$row}", $label);

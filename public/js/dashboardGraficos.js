@@ -39,23 +39,28 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    //Grafico: Voz vs Texto
+    //Grafico: Voz vs Texto (Doughnut más moderno que pie)
     const ctxTipo = document.getElementById('graficoTipo');
     if (ctxTipo && datos.tipo) {
         new Chart(ctxTipo.getContext('2d'), {
-            type: 'pie',
+            type: 'doughnut',
             data: {
                 labels: ['Voz', 'Texto'],
                 datasets: [{
                     data: [datos.tipo.voz, datos.tipo.texto],
                     backgroundColor: ['#6366F1', '#F59E0B'],
-                    borderWidth: 1
+                    borderWidth: 2,
+                    borderColor: '#fff',
+                    hoverOffset: 6
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { position: 'bottom' } }
+                cutout: '65%',
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
             }
         });
     }
@@ -108,6 +113,38 @@ document.addEventListener('DOMContentLoaded', function () {
                 maintainAspectRatio: false,
                 scales: {
                     y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } }
+                },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+
+    //Grafico: Simulacros por Dificultad (Polar Area)
+    const ctxDif = document.getElementById('graficoDificultad');
+    if (ctxDif && datos.dificultad) {
+        new Chart(ctxDif.getContext('2d'), {
+            type: 'polarArea',
+            data: {
+                labels: ['Fácil', 'Medio', 'Difícil'],
+                datasets: [{
+                    data: [datos.dificultad.facil, datos.dificultad.medio, datos.dificultad.dificil],
+                    backgroundColor: [
+                        'rgba(34, 197, 94, 0.7)',
+                        'rgba(234, 179, 8, 0.7)',
+                        'rgba(239, 68, 68, 0.7)'
+                    ],
+                    borderColor: ['#22C55E', '#EAB308', '#EF4444'],
+                    borderWidth: 1.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
                 },
                 plugins: { legend: { position: 'bottom' } }
             }

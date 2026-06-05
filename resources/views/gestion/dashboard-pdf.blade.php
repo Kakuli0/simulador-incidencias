@@ -27,24 +27,24 @@
     <table class="pdf-kpis">
         <tr>
             <td>
-                <span class="label">Simulacros hoy</span>
-                <span class="value value--blue">{{ $total_simulacros_hoy }}</span>
+                <span class="label">Simulacros este mes</span>
+                <span class="value value--blue">{{ $simulacros_este_mes }}</span>
             </td>
             <td>
-                <span class="label">Total usuarios</span>
-                <span class="value value--green">{{ $total_usuarios }}</span>
+                <span class="label">Nota media global</span>
+                <span class="value value--green">{{ $nota_media_global }}/10</span>
             </td>
             <td>
-                <span class="label">Simulacros totales</span>
-                <span class="value value--purple">{{ $total_simulacros }}</span>
+                <span class="label">Tasa de aprobados</span>
+                <span class="value value--purple">{{ $tasa_aprobados }}%</span>
             </td>
             <td>
-                <span class="label">Modos</span>
-                <span class="value value--orange">{{ $total_modos }}</span>
+                <span class="label">Técnicos activos</span>
+                <span class="value value--orange">{{ $tecnicos_activos }}</span>
             </td>
             <td>
-                <span class="label">Manuales PDF</span>
-                <span class="value value--indigo">{{ $total_pdfs }}</span>
+                <span class="label">Asig. pendientes</span>
+                <span class="value value--indigo">{{ $asignaciones_pendientes }}</span>
             </td>
         </tr>
     </table>

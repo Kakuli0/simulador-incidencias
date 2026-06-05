@@ -1,0 +1,490 @@
+/* Gestión de Objetivos */
+
+.obj-main {
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Cabecera ─────────────────────────────── */
+.obj-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .obj-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.obj-header__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.obj-header__subtitle {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+/* ── Botones ──────────────────────────────── */
+.obj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.obj-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.obj-btn--primary {
+  background: #6366f1;
+  color: #fff;
+  border-color: #6366f1;
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.obj-btn--primary:hover {
+  background: #4f46e5;
+}
+
+.obj-btn--back {
+  background: #f9fafb;
+  color: #4b5563;
+  border-color: #e5e7eb;
+}
+
+.obj-btn--back:hover {
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+.obj-btn--cancel {
+  background: #f3f4f6;
+  color: #4b5563;
+  border-color: #e5e7eb;
+  flex: 1;
+  justify-content: center;
+}
+
+.obj-btn--cancel:hover {
+  background: #e5e7eb;
+}
+
+.obj-btn--clear {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* ── Alertas ──────────────────────────────── */
+.obj-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.obj-alert svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+}
+
+.obj-alert--success {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.obj-alert--error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* ── Layout dos columnas ──────────────────── */
+.obj-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .obj-layout {
+    grid-template-columns: 340px 1fr;
+    align-items: start;
+  }
+}
+
+/* ── Panel formulario ─────────────────────── */
+.obj-panel {
+  background: #fff;
+  border-radius: 1.25rem;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  padding: 1.5rem;
+}
+
+.obj-panel__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.obj-panel__title svg {
+  width: 1rem;
+  height: 1rem;
+  color: #6366f1;
+}
+
+/* ── Formulario ───────────────────────────── */
+.obj-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.obj-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.obj-form__row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.obj-form__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.obj-form__input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  color: #1f2937;
+  background: #f9fafb;
+  transition: border-color 0.15s, background 0.15s;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.obj-form__input:focus {
+  border-color: #6366f1;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.obj-form__input--sm {
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  width: auto;
+}
+
+.obj-form__hint {
+  font-size: 0.72rem;
+  color: #9ca3af;
+  line-height: 1.4;
+}
+
+/* ── KPI chips ────────────────────────────── */
+.obj-kpi-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.obj-kpi-chip {
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.obj-kpi-chip:hover {
+  background: #dbeafe;
+}
+
+/* ── Filtros ──────────────────────────────── */
+.obj-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+/* ── Tabla ────────────────────────────────── */
+.obj-table-wrap {
+  background: #fff;
+  border-radius: 1.25rem;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+
+.obj-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.obj-table thead th {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.obj-table tbody tr {
+  border-bottom: 1px solid #f9fafb;
+  transition: background 0.12s;
+}
+
+.obj-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.obj-table tbody td {
+  padding: 0.8rem 0.75rem;
+  vertical-align: middle;
+}
+
+.obj-table__id {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #9ca3af;
+}
+
+.obj-table__name {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.obj-table__num {
+  font-weight: 700;
+  color: #374151;
+}
+
+.obj-table__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 120px;
+}
+
+.obj-table__progress-bar {
+  flex: 1;
+  height: 6px;
+  background: #f3f4f6;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.obj-table__progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: #6366f1;
+  transition: width 0.5s ease;
+}
+
+.obj-table__progress-fill--done {
+  background: #22c55e;
+}
+
+.obj-table__progress-pct {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.obj-table__badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  background: #f3f4f6;
+  color: #374151;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.obj-table__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.obj-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  background: transparent;
+}
+
+.obj-action svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.obj-action--edit {
+  color: #3b82f6;
+}
+
+.obj-action--edit:hover {
+  background: #eff6ff;
+}
+
+.obj-action--delete {
+  color: #ef4444;
+}
+
+.obj-action--delete:hover {
+  background: #fef2f2;
+}
+
+/* ── Empty state ──────────────────────────── */
+.obj-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1rem;
+  color: #9ca3af;
+  text-align: center;
+}
+
+.obj-empty svg {
+  width: 3rem;
+  height: 3rem;
+  color: #d1d5db;
+}
+
+.obj-empty p {
+  font-size: 0.875rem;
+  max-width: 24rem;
+}
+
+/* ── Modal ────────────────────────────────── */
+.obj-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.obj-modal {
+  background: #fff;
+  border-radius: 1.25rem;
+  padding: 1.75rem;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  animation: modalIn 0.2s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.obj-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.obj-modal__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.obj-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: #f3f4f6;
+  color: #6b7280;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.obj-modal__close:hover {
+  background: #e5e7eb;
+}
+
+.obj-modal__close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.obj-modal__footer {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}

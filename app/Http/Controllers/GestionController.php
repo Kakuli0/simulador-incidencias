@@ -8,6 +8,7 @@ use App\Http\Requests\DynamicRequestValidator;
 use Illuminate\Http\Request;
 use App\Models\Modo;
 use App\Models\Asignacion;
+use App\Models\Objetivo;
 use Illuminate\Support\Facades\DB;
 use Exception;
 use Smalot\PdfParser\Parser;
@@ -495,5 +496,47 @@ class GestionController extends Controller {
     public function ver_usuario_especifico(Request $request) {
         $data = GestionService::ver_usuario_especifico($request);
         return view('gestion.ver_usuario_especifico', $data);
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return \Illuminate\View\View
+     * Muestra la vista de gestión de objetivos (solo admin)
+     */
+    public function mostrar_objetivos(Request $request) {
+        $data = GestionService::mostrar_objetivos($request);
+        return view('gestion.objetivos', $data);
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     * Almacena un nuevo objetivo
+     */
+    public function store_objetivo(Request $request) {
+        return GestionService::store_objetivo($request);
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @param Objetivo $objetivo
+     * @return \Illuminate\Http\RedirectResponse
+     * Actualiza un objetivo existente
+     */
+    public function update_objetivo(Request $request, Objetivo $objetivo) {
+        return GestionService::update_objetivo($request, $objetivo);
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Objetivo $objetivo
+     * @return \Illuminate\Http\RedirectResponse
+     * Elimina un objetivo
+     */
+    public function destroy_objetivo(Objetivo $objetivo) {
+        return GestionService::destroy_objetivo($objetivo);
     }
 }
