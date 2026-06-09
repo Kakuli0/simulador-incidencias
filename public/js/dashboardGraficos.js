@@ -118,36 +118,4 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-
-    //Grafico: Simulacros por Dificultad (Polar Area)
-    const ctxDif = document.getElementById('graficoDificultad');
-    if (ctxDif && datos.dificultad) {
-        new Chart(ctxDif.getContext('2d'), {
-            type: 'polarArea',
-            data: {
-                labels: ['Fácil', 'Medio', 'Difícil'],
-                datasets: [{
-                    data: [datos.dificultad.facil, datos.dificultad.medio, datos.dificultad.dificil],
-                    backgroundColor: [
-                        'rgba(34, 197, 94, 0.7)',
-                        'rgba(234, 179, 8, 0.7)',
-                        'rgba(239, 68, 68, 0.7)'
-                    ],
-                    borderColor: ['#22C55E', '#EAB308', '#EF4444'],
-                    borderWidth: 1.5
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    r: {
-                        beginAtZero: true,
-                        ticks: { stepSize: 1 }
-                    }
-                },
-                plugins: { legend: { position: 'bottom' } }
-            }
-        });
-    }
 });

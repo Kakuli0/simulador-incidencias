@@ -17,6 +17,8 @@ use App\Models\Pdf;
 use Smalot\PdfParser\Parser;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Yajra\DataTables\Facades\DataTables;
+use App\Services\DashboardExportService;
 
 class GestionService {
     //Mapeo de acentos para búsquedas insensibles a acentos
@@ -236,7 +238,11 @@ class GestionService {
 
                     //Si no se ha podido generar el prompt
                     if (!$promptExamen) {
-                        return redirect()->back()->with('error', 'No se ha podido procesar el contenido con la IA.');
+                        $message = 'No se ha podido procesar el contenido con la IA.';
+                        if ($request->wantsJson() || $request->ajax()) {
+                            return response()->json(['error' => $message], 400);
+                        }
+                        return redirect()->back()->with('error', $message);
                     }
 
                     $data['prompt'] = $promptExamen; //Asigna el prompt generado
@@ -244,9 +250,18 @@ class GestionService {
             }
 
             Modo::create($data); //Crea el modo de simulacro
-            return redirect()->back()->with('success', 'Modo de simulacro creado correctamente.'); //Redirige a la vista de simulacros
+            $message = 'Modo de simulacro creado correctamente.';
+            
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => true, 'message' => $message], 201);
+            }
+            return redirect()->back()->with('success', $message);
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Error al crear el modo: ' . $e->getMessage()); //Redirige a la vista de simulacros con el error
+            $message = 'Error al crear el modo: ' . $e->getMessage();
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['error' => $message], 400);
+            }
+            return redirect()->back()->with('error', $message);
         }
     }
 
@@ -256,12 +271,20 @@ class GestionService {
      * @return \Illuminate\Http\RedirectResponse
      */
     public static function destroy_modo(Modo $modo) {
-        //Intenta eliminar el modo de simulacro
         try {
-            $modo->delete(); //Elimina el modo de simulacro
-            return redirect()->back()->with('success', 'Modo eliminado con éxito.'); //Redirige a la vista de simulacros
+            $modo->delete();
+            $message = 'Modo eliminado con éxito.';
+            
+            if (request()->wantsJson() || request()->ajax()) {
+                return response()->json(['success' => true, 'message' => $message], 200);
+            }
+            return redirect()->back()->with('success', $message);
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'No se ha podido eliminar el modo.'); //Redirige a la vista de simulacros con el error
+            $message = 'No se ha podido eliminar el modo.';
+            if (request()->wantsJson() || request()->ajax()) {
+                return response()->json(['error' => $message], 400);
+            }
+            return redirect()->back()->with('error', $message);
         }
     }
 
@@ -331,8 +354,68 @@ class GestionService {
      * @author Alonso Coronado Alcalde
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public static function crear_usuarios() {
-        return User::all();
+    public static function crear_usuarios(Request $request) {
+        if ($request->ajax()) {
+            $query = User::query();
+            $filter = trim((string) ($request->input('filter') ?? $request->input('search.value')));
+            $rol = $request->input('rol');
+
+            if (!empty($rol)) {
+                $query->where('rol', $rol);
+            }
+
+            if (!empty($filter)) {
+                $query->where(function ($subQuery) use ($filter) {
+                    $subQuery->where('name', 'like', "%{$filter}%")
+                        ->orWhere('email', 'like', "%{$filter}%")
+                        ->orWhere('rol', 'like', "%{$filter}%");
+                });
+            }
+
+            return DataTables::of($query)
+                ->addColumn('name', function($row) {
+                    return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . $row->name . '</span>';
+                })
+                ->addColumn('email', function($row) {
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">' . $row->email . '</span>';
+                })
+                ->addColumn('rol', function($row) {
+                    $rolMap = [
+                        'admin' => 'Administrador',
+                        'jefe_tecnico' => 'Jefe Técnico',
+                        'tecnico' => 'Técnico'
+                    ];
+                    $rolDisplay = $rolMap[$row->rol] ?? $row->rol;
+                    
+                    $colorClass = '';
+                    if ($rolDisplay === 'Técnico') $colorClass = 'bg-[#2F80FF]/10 text-[#2F80FF]';
+                    if ($rolDisplay === 'Jefe Técnico') $colorClass = 'bg-[#9333EA]/10 text-[#9333EA]';
+                    if ($rolDisplay === 'Administrador') $colorClass = 'bg-[#EF4444]/10 text-[#EF4444]';
+                    
+                    return '<span class="px-4 py-1.5 rounded-full text-[11px] font-[800] uppercase tracking-wider '.$colorClass.'">' . $rolDisplay . '</span>';
+                })
+                ->addColumn('acciones', function($row) {
+                    $jsonUser = htmlspecialchars(json_encode($row), ENT_QUOTES, 'UTF-8');
+                    
+                    $html = '<div class="flex gap-3">';
+                    $html .= '<button onclick="editUser('.$jsonUser.')" class="text-[#2F80FF] hover:text-[#1E40AF] transition-colors" title="Editar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></button>';
+                    
+                    if ($row->id !== Auth::id()) {
+                        $html .= '<form action="'.route('gestion.destroy_usuarios', $row->id).'" method="POST" class="inline" onsubmit="return confirm(\'¿Estás seguro de que quieres eliminar este usuario?\')">';
+                        $html .= csrf_field();
+                        $html .= method_field('DELETE');
+                        $html .= '<button type="submit" class="text-[#EF4444] hover:text-[#DC2626] transition-colors" title="Eliminar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>';
+                        $html .= '</form>';
+                    }
+                    $html .= '</div>';
+                    
+                    return $html;
+                })
+                ->rawColumns(['name', 'email', 'rol', 'acciones'])
+                ->make(true);
+        }
+
+        return collect();
     }
 
     /**
@@ -642,6 +725,53 @@ class GestionService {
 
     /**
      * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return mixed
+     * Devuelve la información para el datatable de PDFs
+     */
+    public static function subirPDF(Request $request) {
+        if ($request->ajax()) {
+            $query = Pdf::query();
+            $filter = trim((string) ($request->input('filter') ?? $request->input('search.value')));
+
+            if (!empty($filter)) {
+                $query->where(function ($subQuery) use ($filter) {
+                    $subQuery->where('nombre', 'like', "%{$filter}%")
+                        ->orWhere('contenido', 'like', "%{$filter}%");
+                });
+            }
+
+            return DataTables::of($query)
+                ->addColumn('nombre', function ($row) {
+                    return '<span class="text-[15px] font-[700] text-[#1E293B] dark:text-gray-200">' . e($row->nombre) . '</span>';
+                })
+                ->addColumn('contenido', function ($row) {
+                    $contenido = (string) ($row->contenido ?? '');
+                    $preview = mb_strlen($contenido) > 120 ? mb_substr($contenido, 0, 120) . '...' : $contenido;
+                    return '<span class="text-[14px] font-[500] text-[#64748B] dark:text-gray-400">' . e($preview) . '</span>';
+                })
+                ->addColumn('acciones', function ($row) {
+                    $jsonPdf = htmlspecialchars(json_encode($row), ENT_QUOTES, 'UTF-8');
+
+                    $html = '<div class="flex gap-3">';
+                    $html .= '<button onclick="editPDF(' . $jsonPdf . ')" class="text-[#2F80FF] hover:text-[#1E40AF] transition-colors" title="Editar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></button>';
+                    $html .= '<form action="' . route('gestion.destroyPDF', $row->id) . '" method="POST" class="inline" onsubmit="return confirm(\'¿Estás seguro de que quieres eliminar este PDF?\')">';
+                    $html .= csrf_field();
+                    $html .= method_field('DELETE');
+                    $html .= '<button type="submit" class="text-[#EF4444] hover:text-[#DC2626] transition-colors" title="Eliminar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>';
+                    $html .= '</form>';
+                    $html .= '</div>';
+
+                    return $html;
+                })
+                ->rawColumns(['nombre', 'contenido', 'acciones'])
+                ->make(true);
+        }
+        return [];
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
      * @param DynamicRequestValidator $request
      * @param Pdf $pdf
      * @return \Illuminate\Http\RedirectResponse
@@ -666,6 +796,20 @@ class GestionService {
             return redirect()->route('gestion.subirPDF')->with('success', 'PDF actualizado correctamente.');
         } catch (Exception $e) {
             return redirect()->back()->withInput()->with('error', 'Error al actualizar el PDF: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param Pdf $pdf
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public static function destroyPDF(Pdf $pdf) {
+        try {
+            $pdf->delete();
+            return redirect()->route('gestion.subirPDF')->with('success', 'PDF eliminado correctamente.');
+        } catch (Exception $e) {
+            return redirect()->route('gestion.subirPDF')->with('error', 'Error al eliminar el PDF: ' . $e->getMessage());
         }
     }
 
@@ -701,10 +845,29 @@ class GestionService {
         $asignaciones_pendientes = Asignacion::where('estado', 'pendiente')->count();
 
         //Objetivos del mes actual para las barras de progreso
-        $objetivos_mes = Objetivo::where('mes', $mesActual)
+        $objetivos_mes_collection = Objetivo::where('mes', $mesActual)
             ->where('anio', $anioActual)
-            ->get()
-            ->keyBy('nombre'); //Indexados por nombre para acceso rápido en la vista
+            ->get();
+
+        //Actualizar automáticamente los valores reales en la base de datos
+        $valores_actuales = [
+            'Simulacros Este Mes' => $simulacros_este_mes,
+            'Nota Media Global' => $nota_media_global,
+            'Tasa de Aprobados' => $tasa_aprobados,
+            'Técnicos Activos' => $tecnicos_activos,
+            'Asignaciones Pendientes' => $asignaciones_pendientes,
+        ];
+
+        foreach ($objetivos_mes_collection as $obj) {
+            if (isset($valores_actuales[$obj->nombre])) {
+                $obj->valor = $valores_actuales[$obj->nombre];
+                if ($obj->isDirty('valor')) {
+                    $obj->save();
+                }
+            }
+        }
+
+        $objetivos_mes = $objetivos_mes_collection->keyBy('nombre'); //Indexados por nombre para acceso rápido en la vista
 
         //Datos para el grafico simulacros por modo (Top 10)
         $simulacros_por_modo = Conversacione::join('modos', 'conversaciones.modo_id', '=', 'modos.id')
@@ -808,6 +971,81 @@ class GestionService {
 
     /**
      * @author Alonso Coronado Alcalde
+     * @param Request $request
+     * @return \Illuminate\Http\Response
+     * Exporta el dashboard a PDF incluyendo capturas de los gráficos
+     */
+    public static function exportar_dashboard_pdf(Request $request) {
+        $data = self::mostrar_dashboard();
+
+        $chartImages = [];
+        foreach (['modos', 'tipo', 'distribucion', 'evolucion'] as $key) {
+            $valor = $request->input('chart_' . $key);
+            if ($valor && str_starts_with($valor, 'data:image')) {
+                $chartImages[$key] = $valor;
+            }
+        }
+
+        return DashboardExportService::exportarPdf($data, $chartImages);
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @param \Illuminate\Database\Eloquent\Collection|\Illuminate\Support\Collection $objetivos
+     * @return void
+     * Actualiza los valores actuales de los objetivos mostrados para que no tengan que introducirse manualmente
+     */
+    private static function autoActualizarValoresObjetivos($objetivos) {
+        $mesActual = Carbon::now()->month;
+        $anioActual = Carbon::now()->year;
+
+        // Verificar si hay algún objetivo del mes actual
+        $tieneObjetivosActuales = false;
+        foreach ($objetivos as $obj) {
+            if ($obj->mes == $mesActual && $obj->anio == $anioActual) {
+                $tieneObjetivosActuales = true;
+                break;
+            }
+        }
+
+        if (!$tieneObjetivosActuales) return;
+
+        $inicioMes = Carbon::now()->startOfMonth();
+        $finMes = Carbon::now()->endOfMonth();
+
+        $simulacros = Conversacione::whereBetween('created_at', [$inicioMes, $finMes])->count();
+        $notaMedia = round((float) Conversacione::avg('nota') ?? 0, 1);
+        
+        $totalConv = Conversacione::count();
+        $aprobados = Conversacione::where('nota', '>=', 5)->count();
+        $tasaAprobados = $totalConv > 0 ? round(($aprobados / $totalConv) * 100, 1) : 0;
+
+        $tecnicosActivos = Conversacione::whereBetween('created_at', [$inicioMes, $finMes])
+            ->distinct('usuario_id')
+            ->count('usuario_id');
+
+        $asignaciones = Asignacion::where('estado', 'pendiente')->count();
+
+        $valores = [
+            'Simulacros Este Mes' => $simulacros,
+            'Nota Media Global' => $notaMedia,
+            'Tasa de Aprobados' => $tasaAprobados,
+            'Técnicos Activos' => $tecnicosActivos,
+            'Asignaciones Pendientes' => $asignaciones,
+        ];
+
+        foreach ($objetivos as $obj) {
+            if ($obj->mes == $mesActual && $obj->anio == $anioActual && isset($valores[$obj->nombre])) {
+                $obj->valor = $valores[$obj->nombre];
+                if ($obj->isDirty('valor')) {
+                    $obj->save();
+                }
+            }
+        }
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
      * @return array
      * Devuelve todos los objetivos agrupados/ordenados para la vista de gestión
      */
@@ -823,6 +1061,8 @@ class GestionService {
         }
 
         $objetivos = $query->get();
+        self::autoActualizarValoresObjetivos($objetivos);
+
         $anios = Objetivo::distinct()->orderBy('anio', 'desc')->pluck('anio'); //Para el selector de año
 
         return compact('objetivos', 'anios');
@@ -839,7 +1079,7 @@ class GestionService {
             Objetivo::create([
                 'nombre'   => $request->nombre,
                 'objetivo' => $request->objetivo,
-                'valor'    => $request->valor ?? 0,
+                'valor'    => 0, // El valor se calcula automáticamente
                 'mes'      => $request->mes,
                 'anio'     => $request->anio,
             ]);
@@ -861,7 +1101,6 @@ class GestionService {
             $objetivo->update([
                 'nombre'   => $request->nombre,
                 'objetivo' => $request->objetivo,
-                'valor'    => $request->valor ?? 0,
                 'mes'      => $request->mes,
                 'anio'     => $request->anio,
             ]);

@@ -218,16 +218,6 @@
                     <canvas id="graficoEvolucion"></canvas>
                 </div>
             </div>
-
-            <div class="dashboard-card">
-                <h3 class="dashboard-card__title">
-                    <span class="dashboard-card__dot dashboard-card__dot--orange"></span>
-                    Simulacros por Dificultad
-                </h3>
-                <div class="dashboard-chart dashboard-chart--sm">
-                    <canvas id="graficoDificultad"></canvas>
-                </div>
-            </div>
         </div>
     </main>
 

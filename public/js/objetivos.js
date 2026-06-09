@@ -19,7 +19,6 @@ function abrirModalEditar(objetivo) {
     //Rellena los campos del formulario
     document.getElementById('edit-nombre').value   = objetivo.nombre;
     document.getElementById('edit-objetivo').value = objetivo.objetivo;
-    document.getElementById('edit-valor').value    = objetivo.valor;
     document.getElementById('edit-mes').value      = objetivo.mes;
     document.getElementById('edit-anio').value     = objetivo.anio;
 

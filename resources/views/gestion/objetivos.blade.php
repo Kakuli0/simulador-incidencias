@@ -53,16 +53,10 @@
                         <p class="obj-form__hint">Usa el mismo nombre exacto que el KPI del dashboard para mostrar la barra de progreso</p>
                     </div>
                     <div class="obj-form__row">
-                        <div class="obj-form__group">
+                        <div class="obj-form__group" style="width: 100%;">
                             <label class="obj-form__label" for="objetivo">Objetivo</label>
                             <input type="number" id="objetivo" name="objetivo" required min="1"
                                    placeholder="100"
-                                   class="obj-form__input">
-                        </div>
-                        <div class="obj-form__group">
-                            <label class="obj-form__label" for="valor">Valor actual</label>
-                            <input type="number" id="valor" name="valor" min="0" value="0"
-                                   placeholder="0"
                                    class="obj-form__input">
                         </div>
                     </div>
@@ -220,13 +214,9 @@
                         <input type="text" name="nombre" id="edit-nombre" required class="obj-form__input">
                     </div>
                     <div class="obj-form__row">
-                        <div class="obj-form__group">
+                        <div class="obj-form__group" style="width: 100%;">
                             <label class="obj-form__label">Objetivo</label>
                             <input type="number" name="objetivo" id="edit-objetivo" required min="1" class="obj-form__input">
-                        </div>
-                        <div class="obj-form__group">
-                            <label class="obj-form__label">Valor actual</label>
-                            <input type="number" name="valor" id="edit-valor" min="0" class="obj-form__input">
                         </div>
                     </div>
                     <div class="obj-form__row">
