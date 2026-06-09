@@ -6,7 +6,7 @@
                 x-data="{ show: true }"
                 x-show="show"
                 x-transition 
-                x-init="setTimeout(() => show = false, 2000)"
+                x-init="setTimeout(() => show = false, 5000)"
                 class="text-lg font-bold text-green-600 dark:text-green-400 bg-green-300 flex justify-center mb-4"
             >{{ session('success') }}</p>
         @endif

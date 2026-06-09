@@ -43,5 +43,23 @@
                 {{ $slot }}
             </main>
         </div>
+
+        <!-- Script global para ocultar alertas de sesión después de 5 segundos -->
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(() => {
+                    const alerts = document.querySelectorAll('.obj-alert, #flash-message, [role="alert"], #alert-error, #alert-success');
+                    alerts.forEach(alert => {
+                        // Añadir transición suave si no la tiene
+                        alert.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        alert.style.opacity = '0';
+                        alert.style.transform = 'translateY(-10px)';
+                        
+                        // Eliminar del DOM después de que termine la animación
+                        setTimeout(() => alert.remove(), 500);
+                    });
+                }, 5000);
+            });
+        </script>
     </body>
 </html>

@@ -47,10 +47,12 @@
                     @csrf
                     <div class="obj-form__group">
                         <label class="obj-form__label" for="nombre">Nombre del objetivo</label>
-                        <input type="text" id="nombre" name="nombre" required
-                               placeholder="Ej: Simulacros Este Mes"
-                               class="obj-form__input">
-                        <p class="obj-form__hint">Usa el mismo nombre exacto que el KPI del dashboard para mostrar la barra de progreso</p>
+                        <select id="nombre" name="nombre" required class="obj-form__input">
+                            <option value="" disabled selected>Selecciona un KPI...</option>
+                            @foreach($kpis_disponibles as $kpi)
+                                <option value="{{ $kpi }}">{{ $kpi }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="obj-form__row">
                         <div class="obj-form__group" style="width: 100%;">
@@ -211,7 +213,12 @@
                     @method('PATCH')
                     <div class="obj-form__group">
                         <label class="obj-form__label">Nombre</label>
-                        <input type="text" name="nombre" id="edit-nombre" required class="obj-form__input">
+                        <select name="nombre" id="edit-nombre" required class="obj-form__input">
+                            <option value="" disabled>Selecciona un KPI...</option>
+                            @foreach($kpis_disponibles as $kpi)
+                                <option value="{{ $kpi }}">{{ $kpi }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="obj-form__row">
                         <div class="obj-form__group" style="width: 100%;">

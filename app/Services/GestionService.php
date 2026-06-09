@@ -851,11 +851,11 @@ class GestionService {
 
         //Actualizar automáticamente los valores reales en la base de datos
         $valores_actuales = [
-            'Simulacros Este Mes' => $simulacros_este_mes,
-            'Nota Media Global' => $nota_media_global,
-            'Tasa de Aprobados' => $tasa_aprobados,
-            'Técnicos Activos' => $tecnicos_activos,
-            'Asignaciones Pendientes' => $asignaciones_pendientes,
+            self::getKpisDisponibles()[0] => $simulacros_este_mes,
+            self::getKpisDisponibles()[1] => $nota_media_global,
+            self::getKpisDisponibles()[2] => $tasa_aprobados,
+            self::getKpisDisponibles()[3] => $tecnicos_activos,
+            self::getKpisDisponibles()[4] => $asignaciones_pendientes,
         ];
 
         foreach ($objetivos_mes_collection as $obj) {
@@ -1064,8 +1064,24 @@ class GestionService {
         self::autoActualizarValoresObjetivos($objetivos);
 
         $anios = Objetivo::distinct()->orderBy('anio', 'desc')->pluck('anio'); //Para el selector de año
+        $kpis_disponibles = self::getKpisDisponibles();
 
-        return compact('objetivos', 'anios');
+        return compact('objetivos', 'anios', 'kpis_disponibles');
+    }
+
+    /**
+     * @author Alonso Coronado Alcalde
+     * @return array
+     * Devuelve los nombres de los KPIs disponibles para los objetivos
+     */
+    public static function getKpisDisponibles(): array {
+        return [
+            'Simulacros Este Mes',
+            'Nota Media Global',
+            'Tasa de Aprobados',
+            'Técnicos Activos',
+            'Asignaciones Pendientes',
+        ];
     }
 
     /**
@@ -1076,6 +1092,16 @@ class GestionService {
      */
     public static function store_objetivo(Request $request) {
         try {
+            //Verificar si ya existe un objetivo para ese KPI en ese mes y año
+            $existe = Objetivo::where('nombre', $request->nombre)
+                ->where('mes', $request->mes)
+                ->where('anio', $request->anio)
+                ->exists();
+
+            if ($existe) {
+                return redirect()->back()->with('error', 'Ya existe un objetivo para este KPI en este mes y año.');
+            }
+
             Objetivo::create([
                 'nombre'   => $request->nombre,
                 'objetivo' => $request->objetivo,
@@ -1098,6 +1124,17 @@ class GestionService {
      */
     public static function update_objetivo(Request $request, Objetivo $objetivo) {
         try {
+            //Verificar si ya existe otro objetivo para ese KPI en ese mes y año
+            $existe = Objetivo::where('nombre', $request->nombre)
+                ->where('mes', $request->mes)
+                ->where('anio', $request->anio)
+                ->where('id', '!=', $objetivo->id)
+                ->exists();
+
+            if ($existe) {
+                return redirect()->back()->with('error', 'Ya existe otro objetivo para este KPI en este mes y año.');
+            }
+
             $objetivo->update([
                 'nombre'   => $request->nombre,
                 'objetivo' => $request->objetivo,
