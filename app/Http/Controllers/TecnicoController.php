@@ -4,13 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Services\TecnicoService;
 use App\Http\Requests\DynamicRequestValidator;
-use App\Models\Conversacione;
-use App\Models\Modo;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
-use Yajra\DataTables\Facades\DataTables;
 
 class TecnicoController extends Controller {
     /**

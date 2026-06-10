@@ -7,19 +7,10 @@ use App\Models\Pdf;
 use App\Http\Requests\DynamicRequestValidator;
 use Illuminate\Http\Request;
 use App\Models\Modo;
-use App\Models\Asignacion;
 use App\Models\Objetivo;
-use Illuminate\Support\Facades\DB;
-use Exception;
-use Smalot\PdfParser\Parser;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 use App\Services\GestionService;
 use App\Services\DashboardExportService;
-use App\Services\PromptService;
-use App\Models\Conversacione;
 use Illuminate\Http\RedirectResponse;
-use Yajra\DataTables\Facades\DataTables;
 
 class GestionController extends Controller {
     /**
