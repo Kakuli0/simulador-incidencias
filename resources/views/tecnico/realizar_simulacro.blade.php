@@ -33,48 +33,37 @@
                         </p>
                     </div>
 
-                    <!-- Visualización de transcripción en vivo -->
-                    <div class="mb-6">
-                        <div class="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-6 border-2 border-dashed border-[#08B1A9]/30 relative">
-                            <div id="status-indicator" class="absolute top-4 right-4 flex items-center gap-2 text-xs font-bold text-gray-400">
-                                <span class="w-2 h-2 rounded-full bg-gray-400 animate-pulse"></span>
-                                ESPERANDO...
-                            </div>
-                            <p id="live-transcript" class="text-xl font-medium text-gray-800 dark:text-gray-200 leading-relaxed italic">
-                                Tu intervención aparecerá aquí mientras hablas...
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Historial de Conversación (Simulado para ahora) -->
-                    <div id="chat-history" class="space-y-4 mb-10 max-h-[400px] overflow-y-auto custom-scrollbar p-2">
+                    <!-- Historial de Conversación -->
+                    <div id="chat-history" class="space-y-4 mb-4 max-h-[400px] overflow-y-auto custom-scrollbar p-2">
                         <!-- Las burbujas de chat aparecerán aquí -->
                     </div>
 
-                    <!-- Botones de Control -->
-                    <div class="flex flex-col items-center gap-6">
-                        <button id="record-btn" class="relative group">
-                            <div class="absolute -inset-4 bg-[#08B1A9]/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            <div id="record-circle" class="relative bg-[#08B1A9] text-white w-20 h-20 rounded-full flex items-center justify-center shadow-xl transform transition-all active:scale-95 group-hover:scale-105">
-                                <svg id="mic-icon" class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <!-- Input y Controles estilo WhatsApp -->
+                    <div class="max-w-3xl mx-auto w-full bg-gray-50 dark:bg-gray-900/50 rounded-full p-2 border border-gray-200 dark:border-gray-700 shadow-sm relative mb-6">
+                        <div id="status-indicator" class="absolute -top-6 right-4 flex items-center gap-2 text-xs font-bold text-gray-400">
+                            <span class="w-2 h-2 rounded-full bg-gray-400"></span> DETENIDO
+                        </div>
+                        
+                        <div class="flex items-center gap-2">
+                            <input id="text-input" type="text" placeholder="Escribe aquí tu mensaje o pulsa el micrófono..." class="flex-1 bg-transparent border-none text-gray-900 dark:text-gray-100 px-4 py-2 focus:ring-0 focus:outline-none" />
+                            
+                            <button id="send-text-btn" type="button" class="p-2 text-white bg-[#08B1A9] hover:bg-[#06817b] rounded-full transition-colors flex-shrink-0" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;" title="Enviar texto">
+                                <svg class="w-5 h-5 ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path>
+                                </svg>
+                            </button>
+
+                            <button id="record-btn" class="relative group p-2 text-white rounded-full transition-all flex-shrink-0 border-0 focus:outline-none shadow-md" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;" title="Grabar audio">
+                                <div id="record-circle" class="absolute inset-0 rounded-full bg-[#08B1A9] transition-colors z-0"></div>
+                                <div id="recording-pulse" class="hidden absolute -inset-1 border-2 border-red-500 rounded-full animate-ping opacity-50 z-0"></div>
+                                <svg id="mic-icon" class="w-6 h-6 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
                                 </svg>
-                                <div id="recording-pulse" class="hidden absolute -inset-2 border-4 border-red-500 rounded-full animate-ping opacity-50"></div>
-                            </div>
-                        </button>
-                        <p id="record-text" class="text-sm font-bold text-[#08B1A9] uppercase tracking-wider">Pulsar para hablar</p>
-                    </div>
-
-                    <div class="mt-8 mb-6 max-w-3xl mx-auto w-full">
-                        <div class="bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-5 border border-gray-200 dark:border-gray-700">
-                            <label for="text-input" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Escribe tu mensaje</label>
-                            <div class="flex gap-3 items-center">
-                                <input id="text-input" type="text" placeholder="Escribe aquí y pulsa Enviar" class="flex-1 rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#08B1A9]" />
-                                <button id="send-text-btn" type="button" class="bg-[#08B1A9] hover:bg-[#06817b] text-white font-bold px-6 py-3 rounded-full shadow-lg transition-all">Enviar</button>
-                            </div>
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Puedes escribir tu intervención en lugar de hablar. También se añade al historial de la conversación.</p>
+                            </button>
                         </div>
                     </div>
+                    
+                    <p id="record-text" class="hidden">Pulsar para hablar</p> <!-- Oculto para compatibilidad con JS -->
 
                     <div class="mt-12 flex justify-center border-t border-gray-100 dark:border-gray-700 pt-8 w-full">
                                 <form id="finalizar-voz-form" action="{{ route('tecnico.finalizar_voz') }}" method="POST">

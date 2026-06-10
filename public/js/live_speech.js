@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const recordCircle = document.getElementById('record-circle');
     const recordText = document.getElementById('record-text');
     const recordingPulse = document.getElementById('recording-pulse');
-    const liveTranscript = document.getElementById('live-transcript');
     const statusIndicator = document.getElementById('status-indicator');
     const chatHistory = document.getElementById('chat-history');
     const textInput = document.getElementById('text-input');
@@ -27,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //Verificar soporte inicial de audio
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        liveTranscript.innerText = "Tu navegador no soporta captura de audio.";
+        textInput.value = "Tu navegador no soporta captura de audio.";
         recordBtn.disabled = true;
         return;
     }
@@ -91,14 +90,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 //Si hay texto parcial (mientras hablas)
                 if (data.type === 'partial') {
                     if (isProcessing) return; //Ignora si está esperando a la IA
-                    liveTranscript.innerText = data.text + "..."; //Texto en tiempo real (mientras hablas)
+                    textInput.value = data.text + "..."; //Texto en tiempo real (mientras hablas)
                 } else if (data.type === 'final' && data.text.trim()) { //Frase terminada
                     if (isProcessing) return; //No procesa si ya esta esperando a la IA
                     
                     try {
                         const cleanedText = formatTranscript(data.text);
                         console.log("Vosk Final (Cleaned):", cleanedText);
-                        liveTranscript.innerText = ""; //Limpiar texto parcial inmediatamente
+                        textInput.value = ""; //Limpiar texto parcial inmediatamente
                         
                         isProcessing = true; //Bloquea nuevos mensajes
                         toggleInputs(false); //Deshabilita el input de texto
@@ -325,17 +324,16 @@ document.addEventListener('DOMContentLoaded', () => {
             recordingPulse.classList.remove('hidden');
             recordText.innerText = 'Hablando... Pulsa para parar';
             statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> EN VIVO';
-            statusIndicator.className = 'absolute top-4 right-4 flex items-center gap-2 text-xs font-bold text-red-500';
-            liveTranscript.innerText = "Escuchando...";
+            statusIndicator.className = 'absolute -top-6 right-4 flex items-center gap-2 text-xs font-bold text-red-500';
+            textInput.placeholder = "Escuchando...";
+            textInput.value = "";
         } else { //Si no esta activo, cambia el color del circulo a verde y oculta el pulso
             recordCircle.classList.replace('bg-red-600', 'bg-[#08B1A9]');
             recordingPulse.classList.add('hidden');
             recordText.innerText = 'Pulsar para hablar';
             statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-gray-400"></span> DETENIDO';
-            statusIndicator.className = 'absolute top-4 right-4 flex items-center gap-2 text-xs font-bold text-gray-400';
-            if (liveTranscript.innerText === "Escuchando...") {
-                liveTranscript.innerText = "Tu intervención aparecerá aquí...";
-            }
+            statusIndicator.className = 'absolute -top-6 right-4 flex items-center gap-2 text-xs font-bold text-gray-400';
+            textInput.placeholder = "Escribe aquí tu mensaje o pulsa el micrófono...";
         }
     }
 
